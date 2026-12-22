@@ -218,13 +218,17 @@ class TestModelV3(unittest.TestCase):
         self.assertTrue(np.allclose(st["mem0"], L[3 * 8], atol=1e-4))   # the next window starts with rollout 3
 
     def test_v1_and_v2_are_bit_identical_to_task041(self):
+        """Same initial state and the same lowered XLA program. Trained values are not compared: on the GPU one compiled program
+        already differs from itself between two runs (up to 7e-5 in the curve); on the CPU they were equal bit for bit."""
         from tests import epa_dyna_v2_reference as ref
         for model, kw in (("learned", dict(wm_version=1)), ("learned", dict(wm_version=2)), ("learned", dict(wm_version=2, wm_cond=True)),
                           ("hybrid", dict(wm_version=2, im_h=1, im_envs=64, hybrid_obs="sim", hybrid_rew="model"))):
-            (pa, ca, _), (pb, cb, _) = (self._trainer(model, cls, **kw).train(4) for cls in (DynaTrainer, ref.DynaTrainer))
-            self.assertTrue(np.array_equal(ca, cb), (model, kw))
-            for x, y in zip(jax.tree_util.tree_leaves(pa), jax.tree_util.tree_leaves(pb)):
+            new, old = (self._trainer(model, cls, **kw) for cls in (DynaTrainer, ref.DynaTrainer))
+            sa, sb = (t.init(jax.random.PRNGKey(4)) for t in (new, old))
+            self.assertEqual(jax.tree_util.tree_structure(sa), jax.tree_util.tree_structure(sb))
+            for x, y in zip(jax.tree_util.tree_leaves(sa), jax.tree_util.tree_leaves(sb)):
                 self.assertTrue(np.array_equal(x, y), (model, kw))
+            self.assertTrue(new.update.lower(sa).as_text() == old.update.lower(sb).as_text(), (model, kw))
 
 
 class TestRewardHeadDiag(unittest.TestCase):
