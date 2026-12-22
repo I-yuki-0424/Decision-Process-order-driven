@@ -111,6 +111,26 @@ same place. Two options, both to be pre-registered:
    learned model. `F_model_model` would have to become the acceptance cell.
 2. Redesign: a sequence world model (as in Dedieu et al. 2025) in place of the one-step CNN/MLP model.
 
+## Tuning
+
+**tuning not run: acceptance failed.** The learned Dyna runs (L6 at 2:1, L5 at 1:1, and their control C0, seeds 7200-7203) were conditional
+on `F_sim_model` reaching the same-seed C0. It did not, on either seed:
+
+| seed | C0 reward_pct / score_pct | F_sim_model v3 reward_pct / score_pct | difference |
+|---|---|---|---|
+| 7100 | 50.36 / 20.61 | 47.76 / 15.15 | -2.59 / -5.45 |
+| 7101 | 48.19 / 19.42 | 46.09 / 12.71 | -2.10 / -6.71 |
+| mean | 49.27 / 20.01 | 46.93 / 13.93 | **-2.34 / -6.08** |
+
+(Computed from the unrounded result files; the acceptance table above averages rounded values, hence the 0.01 differences.)
+
+**NOT QUALIFIED.** No arm has a tuning mean to hold against the qualification line of 56.5, because none was run. This is a consequence of
+the failed acceptance test, not a measurement of L5 or L6.
+
+* No run was started, failed or interrupted for this section, so there is no `results/tuning/` directory and no README amendment. Seeds
+  7200-7203 remain unused; seeds 192-201 and 574-583 were not touched.
+* Not shown: what L5 or L6 would score. `F_sim_model` uses the simulator's observations and only the learned reward.
+
 ## Implementation and checks
 
 * `src/pipeline/epa_dyna.py`: `wm_version=3` with `wm_mem` (memory units, 0 = event head only) and `wm_pos_weight`, passed through
