@@ -1,0 +1,1134 @@
+{
+ "phase": 1,
+ "gate_id": null,
+ "protocol": "oracle-diag-reward-heads",
+ "role": "diag",
+ "arm": "gru256+ln+skip+tp1+rewheads_oracle_diag",
+ "arm_key": "ppo_gru",
+ "arm_kwargs": {
+  "ln": true,
+  "skip": true,
+  "tp_coef": 1.0
+ },
+ "config": {
+  "total_steps": 1000000,
+  "num_envs": 64,
+  "num_steps": 64,
+  "epochs": 4,
+  "minibatches": 8,
+  "lr": 0.001,
+  "anneal_lr": true,
+  "gamma": 0.97,
+  "lam": 0.625,
+  "clip": 0.2,
+  "ent": 0.01,
+  "vf": 1.0,
+  "max_grad_norm": 0.5,
+  "value_norm": 0.99,
+  "adv_norm": "batch",
+  "warmup": 0.05,
+  "remat": false,
+  "ent_final": -1.0,
+  "lr_sched": "linear",
+  "lr_knee": 0.25,
+  "lr_knee_frac": 0.3,
+  "rew_small": 1.0,
+  "wm_steps_per_update": 16,
+  "wm_batch": 1024
+ },
+ "git_commit": "6f46625973727d93ce52934360be6be8416037b8",
+ "evaluator": "masked_achievements (post 2026-09-29 auto-reset fix)",
+ "observation": "symbolic_1345",
+ "episode_limit": 10000,
+ "env_steps_total": 999424,
+ "env_steps_auxiliary": 0,
+ "seeds": [
+  7191
+ ],
+ "per_seed": [
+  {
+   "seed": 7191,
+   "test_seed": 7191,
+   "reward_pct": 48.757102966308594,
+   "score_pct": 21.415099564221872,
+   "eval_episodes": 256,
+   "eval_censored": 0,
+   "eval_mean_length": 224.38671875,
+   "achievement_rates_pct": [
+    99.21875,
+    97.65625,
+    79.296875,
+    96.484375,
+    60.9375,
+    86.71875,
+    79.296875,
+    96.09375,
+    13.28125,
+    80.078125,
+    65.625,
+    0.0,
+    2.34375,
+    38.28125,
+    28.90625,
+    51.5625,
+    65.625,
+    26.953125,
+    4.296875,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "train_curve_return": [
+    2.8894736766815186,
+    4.11932373046875,
+    4.736815929412842,
+    5.697902679443359,
+    6.693750381469727,
+    7.756371021270752,
+    8.294504165649414,
+    8.650537490844727,
+    9.378422737121582,
+    9.805069923400879
+   ],
+   "train_diag": {
+    "entropy": [
+     2.3559348583221436,
+     1.7871991395950317,
+     1.779128074645996,
+     1.500789999961853,
+     1.3644901514053345,
+     1.2564032077789307,
+     1.1004084348678589,
+     0.988284170627594,
+     0.962723433971405,
+     0.813835859298706
+    ],
+    "value_loss": [
+     0.1496061086654663,
+     0.1034250557422638,
+     0.05361315235495567,
+     0.04247254505753517,
+     0.03338222950696945,
+     0.03006531484425068,
+     0.0260616447776556,
+     0.02466440759599209,
+     0.024699294939637184,
+     0.026317797601222992
+    ],
+    "approx_kl": [
+     0.027955293655395508,
+     0.04522993415594101,
+     0.05458063632249832,
+     0.06159089133143425,
+     0.06171160936355591,
+     0.05105455592274666,
+     0.042243968695402145,
+     0.031044671311974525,
+     0.01792905479669571,
+     0.005046535283327103
+    ],
+    "clip_frac": [
+     0.30241212248802185,
+     0.3727099597454071,
+     0.38618409633636475,
+     0.3655737340450287,
+     0.34307861328125,
+     0.302459716796875,
+     0.2582855224609375,
+     0.21178944408893585,
+     0.15301513671875,
+     0.05225880816578865
+    ],
+    "grad_norm": [
+     2.7303965091705322,
+     1.9712965488433838,
+     1.3653658628463745,
+     1.2242549657821655,
+     1.095456600189209,
+     1.0573400259017944,
+     1.0405007600784302,
+     1.020851492881775,
+     1.0565600395202637,
+     1.1636372804641724
+    ]
+   },
+   "train_seconds": 1257.7027430534363,
+   "reward_heads": {
+    "R_v2": {
+     "params_model": 1244572,
+     "oracle_input": false,
+     "last30": {
+      "steps": 299008.0,
+      "events": 13674.0,
+      "reward_on_events": 0.3703391530002194,
+      "precision": 0.685754628176969,
+      "recall": 0.3196577446248354,
+      "average_precision": 0.5205965332172042,
+      "mse": 0.030927726667221277,
+      "mse_zero": 0.046509987687411374,
+      "mse_ratio": 0.6649695733115047,
+      "mean_pred": 0.04390781219691446,
+      "mean_reward": 0.04204837590047758,
+      "per_achievement": [
+       {
+        "events": 1327.0,
+        "reward_pred": 0.35475239157676697
+       },
+       {
+        "events": 1282.0,
+        "reward_pred": 0.6250178217887878
+       },
+       {
+        "events": 992.0,
+        "reward_pred": 0.19279314577579498
+       },
+       {
+        "events": 1279.0,
+        "reward_pred": 0.1419130563735962
+       },
+       {
+        "events": 855.0,
+        "reward_pred": 0.29438090324401855
+       },
+       {
+        "events": 1113.0,
+        "reward_pred": 0.5294879078865051
+       },
+       {
+        "events": 929.0,
+        "reward_pred": 0.41074827313423157
+       },
+       {
+        "events": 1253.0,
+        "reward_pred": 0.8719795346260071
+       },
+       {
+        "events": 118.0,
+        "reward_pred": 0.0015055184485390782
+       },
+       {
+        "events": 945.0,
+        "reward_pred": 0.1591271609067917
+       },
+       {
+        "events": 752.0,
+        "reward_pred": 0.22673608362674713
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 24.0,
+        "reward_pred": 0.03779524192214012
+       },
+       {
+        "events": 382.0,
+        "reward_pred": 0.12208282202482224
+       },
+       {
+        "events": 220.0,
+        "reward_pred": 0.09369006752967834
+       },
+       {
+        "events": 946.0,
+        "reward_pred": 0.4060210585594177
+       },
+       {
+        "events": 765.0,
+        "reward_pred": 0.27603957056999207
+       },
+       {
+        "events": 294.0,
+        "reward_pred": 0.10599856078624725
+       },
+       {
+        "events": 36.0,
+        "reward_pred": 0.0059449151158332825
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       }
+      ]
+     },
+     "curve": [
+      {
+       "events": 2600.0,
+       "reward_on_events": 0.05430736835186298,
+       "precision": 0.020263671875,
+       "recall": 0.03192307692307692,
+       "average_precision": 0.03655971962557773,
+       "mse_ratio": 1.3273121313200666
+      },
+      {
+       "events": 3143.0,
+       "reward_on_events": 0.08445042104353921,
+       "precision": NaN,
+       "recall": 0.0,
+       "average_precision": 0.11203554678984332,
+       "mse_ratio": 0.928847957834164
+      },
+      {
+       "events": 3331.0,
+       "reward_on_events": 0.15042919570066235,
+       "precision": 0.6038961038961039,
+       "recall": 0.027919543680576402,
+       "average_precision": 0.2029935255763461,
+       "mse_ratio": 0.8790075528729533
+      },
+      {
+       "events": 3801.0,
+       "reward_on_events": 0.20802875168541174,
+       "precision": 0.7322834645669292,
+       "recall": 0.122336227308603,
+       "average_precision": 0.31476954714077254,
+       "mse_ratio": 0.8187974271136549
+      },
+      {
+       "events": 4081.0,
+       "reward_on_events": 0.22446377900732817,
+       "precision": 0.6799163179916318,
+       "recall": 0.15927468757657437,
+       "average_precision": 0.3457243302009,
+       "mse_ratio": 0.7884073597155803
+      },
+      {
+       "events": 4476.0,
+       "reward_on_events": 0.284474118039265,
+       "precision": 0.6974612129760226,
+       "recall": 0.2209562109025916,
+       "average_precision": 0.43161909736897003,
+       "mse_ratio": 0.7281954530636555
+      },
+      {
+       "events": 4352.0,
+       "reward_on_events": 0.33469511480892405,
+       "precision": 0.6476399560922064,
+       "recall": 0.2711397058823529,
+       "average_precision": 0.44650224716788317,
+       "mse_ratio": 0.7305166085835176
+      },
+      {
+       "events": 4397.0,
+       "reward_on_events": 0.3633354417784853,
+       "precision": 0.6845329249617151,
+       "recall": 0.3049806686377075,
+       "average_precision": 0.5168155973687734,
+       "mse_ratio": 0.6662545497015675
+      },
+      {
+       "events": 4471.0,
+       "reward_on_events": 0.367355247707448,
+       "precision": 0.6831875607385811,
+       "recall": 0.314471035562514,
+       "average_precision": 0.5084131071843856,
+       "mse_ratio": 0.6758662963762014
+      },
+      {
+       "events": 4607.0,
+       "reward_on_events": 0.3731152099980329,
+       "precision": 0.7099343955014058,
+       "recall": 0.32884740612112,
+       "average_precision": 0.5430970428435629,
+       "mse_ratio": 0.6457292847479416
+      }
+     ]
+    },
+    "R_B": {
+     "params_model": 1277628,
+     "oracle_input": false,
+     "last30": {
+      "steps": 299008.0,
+      "events": 13674.0,
+      "reward_on_events": 0.4544892879506728,
+      "precision": 0.7531178416899974,
+      "recall": 0.432792160304227,
+      "average_precision": 0.6456048918900074,
+      "mse": 0.025698565456965198,
+      "mse_zero": 0.046509987687411374,
+      "mse_ratio": 0.552538642445629,
+      "mean_pred": 0.04040017193310881,
+      "mean_reward": 0.04204837590047758,
+      "per_achievement": [
+       {
+        "events": 1327.0,
+        "reward_pred": 0.5489637851715088
+       },
+       {
+        "events": 1282.0,
+        "reward_pred": 0.7430521249771118
+       },
+       {
+        "events": 992.0,
+        "reward_pred": 0.22933726012706757
+       },
+       {
+        "events": 1279.0,
+        "reward_pred": 0.10435643047094345
+       },
+       {
+        "events": 855.0,
+        "reward_pred": 0.3900485932826996
+       },
+       {
+        "events": 1113.0,
+        "reward_pred": 0.573219895362854
+       },
+       {
+        "events": 929.0,
+        "reward_pred": 0.48163604736328125
+       },
+       {
+        "events": 1253.0,
+        "reward_pred": 0.8838014602661133
+       },
+       {
+        "events": 118.0,
+        "reward_pred": 0.012344113551080227
+       },
+       {
+        "events": 945.0,
+        "reward_pred": 0.214463472366333
+       },
+       {
+        "events": 752.0,
+        "reward_pred": 0.3487721383571625
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 24.0,
+        "reward_pred": 0.051861364394426346
+       },
+       {
+        "events": 382.0,
+        "reward_pred": 0.16306723654270172
+       },
+       {
+        "events": 220.0,
+        "reward_pred": 0.15960747003555298
+       },
+       {
+        "events": 946.0,
+        "reward_pred": 0.6912150979042053
+       },
+       {
+        "events": 765.0,
+        "reward_pred": 0.37210479378700256
+       },
+       {
+        "events": 294.0,
+        "reward_pred": 0.15068134665489197
+       },
+       {
+        "events": 36.0,
+        "reward_pred": 0.01042715273797512
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       }
+      ]
+     },
+     "curve": [
+      {
+       "events": 2600.0,
+       "reward_on_events": 0.05858934842623197,
+       "precision": 0.01632,
+       "recall": 0.019615384615384614,
+       "average_precision": 0.039859020073775175,
+       "mse_ratio": 1.3168010838609407
+      },
+      {
+       "events": 3143.0,
+       "reward_on_events": 0.12235686508212695,
+       "precision": 0.8131868131868132,
+       "recall": 0.023544384346166083,
+       "average_precision": 0.2108812217838656,
+       "mse_ratio": 0.8763179685323255
+      },
+      {
+       "events": 3331.0,
+       "reward_on_events": 0.23849257346353384,
+       "precision": 0.7005420054200542,
+       "recall": 0.15520864605223655,
+       "average_precision": 0.39270007367159476,
+       "mse_ratio": 0.7540925754215192
+      },
+      {
+       "events": 3801.0,
+       "reward_on_events": 0.3246114881877302,
+       "precision": 0.7144808743169399,
+       "recall": 0.27519073927913706,
+       "average_precision": 0.48631017027898493,
+       "mse_ratio": 0.6819264425742201
+      },
+      {
+       "events": 4081.0,
+       "reward_on_events": 0.3554987515984899,
+       "precision": 0.7650887573964497,
+       "recall": 0.3168341092869395,
+       "average_precision": 0.529797350989325,
+       "mse_ratio": 0.6485255441110739
+      },
+      {
+       "events": 4476.0,
+       "reward_on_events": 0.404978761511045,
+       "precision": 0.7598533455545371,
+       "recall": 0.37042001787310097,
+       "average_precision": 0.5803045155861907,
+       "mse_ratio": 0.6085548367222512
+      },
+      {
+       "events": 4352.0,
+       "reward_on_events": 0.4394233647514792,
+       "precision": 0.7021194605009634,
+       "recall": 0.4186580882352941,
+       "average_precision": 0.5961929804354242,
+       "mse_ratio": 0.5959369587014951
+      },
+      {
+       "events": 4397.0,
+       "reward_on_events": 0.4120731731151922,
+       "precision": 0.7759181775918178,
+       "recall": 0.3795769843074824,
+       "average_precision": 0.6243706434590298,
+       "mse_ratio": 0.5733107707647682
+      },
+      {
+       "events": 4471.0,
+       "reward_on_events": 0.4649195422584433,
+       "precision": 0.745544178991278,
+       "recall": 0.43972265712368597,
+       "average_precision": 0.6445107693156207,
+       "mse_ratio": 0.5521044475126582
+      },
+      {
+       "events": 4607.0,
+       "reward_on_events": 0.48300882997341005,
+       "precision": 0.7429445766746005,
+       "recall": 0.47427827219448665,
+       "average_precision": 0.6686077645654314,
+       "mse_ratio": 0.5342650865118571
+      }
+     ]
+    },
+    "R_mem": {
+     "params_model": 1403132,
+     "oracle_input": false,
+     "last30": {
+      "steps": 299008.0,
+      "events": 13674.0,
+      "reward_on_events": 0.5089601787607869,
+      "precision": 0.7791054967565723,
+      "recall": 0.500658183413778,
+      "average_precision": 0.6901636065848717,
+      "mse": 0.02382836929739338,
+      "mse_zero": 0.046509987687411374,
+      "mse_ratio": 0.5123280069980084,
+      "mean_pred": 0.04306216762490468,
+      "mean_reward": 0.04204837590047758,
+      "per_achievement": [
+       {
+        "events": 1327.0,
+        "reward_pred": 0.6172057390213013
+       },
+       {
+        "events": 1282.0,
+        "reward_pred": 0.8240716457366943
+       },
+       {
+        "events": 992.0,
+        "reward_pred": 0.2550886273384094
+       },
+       {
+        "events": 1279.0,
+        "reward_pred": 0.13034877181053162
+       },
+       {
+        "events": 855.0,
+        "reward_pred": 0.4870678782463074
+       },
+       {
+        "events": 1113.0,
+        "reward_pred": 0.6323961615562439
+       },
+       {
+        "events": 929.0,
+        "reward_pred": 0.49941086769104004
+       },
+       {
+        "events": 1253.0,
+        "reward_pred": 0.9233651757240295
+       },
+       {
+        "events": 118.0,
+        "reward_pred": 0.022664528340101242
+       },
+       {
+        "events": 945.0,
+        "reward_pred": 0.3175106644630432
+       },
+       {
+        "events": 752.0,
+        "reward_pred": 0.44670310616493225
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 24.0,
+        "reward_pred": 0.12716878950595856
+       },
+       {
+        "events": 382.0,
+        "reward_pred": 0.17500080168247223
+       },
+       {
+        "events": 220.0,
+        "reward_pred": 0.14849288761615753
+       },
+       {
+        "events": 946.0,
+        "reward_pred": 0.7462106943130493
+       },
+       {
+        "events": 765.0,
+        "reward_pred": 0.4397900402545929
+       },
+       {
+        "events": 294.0,
+        "reward_pred": 0.1354966163635254
+       },
+       {
+        "events": 36.0,
+        "reward_pred": 0.02312680147588253
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       }
+      ]
+     },
+     "curve": [
+      {
+       "events": 2600.0,
+       "reward_on_events": 0.05569058344914363,
+       "precision": 0.007015650296815974,
+       "recall": 0.005,
+       "average_precision": 0.042266778543029675,
+       "mse_ratio": 1.3136403874431972
+      },
+      {
+       "events": 3143.0,
+       "reward_on_events": 0.11527545672861816,
+       "precision": 0.967741935483871,
+       "recall": 0.028635062042634427,
+       "average_precision": 0.2071655568757611,
+       "mse_ratio": 0.8797746555257699
+      },
+      {
+       "events": 3331.0,
+       "reward_on_events": 0.27881740729252663,
+       "precision": 0.7754189944134078,
+       "recall": 0.20834584208946264,
+       "average_precision": 0.43190731559264756,
+       "mse_ratio": 0.7343436911988055
+      },
+      {
+       "events": 3801.0,
+       "reward_on_events": 0.3641949949437648,
+       "precision": 0.7894065092533503,
+       "recall": 0.32544067350697187,
+       "average_precision": 0.5503944585633669,
+       "mse_ratio": 0.6365599533562293
+      },
+      {
+       "events": 4081.0,
+       "reward_on_events": 0.40401830582080067,
+       "precision": 0.7484184914841849,
+       "recall": 0.3768684146042637,
+       "average_precision": 0.5595437055531147,
+       "mse_ratio": 0.6260393795412649
+      },
+      {
+       "events": 4476.0,
+       "reward_on_events": 0.43721006937171863,
+       "precision": 0.7631140716069942,
+       "recall": 0.40951742627345844,
+       "average_precision": 0.6085384468786066,
+       "mse_ratio": 0.586805298905671
+      },
+      {
+       "events": 4352.0,
+       "reward_on_events": 0.43063949136173024,
+       "precision": 0.7809266756635178,
+       "recall": 0.39889705882352944,
+       "average_precision": 0.6235122107288468,
+       "mse_ratio": 0.5712755803071947
+      },
+      {
+       "events": 4397.0,
+       "reward_on_events": 0.4751978777255799,
+       "precision": 0.7694967345370726,
+       "recall": 0.45553786672731406,
+       "average_precision": 0.6683633457364379,
+       "mse_ratio": 0.534721707741814
+      },
+      {
+       "events": 4471.0,
+       "reward_on_events": 0.5195826882618542,
+       "precision": 0.7760135135135136,
+       "recall": 0.5137553120107359,
+       "average_precision": 0.6934937659037352,
+       "mse_ratio": 0.5116500602611542
+      },
+      {
+       "events": 4607.0,
+       "reward_on_events": 0.5349607043290102,
+       "precision": 0.7879271798147557,
+       "recall": 0.5354894725417843,
+       "average_precision": 0.709831880581832,
+       "mse_ratio": 0.490132995957019
+      }
+     ]
+    },
+    "R_oracle": {
+     "params_model": 1280444,
+     "oracle_input": true,
+     "last30": {
+      "steps": 299008.0,
+      "events": 13674.0,
+      "reward_on_events": 0.530988469220784,
+      "precision": 0.7683966733340352,
+      "recall": 0.5337867485739359,
+      "average_precision": 0.7063594785517966,
+      "mse": 0.023178734191476483,
+      "mse_zero": 0.046509987687411374,
+      "mse_ratio": 0.49836035965561337,
+      "mean_pred": 0.043250397460101404,
+      "mean_reward": 0.04204837590047758,
+      "per_achievement": [
+       {
+        "events": 1327.0,
+        "reward_pred": 0.6554107666015625
+       },
+       {
+        "events": 1282.0,
+        "reward_pred": 0.792295515537262
+       },
+       {
+        "events": 992.0,
+        "reward_pred": 0.28812652826309204
+       },
+       {
+        "events": 1279.0,
+        "reward_pred": 0.12948647141456604
+       },
+       {
+        "events": 855.0,
+        "reward_pred": 0.49627023935317993
+       },
+       {
+        "events": 1113.0,
+        "reward_pred": 0.7297783493995667
+       },
+       {
+        "events": 929.0,
+        "reward_pred": 0.5725086331367493
+       },
+       {
+        "events": 1253.0,
+        "reward_pred": 0.9375371932983398
+       },
+       {
+        "events": 118.0,
+        "reward_pred": 0.005233418196439743
+       },
+       {
+        "events": 945.0,
+        "reward_pred": 0.32663965225219727
+       },
+       {
+        "events": 752.0,
+        "reward_pred": 0.4731581211090088
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 24.0,
+        "reward_pred": 0.1009148433804512
+       },
+       {
+        "events": 382.0,
+        "reward_pred": 0.21611492335796356
+       },
+       {
+        "events": 220.0,
+        "reward_pred": 0.19367526471614838
+       },
+       {
+        "events": 946.0,
+        "reward_pred": 0.6967552304267883
+       },
+       {
+        "events": 765.0,
+        "reward_pred": 0.4757206439971924
+       },
+       {
+        "events": 294.0,
+        "reward_pred": 0.16266611218452454
+       },
+       {
+        "events": 36.0,
+        "reward_pred": 0.007664484437555075
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       }
+      ]
+     },
+     "curve": [
+      {
+       "events": 2600.0,
+       "reward_on_events": 0.05782373868502103,
+       "precision": 0.015699658703071672,
+       "recall": 0.01769230769230769,
+       "average_precision": 0.042788231366404,
+       "mse_ratio": 1.3119897391264188
+      },
+      {
+       "events": 3143.0,
+       "reward_on_events": 0.11282410774874224,
+       "precision": 1.0,
+       "recall": 0.00922685332484887,
+       "average_precision": 0.2255783061454712,
+       "mse_ratio": 0.8729264881148646
+      },
+      {
+       "events": 3331.0,
+       "reward_on_events": 0.27072142638518837,
+       "precision": 0.7536394176931691,
+       "recall": 0.2020414290003002,
+       "average_precision": 0.43249779103907837,
+       "mse_ratio": 0.7285799502529918
+      },
+      {
+       "events": 3801.0,
+       "reward_on_events": 0.35554611579395223,
+       "precision": 0.7383535417996171,
+       "recall": 0.30439358063667454,
+       "average_precision": 0.5263242067442024,
+       "mse_ratio": 0.6554713099364506
+      },
+      {
+       "events": 4081.0,
+       "reward_on_events": 0.40416445518293614,
+       "precision": 0.7681522283425137,
+       "recall": 0.3758882626807155,
+       "average_precision": 0.5924649556513835,
+       "mse_ratio": 0.6008093650764738
+      },
+      {
+       "events": 4476.0,
+       "reward_on_events": 0.43802239875691185,
+       "precision": 0.7604333868378812,
+       "recall": 0.4233690795352994,
+       "average_precision": 0.6120659469027817,
+       "mse_ratio": 0.5790704291907657
+      },
+      {
+       "events": 4352.0,
+       "reward_on_events": 0.46182876474717083,
+       "precision": 0.76239907727797,
+       "recall": 0.45565257352941174,
+       "average_precision": 0.6472337914623838,
+       "mse_ratio": 0.5451307387815781
+      },
+      {
+       "events": 4397.0,
+       "reward_on_events": 0.4974891327716341,
+       "precision": 0.7688530340231498,
+       "recall": 0.49852171935410505,
+       "average_precision": 0.6886985191429942,
+       "mse_ratio": 0.5144709054429073
+      },
+      {
+       "events": 4471.0,
+       "reward_on_events": 0.5273027413644878,
+       "precision": 0.7793827971109653,
+       "recall": 0.530977409975397,
+       "average_precision": 0.7040956970060506,
+       "mse_ratio": 0.4993349419440722
+      },
+      {
+       "events": 4607.0,
+       "reward_on_events": 0.5691590985016008,
+       "precision": 0.7544961461604339,
+       "recall": 0.5736922075103104,
+       "average_precision": 0.7272832528817963,
+       "mse_ratio": 0.4830032409638617
+      }
+     ]
+    },
+    "R_oracle_v2": {
+     "params_model": 1246044,
+     "oracle_input": true,
+     "last30": {
+      "steps": 299008.0,
+      "events": 13674.0,
+      "reward_on_events": 0.3961064337428697,
+      "precision": 0.6684210526315789,
+      "recall": 0.36222027204914437,
+      "average_precision": 0.5334805591747178,
+      "mse": 0.030784195416594204,
+      "mse_zero": 0.046509987687411374,
+      "mse_ratio": 0.6618835425950115,
+      "mean_pred": 0.047673264594927225,
+      "mean_reward": 0.04204837590047758,
+      "per_achievement": [
+       {
+        "events": 1327.0,
+        "reward_pred": 0.4526076912879944
+       },
+       {
+        "events": 1282.0,
+        "reward_pred": 0.6572760939598083
+       },
+       {
+        "events": 992.0,
+        "reward_pred": 0.2338096797466278
+       },
+       {
+        "events": 1279.0,
+        "reward_pred": 0.1453896015882492
+       },
+       {
+        "events": 855.0,
+        "reward_pred": 0.3719075918197632
+       },
+       {
+        "events": 1113.0,
+        "reward_pred": 0.5266401171684265
+       },
+       {
+        "events": 929.0,
+        "reward_pred": 0.4506751596927643
+       },
+       {
+        "events": 1253.0,
+        "reward_pred": 0.8602303862571716
+       },
+       {
+        "events": 118.0,
+        "reward_pred": 0.028295455500483513
+       },
+       {
+        "events": 945.0,
+        "reward_pred": 0.15610550343990326
+       },
+       {
+        "events": 752.0,
+        "reward_pred": 0.266222208738327
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 24.0,
+        "reward_pred": 0.12264276295900345
+       },
+       {
+        "events": 382.0,
+        "reward_pred": 0.11419223994016647
+       },
+       {
+        "events": 220.0,
+        "reward_pred": 0.08057757467031479
+       },
+       {
+        "events": 946.0,
+        "reward_pred": 0.38048362731933594
+       },
+       {
+        "events": 765.0,
+        "reward_pred": 0.3245922923088074
+       },
+       {
+        "events": 294.0,
+        "reward_pred": 0.13559789955615997
+       },
+       {
+        "events": 36.0,
+        "reward_pred": 0.005342706106603146
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       },
+       {
+        "events": 0.0,
+        "reward_pred": NaN
+       }
+      ]
+     },
+     "curve": [
+      {
+       "events": 2600.0,
+       "reward_on_events": 0.05047083341158353,
+       "precision": 0.020263671875,
+       "recall": 0.03192307692307692,
+       "average_precision": 0.03872090753915322,
+       "mse_ratio": 1.317660733373222
+      },
+      {
+       "events": 3143.0,
+       "reward_on_events": 0.09000273658104319,
+       "precision": 0.7777777777777778,
+       "recall": 0.0066815144766146995,
+       "average_precision": 0.15666795688136947,
+       "mse_ratio": 0.9110171716311665
+      },
+      {
+       "events": 3331.0,
+       "reward_on_events": 0.1736060640397497,
+       "precision": 0.6763285024154589,
+       "recall": 0.08405884118883218,
+       "average_precision": 0.25022368212843304,
+       "mse_ratio": 0.8568802481749499
+      },
+      {
+       "events": 3801.0,
+       "reward_on_events": 0.23153695355149137,
+       "precision": 0.65,
+       "recall": 0.15732701920547223,
+       "average_precision": 0.34320709452234666,
+       "mse_ratio": 0.7885390571464096
+      },
+      {
+       "events": 4081.0,
+       "reward_on_events": 0.28167744052085886,
+       "precision": 0.7152886115444618,
+       "recall": 0.22469982847341338,
+       "average_precision": 0.4070488180436125,
+       "mse_ratio": 0.7505660744836322
+      },
+      {
+       "events": 4476.0,
+       "reward_on_events": 0.3121704974272509,
+       "precision": 0.6893848009650181,
+       "recall": 0.25536193029490617,
+       "average_precision": 0.4642405787375096,
+       "mse_ratio": 0.705262044220069
+      },
+      {
+       "events": 4352.0,
+       "reward_on_events": 0.33005114162669463,
+       "precision": 0.6943820224719102,
+       "recall": 0.28400735294117646,
+       "average_precision": 0.4773663712716296,
+       "mse_ratio": 0.6983246776902192
+      },
+      {
+       "events": 4397.0,
+       "reward_on_events": 0.39242362845938994,
+       "precision": 0.6383151073309032,
+       "recall": 0.3584261996816011,
+       "average_precision": 0.5148209950854861,
+       "mse_ratio": 0.6777897209865008
+      },
+      {
+       "events": 4471.0,
+       "reward_on_events": 0.3890164349069,
+       "precision": 0.6499372647427855,
+       "recall": 0.3475732498322523,
+       "average_precision": 0.5226894231069281,
+       "mse_ratio": 0.6721563935618772
+      },
+      {
+       "events": 4607.0,
+       "reward_on_events": 0.4123740505701243,
+       "precision": 0.7117834394904459,
+       "recall": 0.3881050575211634,
+       "average_precision": 0.5618208738112821,
+       "mse_ratio": 0.6366924415626595
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "reward_pct_mean": 48.757102966308594,
+ "reward_pct_se": NaN,
+ "score_pct_mean": 21.415099564221872,
+ "score_pct_se": NaN,
+ "params_total": 1254358,
+ "params_deployed": 879763,
+ "tuning_budget": "c1a reward memory",
+ "policy": "sampled, first episode of each eval env, final params",
+ "evaluator_commit": "733a08606a8ef8ecf46e9396a2222e13a5d423da",
+ "provenance": {
+  "git_commit": "6f46625973727d93ce52934360be6be8416037b8",
+  "git_dirty": false,
+  "evaluator_commit": "733a08606a8ef8ecf46e9396a2222e13a5d423da",
+  "code_sha256": "6c07b9e941e0c6609dfcdd76c56806cd99ea7d36ab1ba5aa334e222532be147b",
+  "python": "3.12.3",
+  "packages": {
+   "jax": "0.12.1",
+   "jaxlib": "0.12.1",
+   "jax-cuda12-plugin": "0.12.1",
+   "flax": "0.12.12",
+   "optax": "0.2.9",
+   "craftax": "1.7.0",
+   "numpy": "2.5.5"
+  },
+  "backend": "gpu",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "xla_flags": "--xla_gpu_autotune_level=0"
+ },
+ "gate_eligible": false
+}
