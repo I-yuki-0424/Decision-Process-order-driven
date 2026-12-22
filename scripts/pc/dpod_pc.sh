@@ -287,5 +287,5 @@ case $sub in
     status) cmd_status "$@" ;;
     pull) cmd_pull "$@" ;;
     stop) cmd_stop "$@" ;;
-    *) sed -n '2,14p' "$0"; exit 2 ;;
+    *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
