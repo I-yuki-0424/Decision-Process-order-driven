@@ -30,6 +30,8 @@ import subprocess
 import sys
 from collections import defaultdict
 
+from result_schema import load_result
+
 BUDGET = 1_000_000
 CFG_DEFAULTS = {"value_norm": 0.0, "adv_norm": "minibatch"}   # PPOConfig fields added by TASK-023 (absent = old default)
 _src_cache = {}
@@ -171,10 +173,14 @@ def main():
     findings, outcomes, audited, skipped = [], defaultdict(list), [], []
     for f in files:
         try:
-            rec = json.load(open(f, encoding="utf-8"))
+            res = load_result(f)
         except Exception as e:
             skipped.append(dict(file=f, why=f"unreadable: {e}"))
             continue
+        if res["kind"] == "lfs_pointer":
+            skipped.append(dict(file=f, why="unreadable: Git-LFS pointer"))
+            continue
+        rec = res.raw
         if not isinstance(rec, dict) or not isinstance(rec.get("per_seed"), list) or not rec["per_seed"]:
             skipped.append(dict(file=f, why="not a result file (no per_seed rows)"))
             continue
@@ -199,7 +205,7 @@ def main():
             vals = []
             for c in commits:
                 f = next(r["file"] for r in runs if r["commit"] == c)
-                row = next(x for x in json.load(open(f))["per_seed"] if x["seed"] == seed)
+                row = next(x for x in load_result(f).raw["per_seed"] if x["seed"] == seed)
                 vals.append(dict(commit=c[:8], file=f, reward_pct=round(row["reward_pct"], 2), score_pct=round(row["score_pct"], 2)))
             repro.append(dict(arm=arm, seed=seed, config=dict(cfg), runs=vals,
                               reward_spread=round(max(v["reward_pct"] for v in vals) - min(v["reward_pct"] for v in vals), 2)))

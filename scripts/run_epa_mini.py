@@ -182,6 +182,8 @@ def main():
         record = make_record(arm_name, a.arm, json.loads(a.arm_kwargs), cfg_rec, per_seed, a.role, a.protocol,
                              tr.env_steps_total, p_total, p_dep, a.tuning_budget, git_commit(), provenance=prov)
         record["seed_convention"] = a.seed_convention
+        record["schema_version"] = 2   # docs/experiments/RESULT_SCHEMA.md
+        record["gate_eligible"] = a.protocol == "EP-A" and a.role == "final"
         if a.dyna in ("oracle", "hybrid"):   # imagined steps came from the simulator: not budget-clean, upper-bound control only
             record["env_steps_auxiliary"] = tr.im_steps_total
             record["gate_eligible"] = False

@@ -34,10 +34,11 @@ from pathlib import Path
 
 import yaml
 
+from result_schema import load_result
+
 REPO = Path(__file__).resolve().parent.parent
 REGISTRY_PATH = REPO / "docs/experiments/MODEL_REGISTRY.yaml"
 PARAMS_PATH = REPO / "docs/experiments/MLFLOW_PARAM_NAMES.yaml"
-LFS_MAGIC = b"version https://git-lfs"
 MAX_STEP_POINTS = 50  # per curve per run
 MAX_PARAM_LEN = 500
 BATCH = 900  # < MLflow's 1000-metric log_batch limit
@@ -320,11 +321,6 @@ BUILDERS = {"phase1": build_phase1, "result": build_result, "latency": build_lat
 
 
 # ---------------------------------------------------------------- io
-def is_lfs_pointer(path):
-    with open(path, "rb") as f:
-        return f.read(len(LFS_MAGIC)) == LFS_MAGIC
-
-
 def iter_json(paths):
     for p in paths:
         p = Path(p)
@@ -417,14 +413,15 @@ def main():
             key = fpath.relative_to(root).as_posix()
         except ValueError:
             key = fpath.name
-        if is_lfs_pointer(fpath):
-            counts["lfs_pointer"] += 1
-            continue
         try:
-            d = json.loads(fpath.read_text(encoding="utf-8"))
+            res = load_result(fpath)
         except (ValueError, UnicodeDecodeError):
             counts["unreadable"] += 1
             continue
+        if res["kind"] == "lfs_pointer":
+            counts["lfs_pointer"] += 1
+            continue
+        d = res.raw   # run specs are built from the stored fields only (RESULT_SCHEMA.md)
         fam = detect(d)
         if fam is None:
             counts["unsupported"] += 1
