@@ -54,6 +54,7 @@ Local MLflow (SQLite `mlflow_local/`, gitignored) indexes result files; the file
   - Always pass the store explicitly: `mlflow ui --backend-store-uri sqlite:///mlflow_local/mlflow.db`. A bare `mlflow ...` or `sqlite:///mlflow.db` uses/creates an empty `./mlflow.db` at the repo root (gitignored) and looks like "nothing was recorded". Never ingest into it.
   - New result arms: register them in `MODEL_REGISTRY.yaml` (provisional) before ingesting; check `summary` shows no `UNREGISTERED` phase-1 rows. Registry edits need `rm -rf mlflow_local` + re-ingest.
   - In pandas aggregation code (`mlflow_report.py`), use `groupby(..., dropna=False)`: arms lack some param columns (e.g. ChunkPPO has no `train.rollout_length`), and the default silently drops those rows. After changing the report, check every arm in the registry appears (compare the run count per `model_id` with the table).
+- On the VPS the bare Python has no numpy/mlflow: use `bash scripts/mlflow_env.sh ingest|report|test ...` (runs the same scripts in a container against the main checkout's store). Never rebuild the store from scratch there: the `side-botsystem` runs have no source files on the VPS. Store contents as of 2026-12-23: `docs/experiments/2026-12-22_phase1_recovery/MLFLOW_STATE.md`.
 - `python scripts/mlflow_report.py summary|top|ach|models|arch NAME|size`. Headline metrics have the same names in every experiment: `score_pct` (Crafter score = geometric mean of the 22 rates) and `reward_pct`; per-achievement metrics are `ach_rate_pct/<NN>_<name>`. The Models tab is rebuilt from `MODEL_REGISTRY.yaml` on every ingest (one version per configuration, numbers are a derived snapshot; `proper_name` is only copied). Changing metric names needs `rm -rf mlflow_local` + re-ingest (stop `mlflow ui` first: it locks the DB on Windows). If the store reaches 1 GiB, report it to the operator (next step: Cloudflare D1, not on your own).
 
 ### Dependency impact checks (scip-neo4j MCP server)
@@ -87,9 +88,15 @@ docker compose -f docker/compose.yaml up --build     # CUDA 12 + JAX container, 
 
 Dependencies (see `docker/Dockerfile`): `jax[cuda12]`, `flax`, `optax`, `gymnax`, `craftax`, `matplotlib`, `numpy`, `pandas`, and `kaggle`.
 
+### Compute lanes (state of 2026-12-23)
+
+- **No training on the VPS.** It is shared with other projects and its SSD is nearly full: no image builds, no new docker volumes, containers capped at 2 cores.
+- **PC lane (works):** Phase-1 runs go to the owner's PC (WSL Ubuntu-24.04, RTX 3060 Ti) through `bash scripts/pc/dpod_pc.sh probe|install|run|status|pull|stop`. One GPU job at a time, at most 12 CPU threads, only the committed tree of HEAD is sent. Rules, versions and timings: `docs/experiments/2026-12-22_phase1_recovery/PC_COMPUTE.md`. The PC's tailnet address changes; the script resolves it from `tailscale status`.
+- **Kaggle lane (does not work):** the repo's `kaggle.json` returns 401 and the credential broker refuses the record `kaggle/main` (`bad_token_format`). Cause and the two fixes are in `docs/experiments/2026-12-22_phase1_recovery/KAGGLE_COMPUTE.md`. Do not plan on Kaggle until that document says it works.
+
 ### Kaggle remote GPU workflow
 
-Heavy training runs on Kaggle, on kernel `bfloat16/craftax-classic-1000-episode-rl-benchmark`.
+The workflow below is how Kaggle runs are built, on kernel `bfloat16/craftax-classic-1000-episode-rl-benchmark`; see the lane status above before using it.
 - `build_kaggle_kernel.py` base64-embeds the whole local `src/` tree into `kaggle_kernel/decision_process_benchmark.ipynb`, together with a `config.json`. The notebook then runs `kaggle_kernel/phase2_runner.py`. A `src/` change only reaches Kaggle after you rebuild the notebook.
 - `scripts/kaggle_run.py` is the end-to-end orchestrator: build, push, poll with live logs, fetch into `output_remote/<run-id>/`, analyze, and plot. It supports `--sweep`, `--fetch-only`, and `--plot-only`.
 - `output_remote/*/src` (untracked) are **snapshots** of `src/` that ran remotely. Do not edit them. Edit `src/`.
@@ -120,4 +127,9 @@ JAX constraints: keep shapes static inside JIT (fixed beam width, KV cache pre-a
 ## Repo notes
 
 - `output/**` is stored in Git LFS, with the LFS remote on Hugging Face (`.lfsconfig`).
+  - Pull only what you need: `git lfs pull -I 'output/phase1/**'` (about 17 MB). The whole of `output/` is about 1.9 GB.
+  - Some LFS objects are missing on the remote (404), among them the 70 files of `output/phase1/g12_t026`; verified plain copies of result files live under `docs/experiments/<experiment>/results/`.
+- Result files have one schema (v2, `docs/experiments/RESULT_SCHEMA.md`). Read them with `scripts/result_schema.py` (`load_result`, `validate`); stored files are never rewritten.
+- This checkout may track only some remote branches (`git config --get-all remote.origin.fetch`). If `origin/<branch>` does not resolve, fetch it explicitly: `git fetch origin '+refs/heads/<b>:refs/remotes/origin/<b>'`.
+- Phase-1 status, audit, deleted data and the redesign proposal (2026-12-22/23): `docs/experiments/2026-12-22_phase1_recovery/` (`STATUS.md` first).
 - `kaggle.json` credentials are gitignored. Docker sets `KAGGLE_CONFIG_DIR=/workspace`.
