@@ -1468,6 +1468,46 @@ tasks:
       (ReplayTrainer is a new subclass); scripts/run_epa_mini.py main gets new flags that default off (only job command lines call it; existing
       configs produce the same command and code path).
 
+  - id: "TASK-20261125-041-dyna-g12"
+    created_at: "2026-11-25T01:30:00+09:00"
+    status: "done"
+    description: >
+      Operator request (2026-11-25, free hand): re-establish why Phase 1 stalled at G1.1/G1.2, list candidate fixes and the current
+      state, verify on the PC and Kaggle (VPS short of resources), and if possible bring Phase 1 to a closable state.
+    spec_ref: "docs/experiments/2026-11-25_dyna_g12/README.md (status, cause, critical review, pre-registration)"
+    validation_commands: []
+    result: >
+      DONE, G1.2 NOT reached, Phase 1 stays open, no gate id (tuning + diagnostics only; no final EP-A block run because no candidate reached the
+      pre-registered 56.5 qualification line). PC RTX 3060 Ti, tuning seeds 7100-7103, 999,424 env steps, 256 fresh eval envs/seed; per-seed files in
+      docs/experiments/2026-11-25_dyna_g12/results/, summary RESULTS.md there. reward_pct (score_pct): C0 GRU-TP control 48.76 +- 0.76 (19.65);
+      L1 learned Dyna 37.81 +- 1.97 (paired -10.95); L2 model v2 43.71 +- 0.23 (-5.05); L3 horizon 4 43.68 +- 1.54 (-5.08); L4 model reads the
+      agent's GRU state 41.80 +- 0.81 (-6.96). Oracle controls (simulator branching, P3, never gates): O1 1:1 56.90 +- 0.95 (+8.15), O2 2:1
+      60.53 +- 1.42 (+11.77). CAUSE CONFIRMED BY INTERVENTION: policy-fresh data at the same 1M real steps closes the gap (TASK-026/028 diagnosis);
+      the admissible version fails on the world model. Horizon-1 factorial (2 seeds, same-seed C0 48.34): sim obs + sim reward 55.53, model obs +
+      sim reward 49.83, sim obs + model reward 41.57, model/model 43.24 -> the REWARD MODEL is the dominant error (predicted reward on true
+      achievement steps 0.30-0.38 in every variant); v1 map loss bug (averaged over cells, changed-cell accuracy 0.03) fixed in v2 (0.87).
+      Validation: pre_commit_ban_check passed; tests.test_epa_dyna 11/11 OK (PC CPU); MLflow: 37 result runs + 6 OOM failure records ingested
+      into mlflow_local in this checkout (restored pre-session store + new runs: phase-1 293, side-botsystem 58, UNREGISTERED 0).
+      Impact check (scip-neo4j, index main 52e4aab): Trainer and scripts/run_epa_mini.py:main ALLOWED; no existing src/ symbol modified
+      (DynaTrainer is a new subclass in a new module); run_epa_mini main gains --dyna/--dyna-kwargs, mlflow_ingest build_phase1 gains a
+      Dyna arm label, both inert for earlier result files (re-ingest: all 250 earlier phase-1 runs kept their model ids).
+    blockers:
+      - "Operator decision still open from TASK-026: does GRU-TP's second-attempt G1.1 pass (block I 48.72 +- 0.36 / 18.82) close G1.1?"
+      - "Kaggle: kaggle.json in the repo returns 401 Unauthorized (kaggle 1.7.4.5 CLI; the newest CLI asks for KAGGLE_API_TOKEN); the credential broker has no Kaggle service (audit 684, denied not_allowed) and the PC holds no Kaggle token. Operator must issue a new Kaggle API token. PC (RTX 3060 Ti, WSL Ubuntu-22.04, venv ~/dpodvenv: jax 0.12.1, craftax 1.7.0) is used instead."
+    notes: >
+      No validation_commands supplied (missing); used: pre_commit_ban_check, the S1 smoke runs, audit/ingest after results.
+      CRITICAL REVIEW (README): Dyna gain is extra compute, not parameters; oracle arm = simulator branching, upper-bound control only;
+      imagined data never counted as env steps for the learned model, model params in params_total. Impact check (scip-neo4j, index main
+      52e4aab): Trainer and scripts/run_epa_mini.py:main ALLOWED (no LOCKED_CORE_THEORY); Trainer not modified (DynaTrainer subclass);
+      run_epa_mini main gains --dyna/--dyna-kwargs defaulting off (existing command lines unchanged). Craftax 1.7.0 on the PC vs 1.6.1 in
+      earlier Kaggle runs: the control C0 is re-run on the same seeds and versions, so S1 comparisons are within one environment.
+      Run notes: the PC GPU is shared with the owner's desktop apps; a 3rd parallel job and later v2-model compiles hit CUDA OOM
+      (XLA autotuning), so L2-L4 and F ran with XLA_FLAGS=--xla_gpu_autotune_level=0 (recorded in provenance.xla_flags). The
+      MLflow rebuild required by the registry edit would have dropped 58 side-botsystem runs (their exchange/ source is not in this
+      checkout), so the pre-session store was restored and only the new runs ingested. NEXT (not started): a reward model with
+      episode memory (sequence model over the agent's own recent (obs, action) pairs), accepted only if F_sim_model reaches C0;
+      then the 2:1 ratio as candidate; final EP-A block seeds 192-201 / test 574-583 only if its tuning mean >= 56.5.
+
   - id: "TASK-20261030-029-botsystem-interface"
     created_at: "2026-10-30T14:00:00Z"
     status: "done"
@@ -1499,6 +1539,54 @@ tasks:
       Mineflayer are unverified. OPEN OWNER DECISIONS: is the DPOD model the policy here (BOTSYSTEM task 013); final action
       set and ticks_per_step; whether a second machine (HTTP transport) is needed.
 
+  - id: "TASK-20261106-040-botsystem-router-skill-policies"
+    created_at: "2026-11-06T16:20:00+09:00"
+    status: "done"
+    description: >
+      Owner 2026-11-06 (forge1201 chat, records LLM-records/2026-11-06-dpod-goal-specific-expert-architecture-router-skill-policies...):
+      build the goal-specific expert architecture (router + one skill policy per goal, called on demand by the BOT mechanism) as a NEW
+      architecture, without overwriting the existing one, and do NOT add it to the learning queue. Side track (BOTSYSTEM): nothing here counts
+      toward a roadmap gate.
+    spec_ref: "integrations/botsystem/experts/DESIGN.md"
+    validation_commands:
+      - "python -m unittest tests.test_botsystem_experts tests.test_botsystem_interface"
+      - "python scripts/pre_commit_ban_check.py"
+    result: >
+      Added integrations/botsystem/experts/ (goal_spec, router, registry, escalation; standard library only) and tests/test_botsystem_experts.py
+      (16 tests); tests.test_botsystem_interface 18 still OK (its stdlib allowlist gained `re` and `collections`, nothing else changed). No
+      existing module, learner or protocol file was modified; no expert is trained, nothing is queued, no MODEL_REGISTRY entry (a model id is
+      registered before the first run). Critical review recorded in DESIGN.md: (1) the expert sees only goal, amount and inventory, never the
+      harness (enforced by Instance.expert_input and ExpertRegistry.act); (2) evaluation on the training start distribution is unfalsifiable, so
+      natural starts and logged escalation states must decide the claim; (3) gains are confounded with randomised preconditions, so a monolithic
+      policy on the same starts (M1) is a required control; (4) env steps are summed over all experts (StepBudget). Router labels from
+      "which expert would succeed" are refused as counterfactual branching (P3). Cross-check: a request built by forge1201 src/work/escalation.js
+      is answered by escalation.answer (run on 2026-11-06). Impact check: new files only, scip-neo4j not needed for modified symbols (none).
+    blockers: ["Owner decisions still open (DESIGN.md): router training, expert-to-expert interface, set-up delegation, the real start distribution per goal; the example goals are placeholders."]
+
+  - id: "TASK-20261103-034-botsystem-learner-large-matrices"
+    created_at: "2026-11-03T18:00:00+09:00"
+    status: "in_progress"
+    description: >
+      Owner 2026-11-03 (forge1201 TASK-20261103-031, point 4): the Rust simulator brought little because the learner was slow; find the
+      slow parts, enable the GPU, make the computation large matrices. Side track (BOTSYSTEM): nothing here counts toward a roadmap gate.
+    spec_ref: "forge1201-MODED-AIPlayer docs/proposed/LEARNER-GPU-v1.md (profile, changes, what the GPU still needs)"
+    validation_commands:
+      - "docker run --rm --network none -v rl-jaxvenv:/venv:ro -v \"$PWD\":/dpod:ro -w /dpod python:3.12-slim /venv/bin/python -m unittest tests.test_botsystem_unroll tests.test_botsystem_interface tests.test_botsystem_teacher tests.test_botsystem_goal tests.test_botsystem_skill"
+      - "python scripts/pre_commit_ban_check.py"
+    result: >
+      Measured (forge1201 scripts/train/profile_learner.py and profile_server.sh; VPS, real observations): one update of 512 steps took
+      33.2 s (PPO pass 43 %, self-imitation pass 39 %, world-model aux 11 %, an all-masked plan batch 7 %), i.e. 15 steps/s, so the
+      simulator (hundreds of steps/s) never mattered; the policy decision was 1.7 ms per observation. Changes, each equal in value and
+      gradient to the old computation (tests/test_botsystem_unroll.py): GoalWM.unroll encodes all B x T observations in chunks under
+      jax.checkpoint and scans only the recurrence (the encoder does not depend on h); PPO and SIL share one pass; the empty plan batch is
+      skipped (use_plan); serving pads to the next power of two; expl_var is logged; flags --scale, --tf32, --enc-chunk, --serve-buckets.
+      CPU: update 33.2 s -> 22.8 s (15 -> 22 steps/s). Serving: protocol._shape_ok (44 % of the learner process) rewritten with
+      C-level builtins, same verdicts on 36,000 random values (tests/test_botsystem_interface.py), standard library only: 120 -> 221
+      steps/s through the file API, check 932 -> 188 us per observation. NOT measured: the GPU (the PC has no WSL2; JAX has no
+      native-Windows CUDA); the speed-up there is a prediction (~0.15-0.25 s per 512-step update). Python work per step is ~1.9 ms, so
+      one learner process caps near 500 steps/s on any device.
+    blockers: ["WSL2 not installed on the PC (owner, elevated PowerShell: wsl.exe --install -d Ubuntu-22.04, reboot, first-run user setup); then forge1201 scripts/train/pc.sh gpu-setup and scripts/train/profile_learner.py inside WSL"]
+
 hazards:
   - "<condition to watch for>: <what breaks if it's ignored>"  # Example
   - >
@@ -1518,3 +1606,170 @@ hazards:
     without checking whether it's coming from somewhere else (e.g. the
     encoder shifting via the other heads' gradients) rather than a learned
     discretization.
+
+  - id: "TASK-20261101-030-botsystem-skill-level-learner"
+    created_at: "2026-11-01T03:40:00+09:00"
+    status: "in_progress"
+    description: >
+      Operator request 2026-11-01 (relayed through forge1201-MODED-AIPlayer TASK-20261101-024): full-scale RL on the BOTSYSTEM
+      skill-level environment. Model = a derivative of Truck (TFGRUArm); inference on demand (each bot is answered when its
+      command ends, no batch generation of actions); Target T = the state in which the Ender Dragon has been defeated;
+      operator's two-stage proposal (survival first, then the main objective). Code only; the training run itself is not started.
+    spec_ref: "../forge1201-MODED-AIPlayer/docs/proposed/RL-TRAINING-v2.md"
+    validation_commands:
+      - "python scripts/pre_commit_ban_check.py"
+      - "python -m unittest tests.test_botsystem_skill tests.test_botsystem_interface   # in the rl-jaxvenv container"
+    result: >
+      Code in place on branch botsystem/skills-v2: scripts/botsystem_skill_truck.py (SkillTruck: Truck's per-step Transformer +
+      GRU over CLS, 81 grid-column tokens, own-state/last-outcome/progress/target tokens, inventory and entity tokens, up to 48
+      candidate-command tokens with masking, bilinear memory readout, one value head per stage) and
+      scripts/botsystem_skill_ppo.py (on-demand server following the environment's live run, asynchronous PPO with stored
+      behaviour log-probs, semi-MDP GAE gamma_s^(dt/20), return scaling per stage, curriculum survive -> dragon on stability of
+      nights survived or a stage-1 step budget, atomic checkpoint every update, resume). 22 tests OK (2026-11-01, JAX 0.12 CPU):
+      learner positive control over the real file API, chance 0.125 -> 0.573 in 48 updates; in-process bandit 0.06 -> 0.95 in
+      20 updates. Impact: new files only; no existing symbol modified (scip-neo4j not needed). Nothing counts toward a roadmap gate.
+      Critical review recorded: (1) T = 'dragon defeated' sets only the kill_dragon advancement and the dragon-kill flag in the
+      progress space; prerequisites are NOT set, because putting the advancement chain into T would hand the tech tree to the
+      policy input (P5-type knowledge). (2) The reward weights by advancement depth and the notable-mob table are the operator's
+      task definition (environment reward, Crafter-style), not shaping chosen by the learner; they would be P5 in a gate run,
+      which this is not. (3) Stage 1 keeps the non-survival terms at weight 0.1, not 0: TASK-20260927-009 found 'do nothing' to be
+      the best survival-only arm, the degenerate optimum a pure survival stage would converge to. (4) The previous failure of a
+      two-stage scheme here was a world-model/heuristic setup (TASK-009/010), not an RL curriculum; it is not evidence either way.
+      2026-11-01 evening (operator brief via forge1201 TASK-20261101-025, after runs 1-2 of the environment side): (5) kind prior in
+      SkillTruck (logits - log n_same_command; model name suffix 'kp'): an untrained policy is uniform over command kinds, not over
+      candidates; run 2 showed a near-uniform policy walking/digging ~70 % only because the list held 12 move_to + 11 mine
+      candidates. Test: mass on a 6-of-8 kind 0.25-0.42 with the prior vs 0.65-0.85 without. (6) Population (--population M,
+      operator's 'greedy + cautious, combined genetic-style'): population-based training (Jaderberg et al. 2017) with members
+      greedy (stage weights as given) / cautious (invalid x3, survival x2, kills x0.5) / drawn; fitness = return under the
+      UNMODIFIED stage weights (members' own multipliers never enter the ranking, so the comparison cannot be won by
+      re-weighting); worst <- best params + settings x0.8/x1.25 every --pbt-interval updates per member. Critical note recorded:
+      with few bots each member sees 1/M of the data, so M > 2 slows every member; default M = 1. Entropy coefficient is now a
+      traced argument of the jitted update. Checkpoint v2 (members). K is read from hello (environment now K = 64, spec hash
+      18d6d5c4...). 25 tests OK incl. positive control 0.180 -> 0.577 (chance 0.125) and a population end-to-end with resume;
+      pre_commit_ban_check passed. Impact: SkillTruck.step and Learner._loss/_update_fn/update ALLOWED (scip, index at 2f88111),
+      dependents only these scripts and tests.
+    blockers: ["Operator go-ahead for the one-week training run (the run is prepared, not started)."]
+
+  - id: "TASK-20261101-031-botsystem-architecture-review"
+    created_at: "2026-11-01T21:00:00+09:00"
+    status: "done"
+    description: >
+      Operator request 2026-11-01: evaluate and organise a proposal for the BOTSYSTEM model: goal subdivision, batch (plan)
+      generation, a world model, a Hamiltonian-NN "physical constraint layer" that flags procedures that are too early (e.g. a
+      pickaxe before a stick) without hard-coding, hidden dimensions as physical state (S, A with time/step/inventory/state on
+      success, H, T with free values), surroundings as surface/visible blocks, and a per-action condition sub-vector.
+    spec_ref: "operator chat 2026-11-01 (not stored); evidence: docs/experiments/2026-09-26_physics_benchmark/03_findings.md,
+      ../forge1201-MODED-AIPlayer/docs/proposed/RL-TRAINING-v2.md, ../forge1201-MODED-AIPlayer/docs/implemented/MODEL-SKILLTRUCK.md"
+    validation_commands: []
+    result: >
+      Review only, no code. Verdict: keep goal-conditioning with free values (= goal mask), relative goals over a statistics
+      vector, hindsight relabelling, an explicit-state world model and plan scoring; refute the Hamiltonian NN as the feasibility
+      mechanism; refute environment-computed "inventory/state on success" as action input. Objections: (1) HNN: its measured
+      advantage is on smooth conservative systems in canonical (q,p) (Kepler 0.075 vs MLP 0.66); it lost on dissipative
+      fall_drag and failed to extrapolate sine OOD (findings 2-3), and needs canonical coordinates and event jumps neither of
+      which exist here (STATE line ~85). Inventory dynamics are discrete, non-conservative (mining creates, eating destroys)
+      stoichiometry; "a pickaxe without sticks" is a negative-marking violation of a resource balance (Petri net), not energy
+      creation. Replacement: learned per-action inventory delta + non-negativity of the cumulative inventory along a plan, plus
+      a success/availability head trained on last_reason and on later candidate-list membership. (2) A-token fields "time,
+      inventory and state on success" computed by the environment are the consequence of the action handed to the model
+      (answer leakage); they must be world-model outputs. Recipe ingredients from the game's recipe book are player-visible and
+      allowed (labelled). (3) A hand-written goal tree (dragon -> portal -> eyes ...) is P5-class tech-tree knowledge; subgoals
+      must be learned (sampled from achieved states / chosen by a goal-conditioned value). (4) Full-chunk voxels include
+      ores hidden behind stone (x-ray, privileged); the visible-surface raycast is the honest form. (5) One-step infeasibility
+      is already removed by the environment since v1.3; a feasibility layer only pays off with multi-step plans, so it must be
+      tested together with plan generation, and plan compute must be counted. (6) Run 3 (update 113, 103k steps, entropy
+      ~2.4, stage survive) does not yet show that missing hints are the binding limit; the dragon is unreachable by the
+      candidate list and the step budget is ~20k/h. Decisive experiments proposed: E1 offline feasibility/availability head
+      on the run 1-3 logs vs a frequency prior; E2 plan-feasibility classification with injected premature plans: HNN-energy
+      vs stoichiometric non-negativity vs MLP; E3 goal-conditioned + HER vs SkillTruck at equal env steps on milestone rates.
+      No gate id: side track. Impact: no symbol touched. Knowledge-DB unreachable this session (re-authentication required).
+      IMPLEMENTATION (operator "I agree, modify the code", 2026-11-01; owner review 2026-11-02): commits a74caba, d4f8912,
+      c53d790 and the archive fix after them. GoalWM (scripts/botsystem_goal_wm.py, botsystem_goal_ppo.py,
+      botsystem_wm_pretrain.py; Idea4_O01_D01_S10, then S11 = goalwm64x2w256g2kppl8 with batch plan generation). Batch
+      generation (operator: "all tasks needed to reach the goal are generated at once") had NOT been implemented before
+      d4f8912; it is now generated at the goal level (plan decoder, beam 4, <= 8 goal-space dimensions, hindsight first-raise
+      orders, replan when reach R < 0.02); command sequences cannot be pre-generated because candidates exist only per state
+      (stated, not hidden). E1 v2 (result_v2_plan.json, held-out train3-s1): success AUROC 0.836 vs 0.641, duration MAE 0.290
+      vs 1.909, gained-item 0.948 vs lookup 0.946, reach AUROC 0.951 vs 0.866, plan next-step 0.407 vs bigram 0.327; example
+      plans are not yet task-specific (caveat). Positive controls: WM 1.000/1.000, plan decoder 1.000 + beam reproduces chains,
+      goal control statistical bar 0.18 (two runs at the old 0.25 bar gave 0.22 and 0.12; the bar was changed and the
+      reason recorded in the test). Defect found live: archive wins > tries (dimension archived while assigned) gave a
+      negative proposal weight and crashed run 5 at its first proposals; fixed with count_tries + regression test. Run 5
+      (forge1201 base train5, 2 shards x 10 bots, init pretrain/goalwm_plan_pretrain.pkl) started 2026-11-02 02:26 JST.
+      HNN not implemented (refuted above). Impact: new files only except botsystem_skill_ppo.Server (subclassed, unchanged)
+      and mlflow_ingest_botsystem.py (parameter list); scip-neo4j checks returned ALLOWED, no locked symbols.
+      2026-11-02 (owner review of run 5, forge1201 TASK-20261102-028): run 5 stopped at update 594, 266,287 steps; run 6
+      (base train6, owner's ten start sites, pairs across 2 shards, fresh world, reward v4) initialised from run 5's
+      enc/wm/reach/goal/plan (policy fresh). be99b8c: provenance board goals.json (plan target and why, trigger, beams, R per
+      step, goal source/p/bonus, outcomes), episodes carry pair. f8fabff: plan infeasibility tested on R alone (max(R, Laplace
+      0.5) never fell below tau: run 5 had 0 infeasible replans in 2,173 plans). 9f9740b: botsystem_skill_ppo.catch_up, a
+      restarted learner no longer replays a live run (would train on actions it never chose; negative control 61 -> 1).
+      Tests: test_botsystem_goal 13 OK, test_botsystem_skill + interface + catch-up 28 OK. Run 5 evidence against the plans:
+      46 of 2,173 completed, hindsight orders (diamond: sand -> kill tropical_fish -> diamond); see forge1201
+      docs/proposed/RL-TRAINING-v2.md (Run 6). Impact: GoalServer ALLOWED; Server.loop/follow changed for every botsystem
+      learner (SkillTruck tests re-run, OK).
+    blockers: ["Self-imitation between paired bots (same start, different worlds): the loss is the owner's to choose (which partner, from when the worlds diverge); pair ids are logged.", "E2/E3 not run (E3 = run 5 vs run 3 at equal env steps, pending steps); PC (5800X) lacks WSL/Docker: needs owner admin + reboot."]
+
+  - id: "TASK-20261102-032-botsystem-days-pairs-sil"
+    created_at: "2026-11-02T17:30:00+09:00"
+    status: "in_progress"
+    description: >
+      Owner 2026-11-02 (with forge1201 TASK-20261102-029, BOTSYSTEM env v3.0; rebuild from scratch): episodes of N in-game
+      days with a death penalty and paid survival days; progress judged by the environment from an ordered progress list and
+      goals given from its easiest entry; the two bots of a pair do the same thing (self-imitation); training on the owner's PC.
+    spec_ref: "scripts/botsystem_goal_ppo.py (docstring: Progress-list goals and pairs); forge1201 docs/proposed/RL-TRAINING-v2.md#run-7"
+    validation_commands:
+      - "docker run --rm -v rl-jaxvenv:/venv:ro -v \"$PWD\":/dpod -w /dpod python:3.12-slim /venv/bin/python -m unittest tests.test_botsystem_goal tests.test_botsystem_skill tests.test_botsystem_interface"
+      - "python scripts/pre_commit_ban_check.py"
+    result: >
+      Implemented and live. --goal-mode list (default): a bot's goal is the easiest progress-list entry neither bot of its pair
+      (hello start.pair) has reached this episode; a partner's success moves both on (no bonus to the one that did not reach
+      it); an expired entry is skipped by the pair until it reaches something new; all reached -> one more day. Self-imitation
+      (Oh et al. 2018): goal-reaching trajectories from the goal's assignment, with discounted return, kept as --seg chunks with
+      their recurrent start state; loss --sil-coef 0.5 x [-log pi(a|s,g) max(R - V, 0)] + --sil-vcoef 0.01 x 0.5 max(R-V,0)^2,
+      on the shared policy. ext-stage default 'days' (reward v5 terms survival/death/progress/invalid); episode records carry
+      deaths; plan samples off in list mode. Arm goalwm64x2w256g2kppl8+list+sil registered as Idea4_O01_D01_S12 (provisional);
+      parameter names goal.mode, train.sil_*, env.episode_days. Tests (Linux, rl-jaxvenv): 44 OK before the last three small
+      edits (arm name, plan samples off in list mode, tolerant goals.json replace), then the changed goal tests 9 OK; new: pair goal
+      order/sharing/skip/new-episode, SIL returns and chunks (gamma per 20 ticks), list-mode end-to-end (pair hand-overs > 0, SIL
+      chunks > 0, finite SIL loss, terminated episodes with deaths). Same suite on the PC (Windows, same pins): positive controls
+      pass; 15 errors are WinError 32 at temp-dir cleanup (files still open), none an assertion. Run 7 (forge1201 base train7,
+      from scratch, no --init): learner on the PC, 20 bots; first 33 updates 26-40 s each (VPS learner: 396 s for update 1 under
+      5 servers), 47 of 224 goals reached, 103 pair hand-overs, 63 SIL chunks. Critical review: the progress list and its order
+      are hand-specified game knowledge (owner's explicit instruction); allowed here only because BOTSYSTEM never counts toward a
+      roadmap gate (P-rules apply to gate runs). No oracle at decision time: progress flags come from the bot's own statistics.
+      Impact: scip-neo4j GoalLearner ALLOWED; GoalServer dependents = this file's main only. MLflow ingest of run 7: at its end.
+    blockers: []
+  - id: "TASK-20261102-033-botsystem-teacher-fade-gpu"
+    created_at: "2026-11-02T23:00:00+09:00"
+    status: "in_progress"
+    description: >
+      Owner 2026-11-02 (after run 7: policy near-uniform, progress 7.6 -> 8.3 of 24, 10-18 deaths per episode): (1) death penalty
+      greatly reduced (forge1201 reward v6, -2.0 -> -0.25); (2) learner on the PC's GPU; (4) tolerate interruptions, no heavy PC
+      load 12:00-18:00 JST; (5) a small amount of teacher data at the start, faded out once the policy settles, then self-imitation
+      and pair merging/pruning.
+    spec_ref: "scripts/botsystem_teacher.py, scripts/botsystem_goal_ppo.py (Teacher / fade_teacher / pair_ok); forge1201 docs/proposed/RL-TRAINING-v2.md#run-8"
+    validation_commands:
+      - "docker run --rm --network none -v rl-jaxvenv:/jax:ro -v \"$PWD\":/dpod -w /dpod -e PYTHONPATH=/jax/lib/python3.12/site-packages -e JAX_PLATFORMS=cpu python:3.12-slim python tests/test_botsystem_teacher.py"
+      - "same for tests/test_botsystem_goal.py tests/test_botsystem_skill.py tests/test_botsystem_interface.py"
+      - "python scripts/pre_commit_ban_check.py"
+    result: >
+      Code and unit tests done, not yet run live. Teacher: scripts/botsystem_teacher.py reads only what the policy reads (candidate
+      command/item ids, inventory) and answers with a candidate index for the wood/stone tier (log ... furnace, coal, torch), -1
+      elsewhere. In the learner: with probability --teacher-beta x level the teacher's candidate is executed (such steps carry no
+      policy gradient, they train the value), and every labelled step also gets a behaviour-cloning term (--teacher-bc x level;
+      DAgger: the policy's own states are labelled too). level fades x --teacher-fade per update once the policy's own choices
+      agree with the teacher's at >= --teacher-agree (EMA, >= --teacher-min-n labelled steps) and never rises again; 0 below
+      --teacher-min. Saved in the checkpoint. Pair pruning (interpretation of "merging/pruning of pairs", to be confirmed): pairs in
+      the bottom --pair-prune share by progress per episode (EMA; >= 4 pairs and >= 4 episodes known) put nothing into the shared
+      self-imitation buffer; the buffer is the merge point. Tests: tests/test_botsystem_teacher.py (9): recipe recursion, fade
+      waits for agreement and only falls, pruning needs evidence, behaviour-cloning positive control (0.4 -> >0.8 on the
+      teacher's candidate; teacher-executed steps have zero policy gradient). Registry: Idea4_O01_D01_S13 (provisional).
+      Critical review: the teacher is hand-specified game knowledge and a human-written expert; allowed only because BOTSYSTEM never
+      counts toward a roadmap gate (owner: "as research that's not good, but optimal for producing something that works"). Results
+      must say "with teacher" and must not be compared with S12. GPU: jax has no native-Windows CUDA wheels; the learner needs WSL2
+      on the PC (owner action), then forge1201 scripts/train/pc.sh gpu-setup (untested).
+      Impact: scip-neo4j check_symbol_constraints answered NOT_FOUND for GoalLearner and GoalServer.handle (index of main from
+      2026-10-30, these symbols live on botsystem/skills-v2), so the code was read instead: GoalLearner._loss/_update_fn/update gained
+      bc_w (callers: GoalServer.learn_loop, tests/test_botsystem_teacher.py), no locked symbol involved.
+    blockers: ["WSL2 not installed on the PC (owner, elevated PowerShell: wsl.exe --install -d Ubuntu-22.04, reboot)"]

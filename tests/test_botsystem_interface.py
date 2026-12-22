@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 from integrations.botsystem.action_spec import (ActionError, ActionSpec, Axis, Key, Rule, proposal_full,
-                                                proposal_min)
+                                                proposal_min, proposal_min_pitch)
 from integrations.botsystem.file_channel import ChannelError, LineReader
 from integrations.botsystem.protocol import ENV_TYPES
 from integrations.botsystem.serve import NoopPolicy, PolicyError, PolicyServer, UniformRandomPolicy
@@ -20,6 +20,14 @@ OBS_SPEC = {"fields": [{"name": "pos", "shape": [3], "dtype": "float"}, {"name":
 
 
 class TestActionSpec(unittest.TestCase):
+    def test_min_pitch_is_min_plus_pitch(self):
+        a, m = proposal_min_pitch(), proposal_min()
+        self.assertEqual(a.components[:-1], m.components)
+        self.assertEqual(a.rules, m.rules)
+        self.assertEqual(len(list(a.iter_valid())), 90 * 3)
+        # cross-language vector: BOTSYSTEM's JS implementation (src/rl/action_spec.js) must produce the same hash
+        self.assertEqual(a.spec_hash(), "cd36d198ee6accff8732129686184d68d873d5b3d6625cb7ed2359c6ae341a2c")
+
     def test_sizes_and_valid_count(self):
         full, small = proposal_full(), proposal_min()
         self.assertEqual(full.size, 3 ** 9 * 5 * 3 * 10)
@@ -222,7 +230,7 @@ class TestBoundary(unittest.TestCase):
         self.assertEqual(offenders, [])
 
     def test_interface_core_is_standard_library_only(self):
-        allowed = {"__future__", "argparse", "dataclasses", "hashlib", "itertools", "json", "logging", "math", "os", "pathlib",
+        allowed = {"__future__", "argparse", "collections", "dataclasses", "hashlib", "itertools", "json", "logging", "math", "os", "pathlib", "re",
                    "random", "time", "typing"}
         for py in sorted((ROOT / "integrations").glob("**/*.py")):
             for node in ast.walk(ast.parse(py.read_text(encoding="utf-8"))):
@@ -233,6 +241,43 @@ class TestBoundary(unittest.TestCase):
                 else:
                     continue
                 self.assertLessEqual(roots, allowed, f"{py.name} imports outside the standard library")
+
+
+class TestShapeCheck(unittest.TestCase):
+    def test_fast_check_gives_the_verdicts_of_the_one_number_at_a_time_check(self):
+        """protocol._shape_ok was rewritten with C-level builtins (the learner process spent 44 % of its time in it); the old
+        recursion is kept here as the reference and both must agree on 36,000 random values: numbers, bools, NaN, inf, None,
+        strings, ragged and wrong-length lists, for every dtype and shape."""
+        import math
+        import random
+        from integrations.botsystem.protocol import _shape_ok
+
+        def ref(value, shape, dtype):
+            if not shape:
+                if dtype == "bool":
+                    return isinstance(value, bool)
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    return False
+                return math.isfinite(value) and (dtype == "float" or isinstance(value, int))
+            return isinstance(value, list) and len(value) == shape[0] and all(ref(v, shape[1:], dtype) for v in value)
+
+        rng = random.Random(1)
+        vals = [1, 0, 2, -3, 1.5, 0.0, float("nan"), float("inf"), True, False, None, "x", [1], [1.5]]
+        n = 0
+        for dtype in ("float", "int", "bool"):
+            for shape in ((), (3,), (2, 2)):
+                for _ in range(4000):
+                    if not shape:
+                        v = rng.choice(vals)
+                    elif len(shape) == 1:
+                        v = [rng.choice(vals) for _ in range(rng.choice([2, 3, 3, 3, 4]))]
+                        if rng.random() < 0.3:
+                            v = [rng.choice([1, 2, 3]) for _ in range(3)] if dtype == "int" else [rng.random() for _ in range(3)]
+                    else:
+                        v = [[rng.choice(vals) for _ in range(rng.choice([2, 2, 2, 3]))] for _ in range(rng.choice([1, 2, 2, 3]))]
+                    n += 1
+                    self.assertEqual(ref(v, shape, dtype), _shape_ok(v, shape, dtype), (v, shape, dtype))
+        self.assertEqual(n, 36000)
 
 
 if __name__ == "__main__":

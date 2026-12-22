@@ -165,6 +165,37 @@ models:
     description: "attribution control: Truck+hs without candidate-action tokens (logits from the head only)"
     status: provisional
     proper_name: null
+  # --- TASK-20261101-030: BOTSYSTEM (Minecraft skill level, side track, never a gate) ---
+  Idea4_O01_D01_S08:
+    arms: ["skilltruck64x2w256"]
+    description: "SkillTruck: Truck on the BOTSYSTEM skill-level env (81 grid-column tokens, state/outcome/progress/target/inventory/entity tokens, up to K candidate-command tokens, bilinear memory readout, value head per curriculum stage); runs train, train2"
+    status: provisional
+    proper_name: null
+  Idea4_O01_D01_S09:
+    arms: ["skilltruck64x2w256kp"]
+    description: "SkillTruck + kind prior (logits - log n_same_command: untrained policy uniform over command kinds); run train3 on (population-based training)"
+    status: provisional
+    proper_name: null
+  Idea4_O01_D01_S10:
+    arms: ["goalwm64x2w256g2kp"]
+    description: "GoalWM (TASK-20261101-031): goal-independent Truck encoder over physical tokens incl. a first-hit view image, kills and clock (BOTSYSTEM env v2.0); relative goal tokens with free dimensions read by cross-attention; explicit-state world model per candidate (success, duration, own-state, inventory with a non-negativity floor, kills) whose predictions enter the policy logit; hindsight reach head R(s,g) for goal proposal; optional offline pretraining on logged runs"
+    status: provisional
+    proper_name: null
+  Idea4_O01_D01_S11:
+    arms: ["goalwm64x2w256g2kppl8"]
+    description: "GoalWM + batch plan generation (TASK-20261101-031, owner 2026-11-02): S10 with world-model copy gates and a x4 world-model feature scale, plus a plan decoder that generates a sequence of up to 8 goal-space dimensions by beam search at episode start (replanned when the reach head says a step is too early), trained on hindsight first-raise orders"
+    status: provisional
+    proper_name: null
+  Idea4_O01_D01_S12:
+    arms: ["goalwm64x2w256g2kppl8+list+sil"]
+    description: "GoalWM for BOTSYSTEM env v3.0 (owner 2026-11-02, TASK-20261102-032): episodes of N in-game days, goals in progress-list order (easiest first) shared by the two bots of a pair, self-imitation loss on goal-reaching trajectories; trained from scratch (no pretrained init)"
+    status: provisional
+    proper_name: null
+  Idea4_O01_D01_S13:
+    arms: ["goalwm64x2w256g2kppl8+list+sil+teach"]
+    description: "S12 plus a scripted teacher on the wood/stone tier (TASK-20261102-033, owner 2026-11-02): executes with probability beta x level, behaviour-cloning loss on its labels (DAgger), level faded once the policy agrees with it; pairs in the bottom quartile by progress feed no self-imitation data. Hand-specified game knowledge on purpose; side track, nothing counts toward a gate."
+    status: provisional
+    proper_name: null
   # --- TASK-20261005-024: Truck-improved (Idea4_O01_D01_S06) hidden-dimension scale study; the training recipe is in the run parameters ---
   Idea4_O01_D04_S00:
     arms: ["tfgru64x2w128+mem+pa+hs"]
@@ -355,6 +386,37 @@ models:
   Base_O02_D08_S01:
     arms: ["gru256+ln+skip+tp1+rp4"]
     description: "GRU-TP trained on the last 4 rollouts per update (replay; 4 or 2 epochs, see train.update_epochs; TASK-028)"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S00:
+    arms: ["gru256+ln+skip+tp1+dyna_learned"]
+    description: "GRU-TP + Dyna-style PPO on rollouts imagined by a learned one-step model of the symbolic observation (model in params_total; TASK-041; settings in train.dyna_kwargs)"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S03:
+    arms: ["gru256+ln+skip+tp1+dyna_learned+wm2s16"]
+    description: "TASK-041 L2: learned Dyna, model v2 (cell-summed map loss, two-hot reward), 16 model steps per update, horizon 16 x 256 rows"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S04:
+    arms: ["gru256+ln+skip+tp1+dyna_learned+wm2s16h4e1024"]
+    description: "TASK-041 L3: L2 with horizon 4 x 1024 rows (same imagined transitions)"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S05:
+    arms: ["gru256+ln+skip+tp1+dyna_learned+wm2s16cond"]
+    description: "TASK-041 L4: L2 with the model conditioned on the agent's own GRU state"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S01:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle"]
+    description: "ORACLE UPPER-BOUND CONTROL: same Dyna updates with the real simulator branched from visited states (P3/P10, never EP-A, never a gate; TASK-041)"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S02:
+    arms: ["gru256+ln+skip+tp1+dyna_hybrid_oracle_obssim_rewsim", "gru256+ln+skip+tp1+dyna_hybrid_oracle_obsmodel_rewmodel",
+           "gru256+ln+skip+tp1+dyna_hybrid_oracle_obsmodel_rewsim", "gru256+ln+skip+tp1+dyna_hybrid_oracle_obssim_rewmodel"]
+    description: "ORACLE DIAGNOSTIC: horizon-1 factorial of Dyna sources (next observation+termination vs reward from simulator or learned model v2; TASK-041), never EP-A"
     status: provisional
     proper_name: null
   Idea4_O01_D07_S00:
