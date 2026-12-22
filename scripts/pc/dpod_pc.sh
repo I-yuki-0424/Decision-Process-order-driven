@@ -47,7 +47,7 @@ check_name() { [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "bad job name '$1
 job_lib() {
     cat <<'EOF'
 alive() { local p; p=$(cat "$ROOT/jobs/$1.pid" 2>/dev/null) || return 1
-          tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -qF "$ROOT/jobs/$1.sh"; }
+          tr '\0' ' ' 2>/dev/null < "/proc/$p/cmdline" | grep -qF "$ROOT/jobs/$1.sh"; }
 state() { if [ -f "$ROOT/jobs/$1.exit" ]; then echo "done rc=$(cat "$ROOT/jobs/$1.exit")"
           elif alive "$1"; then if [ -f "$ROOT/jobs/$1.started" ]; then echo running; else echo queued; fi
           else echo "dead (no exit code: killed or distro restarted)"; fi; }
