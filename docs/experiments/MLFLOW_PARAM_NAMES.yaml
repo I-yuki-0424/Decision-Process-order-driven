@@ -59,6 +59,9 @@ params:
   wm.steps_per_update:   {aliases: [wm_steps_per_update]}
   wm.batch_size:         {aliases: [wm_batch]}
   wm.freeze_f:           {aliases: [wm_freeze_f]}
+  wm.version:            {aliases: [wm_version]}                   # Dyna model: 1 | 2 (TASK-041) | 3 (event reward head, optional episode memory; 2026-12-22_reward_memory). Recorded inside train.dyna_kwargs
+  wm.memory_units:       {aliases: [wm_mem]}                       # Dyna model v3: latch units of the episode memory read by the reward head (0 = none; default 64)
+  wm.event_pos_weight:   {aliases: [wm_pos_weight]}                # Dyna model v3: weight of reward events (r >= 0.5) in the event loss, corrected analytically (default 10)
   train.gamma_per_second: {aliases: [gamma_s]}                   # BOTSYSTEM semi-MDP: discount per second of game time, gamma_s^(dt/20) per step
   train.segment_length:  {aliases: [seg]}                          # BOTSYSTEM: transitions per segment (the unit PPO batches)
   train.segments_per_update: {aliases: [batch_segs]}               # BOTSYSTEM: segments per PPO update

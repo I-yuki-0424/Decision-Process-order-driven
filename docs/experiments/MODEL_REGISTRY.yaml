@@ -419,6 +419,21 @@ models:
     description: "ORACLE DIAGNOSTIC: horizon-1 factorial of Dyna sources (next observation+termination vs reward from simulator or learned model v2; TASK-041), never EP-A"
     status: provisional
     proper_name: null
+  Base_O02_D09_S06:
+    arms: ["gru256+ln+skip+tp1+dyna_hybrid_oracle_obssim_rewmodelv3mem64"]
+    description: "ORACLE DIAGNOSTIC (acceptance cell F_sim_model): horizon-1 Dyna, next observation+termination from the simulator, reward from learned model v3 with episode memory (docs/experiments/2026-12-22_reward_memory), never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S07:
+    arms: ["gru256+ln+skip+tp1+dyna_hybrid_oracle_obssim_rewmodelv3mem0"]
+    description: "ORACLE DIAGNOSTIC: as Base_O02_D09_S06 with the v3 event head but no memory; used only if that head wins the offline diagnostic, never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S08:
+    arms: ["gru256+ln+skip+tp1+rewheads_oracle_diag"]
+    description: "DIAGNOSTIC: plain GRU-TP training (no imagination) with five reward models trained and scored on its rollouts, two of them given the true achievement vector (docs/experiments/2026-12-22_reward_memory), never EP-A"
+    status: provisional
+    proper_name: null
   Idea4_O01_D07_S00:
     arms: ["tfgru64x2w128+mem+pa+hs+tp1h+rs0"]
     description: "Truck + TP head with the health reward terms zeroed (P5-contested diagnostic, TASK-027 R4; no gain, wide spread)"
