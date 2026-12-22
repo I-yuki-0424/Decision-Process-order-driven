@@ -1,0 +1,2 @@
+version https://git-lfs.github.com/spec/v1
+(test fixture: no oid/size lines on purpose, so git-lfs never treats it as an object to upload)

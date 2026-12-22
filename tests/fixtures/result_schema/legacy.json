@@ -1,0 +1,72 @@
+{
+ "chunkppo_k1": {
+  "config": [
+   16,
+   32,
+   0.0003
+  ],
+  "tuning_reward_pct": 19.418799082438152,
+  "tuning_score_pct": 3.2640139912529627,
+  "n_configs": 6
+ },
+ "ppo_gru": {
+  "config": [
+   64,
+   64,
+   0.003
+  ],
+  "tuning_reward_pct": 20.63802210489909,
+  "tuning_score_pct": 3.3999463613600844,
+  "n_configs": 6
+ },
+ "ppo_mlp": {
+  "config": [
+   64,
+   64,
+   0.001
+  ],
+  "tuning_reward_pct": 20.679452260335285,
+  "tuning_score_pct": 3.6762393373534974,
+  "n_configs": 6
+ },
+ "tf": {
+  "config": [
+   64,
+   64,
+   0.0003
+  ],
+  "tuning_reward_pct": 18.927557627360027,
+  "tuning_score_pct": 3.335441989727103,
+  "n_configs": 6
+ },
+ "tf_sc": {
+  "config": [
+   64,
+   64,
+   0.0003
+  ],
+  "tuning_reward_pct": 18.226207733154297,
+  "tuning_score_pct": 3.0978532790375164,
+  "n_configs": 4
+ },
+ "tf_wm": {
+  "config": [
+   64,
+   64,
+   0.0003
+  ],
+  "tuning_reward_pct": 18.16998291015625,
+  "tuning_score_pct": 3.3440074027440745,
+  "n_configs": 6
+ },
+ "tf_wm_random": {
+  "config": [
+   16,
+   32,
+   0.0003
+  ],
+  "tuning_reward_pct": 18.081204096476238,
+  "tuning_score_pct": 2.872826209935566,
+  "n_configs": 6
+ }
+}
