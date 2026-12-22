@@ -1,4 +1,5 @@
 """Ingest/report rules on tiny hand-written fixture files and a temp SQLite store (no network, no GPU)."""
+import argparse
 import json
 import os
 import subprocess
@@ -6,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 import mlflow_ingest as mi  # noqa: E402
@@ -99,6 +101,31 @@ class TestMlflowIngest(unittest.TestCase):
             self.assertIn("ingested 5 runs", first)  # 2 seeds + 1 result + 1 latency + 1 failure
             self.assertIn("'lfs_pointer': 1", first)
             self.assertIn("ingested 0 runs", subprocess.run(cmd, capture_output=True, text=True, env=env).stdout)
+
+    @unittest.skipUnless(HAVE_MLFLOW, "mlflow not installed")
+    def test_ingest_keeps_foreign_running_runs(self):
+        from mlflow import MlflowClient
+        with tempfile.TemporaryDirectory() as td:
+            root, store = Path(td) / "out", Path(td) / "store"
+            root.mkdir()
+            store.mkdir()
+            (root / "f.json").write_text(json.dumps(FAIL), encoding="utf-8")
+            client = MlflowClient(tracking_uri=mi.store_uri(store))
+            exp = client.create_experiment("side-botsystem")
+            live = client.create_run(exp, tags={"source_key": "exchange/x"}).info.run_id      # no source file in --root
+            leftover = client.create_run(exp, tags={"source_key": "f.json"}).info.run_id      # half-written ingest of f.json
+            cmd = [sys.executable, mi.__file__, "--root", str(root), "--store", str(store), "--no-sync-models"]
+            out = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, MLFLOW_DISABLE_AGENT_HINT="1"))
+            self.assertIn("ingested 1 runs", out.stdout, out.stderr)
+            self.assertEqual(client.get_run(live).info.lifecycle_stage, "active")
+            self.assertEqual(client.get_run(leftover).info.lifecycle_stage, "deleted")
+
+    def test_failure_file_without_git_binary(self):
+        a = argparse.Namespace(model_id="Base_O02_D00_S00", phase=1, end_reason="oom", note="x", steps_completed=1,
+                               role="smoke", protocol="unknown", train_seed=42, test_seed=424)
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(mi.subprocess, "run", side_effect=FileNotFoundError), \
+                mock.patch.dict(os.environ, {"GIT_COMMIT": "deadbeef"}):
+            self.assertEqual(json.loads(mi.write_failure_file(a, td).read_text(encoding="utf-8"))["git_commit"], "deadbeef")
 
 
 if __name__ == "__main__":

@@ -330,7 +330,9 @@ def iter_json(paths):
             yield p
 
 
-def existing_keys(client, exp_ids):
+def existing_keys(client, exp_ids, incoming):
+    """(source keys already stored, ids of RUNNING runs to replace). Only a RUNNING run whose key is among `incoming` is a
+    leftover to replace; other RUNNING runs (e.g. live side-botsystem runs, which this script cannot rebuild) are kept."""
     from mlflow.entities import ViewType
     done, stale, token = set(), [], None
     while True:
@@ -339,7 +341,7 @@ def existing_keys(client, exp_ids):
             k = r.data.tags.get("source_key")
             if not k:
                 continue
-            if r.info.status == "RUNNING":  # leftover of an interrupted ingest
+            if r.info.status == "RUNNING" and k in incoming:  # leftover of an interrupted ingest
                 stale.append(r.info.run_id)
             else:
                 done.add(k)
@@ -366,7 +368,11 @@ def write_run(client, exp_id, spec):
 
 def write_failure_file(a, root):
     now = dt.datetime.now(dt.timezone.utc)
-    git = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=REPO).stdout.strip() or "unknown"
+    try:
+        git = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=REPO).stdout.strip()
+    except OSError:  # no git binary (scripts/mlflow_env.sh container)
+        git = ""
+    git = git or os.environ.get("GIT_COMMIT") or "unknown"
     d = {"model_id": a.model_id, "phase": a.phase, "end_reason": a.end_reason, "note": a.note[:500],
          "steps_completed": a.steps_completed, "role": a.role, "protocol": a.protocol, "train_seed": a.train_seed,
          "test_seed": a.test_seed, "git_commit": git, "timestamp": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
@@ -454,7 +460,7 @@ def main():
         e = client.get_experiment_by_name(name)
         exp_ids[name] = e.experiment_id if e else client.create_experiment(name)
         client.set_experiment_tag(exp_ids[name], "mlflow.note.content", METRIC_GUIDE)  # shown as the experiment description in the UI
-    done, stale = existing_keys(client, [e.experiment_id for e in client.search_experiments()])
+    done, stale = existing_keys(client, [e.experiment_id for e in client.search_experiments()], {s.key for s in specs})
     for rid in stale:
         client.delete_run(rid)
     t0, n_new, n_skip, n_metrics = time.time(), 0, 0, 0
