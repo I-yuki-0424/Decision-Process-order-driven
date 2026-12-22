@@ -56,8 +56,8 @@ NaN run is recorded as failed and never dropped or silently replaced.
 
 ## Execution
 
-Owner's PC, CPU only, through `scripts/pc/dpod_pc.sh`: one job per seed with 3 threads (at most 4 at once), RE2 then C0.
-The GPU is used by another task. Command per run, `$X` = the arm flags:
+Owner's PC, CPU only, through `scripts/pc/dpod_pc.sh`: 3 threads per job. The GPU is used by another task,
+whose reservation leaves room for three such jobs, so the eight runs are chained in three jobs (one process and one file per run). Command per run, `$X` = the arm flags:
 
 ```bash
 python scripts/run_epa_mini.py --arm ppo_gru --arm-kwargs '{"ln": true, "skip": true, "tp_coef": 1.0}' --role tune \
