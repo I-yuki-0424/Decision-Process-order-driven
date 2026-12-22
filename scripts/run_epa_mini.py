@@ -96,6 +96,8 @@ def main():
     ap.add_argument("--lr-knee-frac", type=float, default=0.3)
     ap.add_argument("--rew-small", type=float, default=1.0, help="TASK-026 diagnostic, P5-contested: coefficient on the |r|<0.5 reward terms in training (1 = unchanged)")
     ap.add_argument("--replay-k", type=int, default=0, help="TASK-028: >= 1 trains on the last K rollouts (src/pipeline/epa_replay.py); 0 = plain PPO")
+    ap.add_argument("--replay-equal-steps", action="store_true", help="with --replay-k K: keep --minibatches per epoch (each K times larger), "
+                    "i.e. the same number of optimiser steps as plain PPO; default: K times more minibatches")
     ap.add_argument("--rho-bar", type=float, default=1.0, help="TASK-028: truncation of the importance weight in the replay advantages")
     ap.add_argument("--dyna", default="", choices=["", "learned", "oracle", "hybrid"], help="TASK-041: extra PPO updates on imagined rollouts "
                     "(src/pipeline/epa_dyna.py); 'oracle' = simulator branching, upper-bound control only, never EP-A")
@@ -135,11 +137,13 @@ def main():
         raise SystemExit("--dyna oracle/hybrid use simulator branching (P3): protocol label must contain 'oracle' and it is never a final/gate run")
     if a.dyna and a.replay_k:
         raise SystemExit("--dyna and --replay-k are exclusive")
+    if a.replay_equal_steps and not a.replay_k:
+        raise SystemExit("--replay-equal-steps needs --replay-k >= 1")
     if a.dyna:
         tr = DynaTrainer(arm, cfg, model=a.dyna, **json.loads(a.dyna_kwargs))
     else:
-        tr = ReplayTrainer(arm, cfg, a.replay_k, a.rho_bar) if a.replay_k else Trainer(arm, cfg)
-    arm_name = arm.name + (f"+rp{a.replay_k}" + (f"rho{a.rho_bar:g}" if a.rho_bar != 1.0 else "") if a.replay_k else "") + (f"+dyna_{a.dyna}" if a.dyna else "")
+        tr = ReplayTrainer(arm, cfg, a.replay_k, a.rho_bar, a.replay_equal_steps) if a.replay_k else Trainer(arm, cfg)
+    arm_name = arm.name + (f"+rp{a.replay_k}" + ("eq" if a.replay_equal_steps else "") + (f"rho{a.rho_bar:g}" if a.rho_bar != 1.0 else "") if a.replay_k else "") + (f"+dyna_{a.dyna}" if a.dyna else "")
     if a.dyna == "hybrid":   # diagnostic factorial; 'oracle' in the label so MLflow flags it as an oracle control
         arm_name += f"_oracle_obs{tr.hybrid_obs}_rew{tr.hybrid_rew}"
     eval_at = sorted({int(x) for x in a.eval_at.split(",") if x})
@@ -182,6 +186,8 @@ def main():
         record = make_record(arm_name, a.arm, json.loads(a.arm_kwargs), cfg_rec, per_seed, a.role, a.protocol,
                              tr.env_steps_total, p_total, p_dep, a.tuning_budget, git_commit(), provenance=prov)
         record["seed_convention"] = a.seed_convention
+        record["schema_version"] = 2   # docs/experiments/RESULT_SCHEMA.md
+        record["gate_eligible"] = a.protocol == "EP-A" and a.role == "final"
         if a.dyna in ("oracle", "hybrid"):   # imagined steps came from the simulator: not budget-clean, upper-bound control only
             record["env_steps_auxiliary"] = tr.im_steps_total
             record["gate_eligible"] = False

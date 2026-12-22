@@ -388,6 +388,14 @@ models:
     description: "GRU-TP trained on the last 4 rollouts per update (replay; 4 or 2 epochs, see train.update_epochs; TASK-028)"
     status: provisional
     proper_name: null
+  Base_O02_D08_S02:
+    arms: ["gru256+ln+skip+tp1+rp2eq"]
+    description: "GRU-TP trained on the last 2 rollouts per update with the optimiser-step count of plain PPO (2x larger minibatches; docs/experiments/2026-12-22_reuse_equal_steps)"
+    status: provisional
+  Base_O02_D08_S03:
+    arms: ["gru256+ln+skip+tp1+rp4eq"]
+    description: "GRU-TP trained on the last 4 rollouts per update with the optimiser-step count of plain PPO (4x larger minibatches; optional arm RE4 of 2026-12-22_reuse_equal_steps)"
+    status: provisional
   Base_O02_D09_S00:
     arms: ["gru256+ln+skip+tp1+dyna_learned"]
     description: "GRU-TP + Dyna-style PPO on rollouts imagined by a learned one-step model of the symbolic observation (model in params_total; TASK-041; settings in train.dyna_kwargs)"

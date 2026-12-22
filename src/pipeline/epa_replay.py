@@ -9,25 +9,32 @@ of one. No extra env steps: the buffer only holds transitions the agent executed
     vs_t = v_t + rho_t delta_t + gamma (1 - d_t) c_t (vs_{t+1} - v_{t+1}),  rho_t = min(rho_bar, pi_prox / mu),
     c_t = lam min(1, pi_prox / mu). With K = 1 the ratio is 1 and this is the GAE of Trainer (tests/test_epa_replay.py).
 The minibatch size (envs per minibatch) equals the base learner's; the number of minibatches per epoch is K times larger.
+With `equal_steps=True` it is the other way round: cfg.minibatches minibatches per epoch, each K times larger, so the number of
+optimiser steps (and the lr schedule) equals plain PPO's and only the data per step changes.
 Recurrent arms only: an old rollout restarts from the GRU state stored when it was collected (stale under the current
 parameters; no burn-in), recorded as a known approximation.
 """
+from collections import namedtuple
+
 import jax
 import jax.numpy as jnp
 import optax
 
 from src.pipeline.epa_harness import PPOConfig, Trainer, _vn_stats, _vn_update
 
+# PPOConfig plus the flag, so that tr.cfg (what result files record) says which of the two replay modes ran
+EqualStepsConfig = namedtuple("EqualStepsConfig", PPOConfig._fields + ("replay_equal_steps",))
+
 
 class ReplayTrainer(Trainer):
-    def __init__(self, arm, cfg: PPOConfig, replay_k: int = 2, rho_bar: float = 1.0):
+    def __init__(self, arm, cfg: PPOConfig, replay_k: int = 2, rho_bar: float = 1.0, equal_steps: bool = False):
         if not arm.recurrent:
             raise ValueError("ReplayTrainer supports recurrent arms only")
         if replay_k < 1:
             raise ValueError("replay_k must be >= 1")
         self.replay_k, self.rho_bar, self.base_minibatches = replay_k, rho_bar, cfg.minibatches
-        # K x more minibatches of the same size per epoch: the lr schedule counts the real number of optimiser steps
-        super().__init__(arm, cfg._replace(minibatches=cfg.minibatches * replay_k))
+        # default: K x more minibatches of the same size per epoch; the lr schedule counts the real number of optimiser steps
+        super().__init__(arm, EqualStepsConfig(*cfg, True) if equal_steps else cfg._replace(minibatches=cfg.minibatches * replay_k))
         if not isinstance(arm.init_carry(1), jax.Array):
             raise ValueError("ReplayTrainer needs an array carry (GRU-type arm)")
 
