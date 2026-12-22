@@ -1592,7 +1592,7 @@ tasks:
 
   - id: "TASK-20261222-042-phase1-recovery"
     created_at: "2026-12-22T00:00:00+09:00"
-    status: "in_progress"
+    status: "done"
     description: >
       Owner request: Phase-1 recovery (rev. 3): Kaggle via kaggle/main, PC lane, audit and cleanup, two untried routes to G1.2, then a final
       block or a redesign; includes a status report with an opinion on the MoE structure of the ALUMINUM repository.
@@ -1614,6 +1614,10 @@ tasks:
       1.6.1 (earlier runs): a final block needs one version for every arm. CLEANUP (DELETION_MANIFEST.md): 217 ineligible or unreliable
       files removed from output/ (recoverable from git history and LFS). PC (PC_COMPUTE.md): GRU-TP 1M-step timing control, diag,
       341 s training on GPU. KAGGLE (KAGGLE_COMPUTE.md): no smoke result. MLFLOW (MLFLOW_STATE.md): store holds every Phase-1 result set.
+      CLOSED OUT 2026-12-23 WITHOUT A GATE RUN (gate_id none): the G1.2 final block could not start because no arm qualified (TASK-044: acceptance failed) and
+      Kaggle does not work; seeds 192-201 / 574-583 unused. Gates unchanged: G1.0 pass 45.42 +- 0.30 / 15.48; G1.1 as above; G1.2 FAIL on reward, best clean
+      block 49.61 +- 0.55 / 19.88 against 55.49 / 16.77 (MFRL_best, Dedieu et al. 2025 Table 1). Outcome: REDESIGN_PROPOSAL.md (TASK-20261222-045, queued)
+      and STATUS.md section 8. MLflow: the 14 files of TASK-043/044 were already ingested, 0 added, no UNREGISTERED row.
     blockers:
       - "Owner ruling: does GRU-TP's second-attempt pass close G1.1?"
       - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
@@ -1635,13 +1639,36 @@ tasks:
 
   - id: "TASK-20261222-044-reward-memory-dyna"
     created_at: "2026-12-22T00:00:00+09:00"
-    status: "in_progress"
+    status: "done"
     description: "Give the learned reward model memory of the episode and test it in the Dyna factorial before any full Dyna run."
     spec_ref: "docs/experiments/2026-12-22_reward_memory/README.md"
     validation_commands:
       - "python3 scripts/pre_commit_ban_check.py"
-    result: null
+    result: >
+      ACCEPTANCE FAILED, NOT QUALIFIED (docs/experiments/2026-12-22_reward_memory/RESULTS.md). No gate id, no gate run (tuning and diagnostic seeds, 999,424 env
+      steps). F_sim_model with the new reward model 46.92 / 13.93 against the same-seed control C0 49.28 / 20.02 (seeds 7100-7101, both below; the
+      old model had 41.57); params_total 2,657,490. The learned Dyna runs (seeds 7200-7203) were conditional on this and were not started. Diagnostic (seeds
+      7190-7191), reward MSE ratio: R_v2 0.655, R_B 0.546, R_mem 0.517, R_oracle 0.498: neither missing history (A) nor rare events (B) is the main cause; the
+      one-step model does not learn when an action succeeds. Impact check: scip-neo4j ALLOWED for the DynaTrainer/model symbols, no locked symbol.
+      Follow-up: TASK-20261222-045. MLflow ingested (output/phase1/rewmem_t044/).
     blockers: []
+
+  - id: "TASK-20261222-045-architecture-redesign"
+    created_at: "2026-12-23T00:00:00+09:00"
+    status: "queued"
+    description: >
+      Architecture redesign for G1.2: small tokenised block-causal sequence world model with episode memory and Dyna after a 200k-step warmup. Proposal only,
+      nothing implemented. First experiment: stage 1 (seeds 7400-7401), then stage 2 (seeds 7400-7403) if stage 1 passes.
+    spec_ref: "docs/experiments/2026-12-22_phase1_recovery/REDESIGN_PROPOSAL.md (section 3)"
+    validation_commands:
+      - "python3 scripts/pre_commit_ban_check.py"
+    result: >
+      Not started. Lines fixed in advance: stage 1 go if reward MSE ratio <= 0.30 and inventory+intrinsics exact >= 0.80; stage 2 GO if mean reward_pct >= 56.5
+      and score_pct > 16.77 over 4 seeds. OBJECTION recorded: history is the least supported part of the design; the old model was trained on 4 samples per real
+      transition (reference about 104), so an equally trained one-step model (W1) is a required control and may refute the need for a new architecture.
+      Any gain is extra compute, not parameters.
+    blockers:
+      - "Owner authorisation of the design and of about 10-15 h of PC GPU time (estimate; stage 1 alone 3.5-5 h)"
 
 hazards:
   - "<condition to watch for>: <what breaks if it's ignored>"  # Example

@@ -1,4 +1,4 @@
-# Phase 1 status (2026-12-22)
+# Phase 1 status (2026-12-22, closed out 2026-12-23)
 
 Scope: TASK-20261222-042. Protocol EP-A (Craftax-Classic, symbolic 1345-d, 999,424 env steps) unless labelled. Metrics are
 `reward_pct / score_pct`. Each number names its source file. Short names:
@@ -10,7 +10,8 @@ Scope: TASK-20261222-042. Protocol EP-A (Craftax-Classic, symbolic 1345-d, 999,4
 * `T041` = `../2026-11-25_dyna_g12/RESULTS.md`
 * `ROADMAP` = `../../core/MASTER_GUIDANCE.xml`; `STATE` = `../../core/STATE.yaml`
 
-Summary: Phase 1 is open. G1.2 fails on reward only. G1.1 has a pass that waits for the owner's ruling.
+Summary: Phase 1 is open. G1.2 fails on reward only. G1.1 has a pass that waits for the owner's ruling. **Section 8 has the outcome of the
+recovery and the next step**; sections 1-7 describe the state before its two experiments, except where a line is marked 2026-12-23.
 
 ## 1. Gates
 
@@ -37,7 +38,7 @@ The best arms that are contested under P5 (reward coefficient on the health term
 | Knob tuning does not close it | **tested twice, null** | TASK-026 (T026 section 8.1) and TASK-027 (T027 section 1, P5-clean levers). |
 | The admissible (learned) Dyna fails on the world model | **tested** | learned Dyna 37.81 to 43.71, 5 to 11 reward below the control (T041). |
 | The reward model is the dominant error, the observation model second | **tested**, 2 seeds | horizon-1 factorial (T041): sim/sim 55.53; learned obs 49.83; learned reward 41.57; both learned 43.24. |
-| Why the reward model fails: achievements pay once and the observation does not show which are done | **hypothesis** | predicted reward on true achievement steps 0.30-0.38 (T041). Competing account: the reward head is under-trained on rare events. |
+| Why the reward model fails: achievements pay once and the observation does not show which are done | **tested 2026-12-23: not the main cause** (section 8) | predicted reward on true achievement steps 0.30-0.38 (T041). Competing account: the reward head is under-trained on rare events. |
 | The iron-tool and diamond tier is a separate limit | observed | still 0 % at 5M (T028 Q3). |
 
 "Sample efficiency" describes where the gap is at 1M. It does not say which learner change removes it.
@@ -46,8 +47,8 @@ The best arms that are contested under P5 (reward coefficient on the health term
 
 | proposal | state | notes |
 |---|---|---|
-| Reward model with episode memory | **not yet executed**; running in this recovery (TASK-044) | Acceptance test from T041: the factorial cell "simulator obs, learned reward" must reach the control before any full Dyna run. |
-| Data reuse at unchanged optimiser steps | **not yet executed**; running in this recovery (TASK-043) | TASK-028's replay arms were confounded: K times more optimiser steps per update (T028, re-reading section). |
+| Reward model with episode memory | executed, **failed** (TASK-044, section 8) | Acceptance test from T041: the factorial cell "simulator obs, learned reward" must reach the control before any full Dyna run. |
+| Data reuse at unchanged optimiser steps | executed, **failed** (TASK-043, section 8) | TASK-028's replay arms were confounded: K times more optimiser steps per update (T028, re-reading section). |
 | Off-policy learner with a high update-to-data ratio | **not executed** | More reuse inside PPO hurt: 8 epochs 41.18 vs 48.83 (T026 R7). The replay form of TASK-028 was unstable (T028 Q4). Neither tests a real off-policy learner. |
 | Image modality | **not executed** | Unlikely to help, by reasoning and not by measurement: the gap is data per step, and pixels add a perception task on top of a symbolic observation that already gives the map and inventory. T026 section 7 says our modality may be the easier one. It would also cost more compute. |
 | Width 768 with rs0 (lead) | tuning seeds only; **final block not executed** | 54.35 +- 0.45 / 23.75, 4 seeds 5000-5003, 7.34M parameters (T027 section 4). P5-contested; the width response is non-monotone; screening gains shrank on fresh seeds before. A lead, not a result. |
@@ -126,3 +127,35 @@ section 2 loses support and the rare-event account moves up.
   Unit tests 35 OK; the GRU-TP 1M-step timing control took 341 s of training on the GPU (diagnostic only). One GPU job at a time.
 * **Kaggle compute** (`KAGGLE_COMPUTE.md`): **"Kaggle does not work"**. The broker refuses `kaggle/main` with
   `bad_token_format`; no Kaggle command ran and there is no smoke result.
+
+## 8. Closing section (2026-12-23)
+
+**No final block was run.** No arm qualified and Kaggle does not work, so the recovery ends with a redesign proposal
+(`REDESIGN_PROPOSAL.md`). Seeds 192-201 / 574-583 are unused.
+
+**What was tested** (tuning seeds, no gate id)
+
+| test | result | verdict |
+|---|---|---|
+| Data reuse, K = 2, same number of optimiser steps (TASK-043) | -2.91 +- 0.56 against the paired control, 4 seeds (47.60 vs 50.51) | reuse closed for this PPO+GRU learner |
+| Reward model with episode memory (TASK-044), simulator observations | 46.92 vs 49.28 for the same-seed control, 2 seeds; the old model had 41.57 | acceptance failed; full learned Dyna not run |
+| Why the reward model fails (TASK-044 diagnostic) | MSE ratio 0.655 old, 0.546 rare-event loss, 0.517 plus memory, 0.498 with the true achievement vector | neither missing history nor rare events is the main cause; the model does not learn when an action succeeds |
+
+Also done: rule and leak audit (no leak or oracle use in the G1.0 / G1.1 evidence), PC lane rebuilt, ineligible files removed, MLflow store restored.
+
+**Gates (unchanged)**
+
+| gate | status | numbers |
+|---|---|---|
+| G1.0 | pass | 45.42 +- 0.30 / 15.48 +- 0.27 |
+| G1.1 | passed on the 2nd pre-registered block; **owner ruling open** | 48.72 +- 0.36 / 18.82 +- 0.58 against `MFRL_4M_reimpl` 47.40 / 10.71 |
+| G1.2 | **fail, on reward** | best clean block 49.61 +- 0.55 / 19.88 +- 0.41 against `MFRL_best` 55.49 / 16.77 |
+| G1.S | not run | - |
+
+(References: Dedieu et al. 2025 Table 1, image observation; ours is symbolic.) `current_phase` stays 1.
+
+**MLflow (2026-12-23).** All 14 result files of TASK-043 and TASK-044 were already in the store; a repeated ingest added 0 runs. `report summary` shows no
+UNREGISTERED row. The PC timing runs stay out, as `PC_COMPUTE.md` states.
+
+**Next step (exactly one):** the owner decides whether to authorise stage 1 of TASK-20261222-045: two runs on the PC, about 3.5-5 h (estimate), with a
+fixed stop line. It tests whether the world model was only under-trained or needs the new architecture. It does not need Kaggle or the open rulings.
