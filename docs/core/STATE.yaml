@@ -1587,6 +1587,48 @@ tasks:
       one learner process caps near 500 steps/s on any device.
     blockers: ["WSL2 not installed on the PC (owner, elevated PowerShell: wsl.exe --install -d Ubuntu-22.04, reboot, first-run user setup); then forge1201 scripts/train/pc.sh gpu-setup and scripts/train/profile_learner.py inside WSL"]
 
+  - id: "TASK-20261222-042-phase1-recovery"
+    created_at: "2026-12-22T00:00:00+09:00"
+    status: "in_progress"
+    description: >
+      Owner request: Phase-1 recovery (rev. 3): Kaggle via kaggle/main, PC lane, audit and cleanup, two untried routes to G1.2, then a final
+      block or a redesign; includes a status report with an opinion on the MoE structure of the ALUMINUM repository.
+    spec_ref: "docs/experiments/2026-12-22_phase1_recovery/STATUS.md"
+    validation_commands:
+      - "python3 scripts/pre_commit_ban_check.py"
+    result: >
+      Status report written (STATUS.md, 2026-12-22); no new training result and no gate claim. State it records: G1.0 pass; G1.1 passed by GRU-TP on its
+      2nd pre-registered block (48.72 +- 0.36 / 18.82), owner ruling not recorded; G1.2 fails on reward only (GRU-TP+LP block J 49.61 +- 0.55,
+      needs mean - 2 SE > 55.49). PC lane rebuilt (PC_COMPUTE.md). Kaggle does not work (KAGGLE_COMPUTE.md: kaggle/main refused, bad_token_format).
+      MoE OBJECTION (ALUMINUM MOE-v1/v2): not admissible for DPOD Phase 1 and not aimed at its gap. Its needs catalogue and rules are a tech tree (P5);
+      per-expert budgets and start distributions break the 1M total and 'env unchanged'; the target scan is privileged (P3); a purely learned gate
+      adds capacity, which is not the limit (width x2 null, TASK-026/027); it has no monolithic control, so 'the split is better' is not shown, and
+      TASK-20261106-040 already requires that control and summed env steps.
+    blockers:
+      - "Owner ruling: does GRU-TP's second-attempt pass close G1.1?"
+      - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
+      - "Kaggle: the kaggle/main record is refused by the credential broker (KAGGLE_COMPUTE.md)"
+
+  - id: "TASK-20261222-043-reuse-equal-steps"
+    created_at: "2026-12-22T00:00:00+09:00"
+    status: "in_progress"
+    description: "Test data reuse at 1M env steps with the number of optimiser steps unchanged (the case TASK-028 left untested)."
+    spec_ref: "docs/experiments/2026-12-22_reuse_equal_steps/README.md"
+    validation_commands:
+      - "python3 scripts/pre_commit_ban_check.py"
+    result: null
+    blockers: []
+
+  - id: "TASK-20261222-044-reward-memory-dyna"
+    created_at: "2026-12-22T00:00:00+09:00"
+    status: "in_progress"
+    description: "Give the learned reward model memory of the episode and test it in the Dyna factorial before any full Dyna run."
+    spec_ref: "docs/experiments/2026-12-22_reward_memory/README.md"
+    validation_commands:
+      - "python3 scripts/pre_commit_ban_check.py"
+    result: null
+    blockers: []
+
 hazards:
   - "<condition to watch for>: <what breaks if it's ignored>"  # Example
   - >
