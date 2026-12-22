@@ -79,9 +79,10 @@ The policy that produced the rollouts (plain GRU-TP) scored 48.97 / 48.76.
 
 ## Reading of the acceptance runs
 
-* Observed: the loss against C0 is concentrated in late, rarely seen achievements. make_stone_pickaxe is 1 % / 0 % (C0 47 % / 41 %; simulator
-  reward 64 % / 68 %) make_stone_sword is 0 % / 0 % (C0 8 % / 4 %), and coal is 12 % / 12 % (C0 34 % / 37 %). The early achievements are at control level. This matches the
-  table above: those events are predicted at 0.17-0.21.
+* Observed: the largest losses against C0 are in late achievements with few examples. make_stone_pickaxe is 1 % / 0 % (C0 47 % / 41 %;
+  simulator reward 64 % / 68 %), make_stone_sword 0 % / 0 % (C0 8 % / 4 %; simulator reward 66 % / 71 %), collect_coal 12 % / 12 %
+  (C0 34 % / 37 %). The diagnostic predicts these events at only 0.14-0.17 of a reward of about 1. collect_stone and place_stone are also
+  about 12 points below C0; most early achievements are at about the control level.
 * A plausible mechanism, not tested: an event the model has hardly seen is predicted as worth 0, so half of the policy's updates teach
   that it is worthless, before the policy produces enough real examples to correct the model.
 * On seed 7100 defeat_zombie is 71 % (C0 12 %). That one achievement adds about 2.7 reward_pct to the seed. Without it the failure would be
@@ -115,9 +116,12 @@ same place. Two options, both to be pre-registered:
 * `src/pipeline/epa_dyna.py`: `wm_version=3` with `wm_mem` (memory units, 0 = event head only) and `wm_pos_weight`, passed through
   `--dyna-kwargs`. Defaults unchanged. The model has 1,403,132 parameters (v2: 1,244,572), all in params_total.
 * The learned mode makes no simulator call; the true achievement vector is used only in `scripts/run_reward_head_diag.py`.
-* Tests: v1 and v2 (including the GRU-conditioned and hybrid modes) give bit-identical curves and parameters to a frozen copy of the
-  TASK-041 module; the memory is causal, resets at termination and matches its step recursion; the event probability is calibrated.
-* `python -m unittest tests.test_epa_dyna` on the PC: CHECK_RESULT
+* Tests: v1 and v2 (including the GRU-conditioned and hybrid modes) start from the same state and lower to exactly the same XLA program as a
+  frozen copy of the TASK-041 module. On the CPU their curves and parameters were also equal bit for bit. On the GPU they are not, but
+  neither is the old module against itself (one compiled program, two runs: up to 7e-5 in the curve), so the first version of this test,
+  which compared trained values, failed on the GPU and was changed to compare programs. Also tested: the memory is
+  causal, resets at termination and matches its step recursion; the event probability is calibrated.
+* `python -m unittest tests.test_epa_dyna` on the PC: 19 tests OK (commit 8154287, GPU, 910 s).
 * scip-neo4j `check_symbol_constraints`: init_model, model_forward, model_loss, model_eval, model_sample and DynaTrainer are ALLOWED. Callers
   checked by reading: scripts/run_epa_mini.py (unchanged) and tests/test_epa_dyna.py.
 * No failed or OOM training runs. Not ingested into MLflow: the local store belongs to the main checkout.
