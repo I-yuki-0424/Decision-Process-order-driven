@@ -4,7 +4,7 @@ One directory per seed: one .npy per field with leading axes (update, T, N), plu
 every .npy file, caller's metadata). Each observation (1345 floats) is stored as
   *_block uint8 (63,)  block class of each of the 7 x 9 cells
   *_mob   uint8 (32,)  the 63 x 4 mob flags, bit packed
-  *_inv   uint8 (12,)  inventory counts (observation = count / 10 in float16, as the env's renderer computes it)
+  *_inv   uint8 (12,)  inventory counts (observation = count x float16(0.1) in float16: what the env's `/ 10.0` compiles to)
   *_intr  uint8 (4,)   intrinsics (same)
   *_tail  float32 (6,) direction one-hot (4), light level, sleeping: kept exact
 for both `obs` (before the step) and `nobs` (returned by the step; where `done`, the first observation of the next episode),
@@ -43,7 +43,8 @@ def decode_obs(parts):
     grid = out[..., :MAPD].reshape(lead + (NCELL, TILE))
     np.put_along_axis(grid, block[..., None].astype(np.intp), 1.0, -1)
     grid[..., NB:] = np.unpackbits(parts["mob"], axis=-1, count=NCELL * NM).reshape(lead + (NCELL, NM))
-    tenth = lambda x: x.astype(np.float16) / np.float16(10.0)   # craftax 1.7.0 renderer: float16, so 9 is 0.89990234
+    # craftax 1.7.0 renderer divides a float16 array by 10; XLA multiplies by the float16 reciprocal (7 -> 0.69970703, not 0.7001953)
+    tenth = lambda x: x.astype(np.float16) * np.float16(0.1)
     out[..., MAPD:MAPD + NINV] = tenth(parts["inv"])
     out[..., MAPD + NINV:MAPD + NINV + NINT] = tenth(parts["intr"])
     out[..., -NTAIL:] = parts["tail"]
