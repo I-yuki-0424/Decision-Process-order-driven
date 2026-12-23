@@ -447,3 +447,139 @@ models:
     description: "Truck + TP head with the health reward terms zeroed (P5-contested diagnostic, TASK-027 R4; no gain, wide spread)"
     status: provisional
     proper_name: null
+  # --- TASK-20261223-046 (registered before the first run; one model_id per configuration and imagined:real ratio) ---
+  Base_O02_D09_S09:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+h1r1"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E2): horizon-1 Dyna on simulator-branched transitions, imagined:real ratio 1 (im_envs 4096); never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S10:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+h1r2"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E2): horizon-1 Dyna on simulator-branched transitions, imagined:real ratio 2 (im_envs 8192); never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S11:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+h1r4"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E2): horizon-1 Dyna on simulator-branched transitions, imagined:real ratio 4 (im_envs 16384); never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S12:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateadj+h1r2"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E3): horizon-1 oracle Dyna with dyna_kwargs im_gate variant gateadj, imagined:real ratio 2; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S13:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateview+h1r2"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E3): horizon-1 oracle Dyna with dyna_kwargs im_gate variant gateview, imagined:real ratio 2; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S14:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateadj+h1r4"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E3): horizon-1 oracle Dyna with dyna_kwargs im_gate variant gateadj, imagined:real ratio 4; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S15:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateview+h1r4"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E3): horizon-1 oracle Dyna with dyna_kwargs im_gate variant gateview, imagined:real ratio 4; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S16:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateadj+flip0.02+h1r2"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E4): horizon-1 oracle Dyna with im_gate variant gateadj and dyna_kwargs im_flip=0.02, imagined:real ratio 2; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S17:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateadj+flip0.05+h1r2"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E4): horizon-1 oracle Dyna with im_gate variant gateadj and dyna_kwargs im_flip=0.05, imagined:real ratio 2; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S18:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateadj+flip0.1+h1r2"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E4): horizon-1 oracle Dyna with im_gate variant gateadj and dyna_kwargs im_flip=0.1, imagined:real ratio 2; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S19:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateview+flip0.02+h1r2"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E4): horizon-1 oracle Dyna with im_gate variant gateview and dyna_kwargs im_flip=0.02, imagined:real ratio 2; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S20:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateview+flip0.05+h1r2"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E4): horizon-1 oracle Dyna with im_gate variant gateview and dyna_kwargs im_flip=0.05, imagined:real ratio 2; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S21:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateview+flip0.1+h1r2"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E4): horizon-1 oracle Dyna with im_gate variant gateview and dyna_kwargs im_flip=0.1, imagined:real ratio 2; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S22:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateadj+flip0.02+h1r4"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E4): horizon-1 oracle Dyna with im_gate variant gateadj and dyna_kwargs im_flip=0.02, imagined:real ratio 4; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S23:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateadj+flip0.05+h1r4"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E4): horizon-1 oracle Dyna with im_gate variant gateadj and dyna_kwargs im_flip=0.05, imagined:real ratio 4; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S24:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateadj+flip0.1+h1r4"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E4): horizon-1 oracle Dyna with im_gate variant gateadj and dyna_kwargs im_flip=0.1, imagined:real ratio 4; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S25:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateview+flip0.02+h1r4"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E4): horizon-1 oracle Dyna with im_gate variant gateview and dyna_kwargs im_flip=0.02, imagined:real ratio 4; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S26:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateview+flip0.05+h1r4"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E4): horizon-1 oracle Dyna with im_gate variant gateview and dyna_kwargs im_flip=0.05, imagined:real ratio 4; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S27:
+    arms: ["gru256+ln+skip+tp1+dyna_oracle+gateview+flip0.1+h1r4"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E4): horizon-1 oracle Dyna with im_gate variant gateview and dyna_kwargs im_flip=0.1, imagined:real ratio 4; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S28:
+    arms: ["gru256+ln+skip+tp1+dyna_hybrid_oracle_obssimvec_rewsim"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E5): horizon-1 hybrid Dyna, observation source obssimvec (simulator-based, vec variant), reward from the simulator; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S29:
+    arms: ["gru256+ln+skip+tp1+dyna_hybrid_oracle_obssimmap_rewsim"]
+    description: "ORACLE DIAGNOSTIC (TASK-20261223-046 E5): horizon-1 hybrid Dyna, observation source obssimmap (simulator-based, map variant), reward from the simulator; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S30:
+    arms: ["gru256+ln+skip+tp1+translog_diag"]
+    description: "DIAGNOSTIC (TASK-20261223-046 E1): GRU-TP training run that logs transitions for the offline predictor A/B; reward_pct is that of the logging policy, not of the predictor; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S31:
+    arms: ["gru256+ln+skip+tp1+predab_W0_diag"]
+    description: "DIAGNOSTIC (TASK-20261223-046 E1): offline predictor A/B, predictor arm W0; reward_pct is that of the logging policy, not of the predictor; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S32:
+    arms: ["gru256+ln+skip+tp1+predab_W1_diag"]
+    description: "DIAGNOSTIC (TASK-20261223-046 E1): offline predictor A/B, predictor arm W1; reward_pct is that of the logging policy, not of the predictor; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S33:
+    arms: ["gru256+ln+skip+tp1+predab_W2_diag"]
+    description: "DIAGNOSTIC (TASK-20261223-046 E1): offline predictor A/B, predictor arm W2; reward_pct is that of the logging policy, not of the predictor; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S34:
+    arms: ["gru256+ln+skip+tp1+predab_X0_diag"]
+    description: "DIAGNOSTIC (TASK-20261223-046 E1): offline predictor A/B, predictor arm X0; reward_pct is that of the logging policy, not of the predictor; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S35:
+    arms: ["gru256+ln+skip+tp1+predab_X1_diag"]
+    description: "DIAGNOSTIC (TASK-20261223-046 E1): offline predictor A/B, predictor arm X1; reward_pct is that of the logging policy, not of the predictor (P5-pending: owner ruling needed); never EP-A"
+    status: provisional
+    proper_name: null

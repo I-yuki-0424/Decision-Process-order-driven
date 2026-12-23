@@ -60,6 +60,19 @@ class TestMlflowIngest(unittest.TestCase):
         self.assertEqual(r.params["seed.train"], "0")
         self.assertEqual(r.series["train/return"], [(0, 0.1), (2, 0.3)])  # NaN dropped
 
+    def test_oracle_horizon1_ratio_label(self):
+        def run(**dk):
+            d = dict(PHASE1, arm="gru256+ln+skip+tp1+dyna_oracle",
+                     config={"dyna": "oracle", "num_envs": 256, "num_steps": 16, "dyna_kwargs": dk})
+            r = mi.build_phase1(self.sch, d, "phase1/x.json", 0)[0]
+            return r.tags["arm"], r.model_id
+
+        base = "gru256+ln+skip+tp1+dyna_oracle"
+        self.assertEqual(run(im_h=1, im_envs=8192), (base + "+h1r2", "Base_O02_D09_S10"))
+        self.assertEqual(run(im_h=1, im_envs=16384), (base + "+h1r4", "Base_O02_D09_S11"))
+        self.assertEqual(run(im_envs=512), (base, "Base_O02_D09_S01"))
+        self.assertEqual(run(im_h=16, im_envs=512), (base, "Base_O02_D09_S01"))
+
     def test_legacy_runs(self):
         c = mi.build_result(self.sch, CAND, "a/b.result.json", 0)[0]
         self.assertEqual((c.experiment, c.model_id, c.tags["variant"], c.tags["seed"]), ("phase-0-legacy", "UNREGISTERED", "wm_act__ac", "3"))
