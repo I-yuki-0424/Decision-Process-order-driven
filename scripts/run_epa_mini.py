@@ -24,7 +24,7 @@ import numpy as np  # noqa: E402
 
 from src.model.epa_policies import ARM_BUILDERS  # noqa: E402
 from src.pipeline.epa_harness import PPOConfig, Trainer, curve_summary, diag_summary, make_record, run_provenance, write_json  # noqa: E402
-from src.pipeline.epa_dyna import DynaTrainer  # noqa: E402
+from src.pipeline.epa_dyna import GATE_STATS, DynaTrainer  # noqa: E402
 from src.pipeline.epa_replay import ReplayTrainer  # noqa: E402
 
 
@@ -101,7 +101,8 @@ def main():
     ap.add_argument("--rho-bar", type=float, default=1.0, help="TASK-028: truncation of the importance weight in the replay advantages")
     ap.add_argument("--dyna", default="", choices=["", "learned", "oracle", "hybrid"], help="TASK-041: extra PPO updates on imagined rollouts "
                     "(src/pipeline/epa_dyna.py); 'oracle' = simulator branching, upper-bound control only, never EP-A")
-    ap.add_argument("--dyna-kwargs", default="{}", help="TASK-041: JSON kwargs of DynaTrainer (im_envs, im_h, im_epochs, im_minibatches, im_start, buf_k, wm_steps, ...)")
+    ap.add_argument("--dyna-kwargs", default="{}", help="TASK-041: JSON kwargs of DynaTrainer (im_envs, im_h, im_epochs, im_minibatches, im_start, buf_k, wm_steps, "
+                    "im_gate = adj | view: E3 discard rule, oracle at im_h 1 only, ...)")
     ap.add_argument("--eval-at", default="", help="TASK-028: comma-separated env-step counts at which the current params are also evaluated "
                                                   "(same evaluator; never fed back into training; the final evaluation is unchanged)")
     ap.add_argument("--warmup", type=float, default=0.0, help="fraction of optimiser steps with linear lr ramp-up (0 = off)")
@@ -146,6 +147,8 @@ def main():
     arm_name = arm.name + (f"+rp{a.replay_k}" + ("eq" if a.replay_equal_steps else "") + (f"rho{a.rho_bar:g}" if a.rho_bar != 1.0 else "") if a.replay_k else "") + (f"+dyna_{a.dyna}" if a.dyna else "")
     if a.dyna == "hybrid":   # diagnostic factorial; 'oracle' in the label so MLflow flags it as an oracle control
         arm_name += f"_oracle_obs{tr.hybrid_obs}_rew{tr.hybrid_rew}"
+    if a.dyna and tr.im_gate:   # TASK-20261223-046 E3
+        arm_name += f"+gate{tr.im_gate}"
     eval_at = sorted({int(x) for x in a.eval_at.split(",") if x})
     print(f"arm={arm_name} backend={jax.default_backend()} updates={tr.n_updates} env_steps={tr.env_steps_total} cfg={cfg}")
     print(f"provenance: commit={prov['git_commit'][:8]} dirty={prov['git_dirty']} code={prov['code_sha256'][:12]} "
@@ -173,6 +176,13 @@ def main():
                                 {"model_loss": 9, "im_return": 10, "im_done_frac": 11, "im_kl": 12, "m_block_acc": 13, "m_block_acc_changed": 14,
                                  "m_mob_err": 15, "m_vec_exact": 16, "m_rew_mse": 17, "m_rew_mse_zero": 18, "m_rew_on_events": 19,
                                  "m_done_pred": 20, "m_done_real": 21}.items() if c < curve.shape[1]}
+            if tr.im_gate:   # E3: discard shares over the updates with imagination only (null = a bin without any), and over the whole run
+                act_b = [b[b >= tr.im_start_u] for b in bins]
+                for i, k in enumerate(GATE_STATS):
+                    col = curve[:, i - len(GATE_STATS)]
+                    row["dyna_diag"][k] = [float(col[b].mean()) if len(b) else None for b in act_b]
+                    row["dyna_diag"][k + "_mean"] = float(col[tr.im_start_u:].mean())
+                row["dyna_diag"]["gate_effective_ratio"] = row["dyna_diag"]["gate_kept_mean"] * tr.im_envs * tr.im_h / tr.steps_per_update   # kept imagined : real
         per_seed.append(row)
         print(f"seed {s}: reward_pct={row['reward_pct']:.2f} score_pct={row['score_pct']:.2f} "
               f"len={row['eval_mean_length']:.0f} censored={row['eval_censored']} train={train_s:.0f}s wall={row['wall_seconds']:.0f}s",
