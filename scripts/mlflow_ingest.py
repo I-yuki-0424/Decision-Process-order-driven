@@ -206,6 +206,10 @@ def build_phase1(sch, d, key, mtime_ms):
         tag = "".join(t for k, t in (("wm_version", "wm{}"), ("wm_steps", "s{}"), ("im_h", "h{}"), ("im_envs", "e{}"), ("wm_cond", "cond")) if k in dk
                       for t in [t.format(dk[k]) if "{}" in t else (t if dk[k] else "")])
         d = dict(d, arm=f"{d['arm']}+{tag}")
+    c = d.get("config") or {}
+    if c.get("dyna") == "oracle" and dk.get("im_h") == 1:   # TASK-046: one label per imagined:real ratio, so ratios are never averaged
+        ratio = dk.get("im_envs", 256) / (c.get("num_envs", 256) * c.get("num_steps", 16))   # 256 = DynaTrainer's im_envs default
+        d = dict(d, arm=f"{d['arm']}+h1r{ratio:g}")
     mid = sch.model_id(d["arm"])
     start, t_src = when(d, mtime_ms)
     params = sch.params({**d.get("config", {}), **d.get("arm_kwargs", {}), "observation": d.get("observation"),
