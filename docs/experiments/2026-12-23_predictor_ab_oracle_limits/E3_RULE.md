@@ -105,4 +105,22 @@ change (`tests/epa_dyna_pregate_reference.py`, commit `bd750e9`).
 
 ## Smoke runs (timing, memory, plausibility; not a result)
 
-PENDING
+Owner's PC (RTX 3060 Ti), 2026-12-24 00:05-00:13 JST, code `2dc35f2`, seed 7190, role `diag`, protocol `oracle-diag-smoke`, 98,304 env steps (24 updates, 22 with
+imagination), 2:1 (`im_envs` 8192, `im_epochs` 2, `im_minibatches` 8, `im_start` 0.1). Files: [smoke_e3/](smoke_e3/).
+
+| | `adj` | `view` |
+|---|---|---|
+| rule (a) fires | 10.1 % | 11.2 % |
+| rule (b) fires | 13.4 % | 26.9 % |
+| both | 1.4 % | 2.9 % |
+| **kept** | **78.0 %** | **64.7 %** |
+| effective ratio (kept imagined : real; nominal 2.0) | 1.56 | 1.29 |
+| kept, lowest and highest of the 10 bins | 74.2-82.7 % | 62.3-66.5 % |
+| `train_seconds` (compilation included) | 144 | 148 |
+| job wall time, seconds | 211 | 223 |
+| GPU memory in use before / at the peak, MiB (all processes, desktop included) | 2723 / 4969 | 2540 / 4880 |
+
+* The shares are plausible: rule (a) is the same rule in both runs and fires about equally often, and `view` discards about twice as much by rule (b) as `adj`.
+* They describe a policy after at most 100k steps. A trained policy lives longer and goes underground, so the shares of a 1M-step run may differ.
+* Scaling `train_seconds` by 244 / 24 updates gives about 25 minutes per 1M-step run on this GPU. This is a rough upper estimate, because the compile time is scaled too.
+* The files also hold `reward_pct` and `score_pct`. They are one seed at a tenth of the budget and say nothing about E3.
