@@ -278,8 +278,6 @@ Each reduction is recorded as an amendment. If W1 is dropped, a sufficient W2 ca
 
 ## Amendments
 
-None.
-
 ## Amendment 2026-12-23 23:25 JST: lane of E2-E5 (before any E2 result)
 
 The Kaggle smoke run passed (`../2026-12-22_phase1_recovery/KAGGLE_COMPUTE.md`, first line `Lane status: WORKS`). **E2-E5, controls
