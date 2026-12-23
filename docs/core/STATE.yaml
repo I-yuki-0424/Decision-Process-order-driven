@@ -1670,6 +1670,26 @@ tasks:
     blockers:
       - "Owner authorisation of the design and of about 10-15 h of PC GPU time (estimate; stage 1 alone 3.5-5 h)"
 
+  - id: "TASK-20261223-046-predictor-ab-and-oracle-limits"
+    created_at: "2026-12-23T00:00:00+09:00"
+    status: "in_progress"
+    description: >
+      Predictor A/B and oracle limits (E1-E5): which predictor handles deterministic action effects, trees or neural (E1); whether a generative world model can
+      be dropped (E2 oracle Dyna at horizon 1 with ratios 1:1/2:1/4:1, E3 the same with a gate); how accurate the predictor must be (E4, only after GO);
+      where the v2 observation model loses its gain (E5, optional). E1 on the owner's PC, E2-E5 on one lane (Kaggle if its smoke run passes, else the PC).
+    spec_ref: "docs/experiments/2026-12-23_predictor_ab_oracle_limits/README.md"
+    validation_commands:
+      - "python3 scripts/pre_commit_ban_check.py"
+    result: >
+      Not started; pre-registration written, no result exists. gate_id: none (tuning and diagnostics, seeds 7400-7403). Lines fixed in advance: E1 pooled success accuracy
+      >= 0.95, reward MSE ratio <= 0.30, inventory+intrinsics exact >= 0.80, plus the added validity condition success recall >= 0.95; E3 GO if mean reward_pct
+      >= 56.5 and mean score_pct > 16.77 over 4 seeds, otherwise learned-model imagination is closed for Phase 1 at this compute. OBJECTIONS recorded (README, critical
+      review): "always fails" could pass the accuracy line; 0.80 exact may be near the ceiling because of hidden counters; E3 is an optimistic upper bound and
+      its gate names hostile mobs (P5 for a candidate); two to four variants share one GO line; any Dyna gain is extra compute.
+    blockers:
+      - "E1: PC runs not before 2026-12-24 00:00 JST"
+      - "X1 (relational features): owner's P5 ruling needed before any use outside the diagnostic"
+
 hazards:
   - "<condition to watch for>: <what breaks if it's ignored>"  # Example
   - >
