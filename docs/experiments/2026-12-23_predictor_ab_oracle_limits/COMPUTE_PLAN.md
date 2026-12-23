@@ -30,3 +30,16 @@ GPU-hours = sum over runs of the time on one GPU. A Kaggle session holds two GPU
 
 **Kaggle quota** (read 2026-12-23 23:22 JST, `KAGGLE_COMPUTE.md`): 30 h per week, 29.89 h left, refresh 2026-12-26 00:00 UTC. E2-E5 need about
 4.5 session hours (8 to 9 GPU-hours at two runs per session) and fit within this week's quota.
+
+## Measured after E2 (all 16 runs, 2026-12-24 01:12 JST)
+
+| item | value |
+|---|---|
+| mean `wall_seconds`: C0 / 1:1 / 2:1 / 4:1 | 421 / 544 / 543 / 600 s |
+| GPU time of E2 (sum of the 16 job times) | 8,495 s = 2.36 GPU-h (projected 2.3) |
+| kernel sessions `t046-e2a` / `b` / `c` | 604 / 2,152 / 2,142 s = 1.36 h |
+| queue | 28 to 32 min per push; not billed |
+| Kaggle quota | 1.47 h used (smoke 0.11 included), **28.53 h left** of 30 h; refresh 2026-12-26 00:00 UTC |
+
+The projection of about 17 GPU-hours (at most 18) stands, and no reduction applies. E3 runs at 2:1 and 4:1 (16 runs, `E2.md`): at the E2 times that is
+2.6 GPU-h plus the cost of the gate.
