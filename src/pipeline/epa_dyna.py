@@ -17,12 +17,15 @@ model = "learned": a small conv/MLP model of the symbolic observation (7x9 map o
 model = "oracle":  the real simulator stepped from copies of the visited env states. Simulator access at decision time for
         training data (P3/P10): an UPPER-BOUND CONTROL that is never EP-A and never gate evidence; it tells how much the
         learned model leaves on the table at the same imagination settings.
-Nothing here is game knowledge (P5): the model learns every effect from data; the observation layout is the env's format.
+        im_gate = "adj" | "view" (oracle at horizon 1 only) discards imagined transitions that a predictor without generation could not know:
+        docs/experiments/2026-12-23_predictor_ab_oracle_limits/E3_RULE.md. The gate names hostile mobs: game knowledge inside an oracle control.
+Nothing else here is game knowledge (P5): the model learns every effect from data; the observation layout is the env's format.
 """
 import jax
 import jax.numpy as jnp
 import numpy as np
 import optax
+from craftax.craftax_classic.constants import DIRECTIONS, SOLID_BLOCKS, BlockType
 
 from src.model.epa_policies import N_ACT, make_optimizer
 from src.pipeline.epa_harness import PPOConfig, Trainer, _vn_stats, env_step
@@ -232,6 +235,84 @@ def model_sample(m, obs, act, key, mode=False, h=None, mem=None):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# E3 discard rule (oracle control only). Definitions and leak review: docs/experiments/2026-12-23_predictor_ab_oracle_limits/E3_RULE.md
+# ----------------------------------------------------------------------------------------------------------------------
+GATES = ("", "adj", "view")
+CR, CC = GH // 2, GW // 2             # the agent's cell in the view
+HOSTILE = (0, 2, 3)                   # mob flags zombie, skeleton, arrow (1 = cow)
+BLOCKING = (0, 1, 2)                  # mob flags that stop a movement: the env's mob_map holds no arrows
+GATE_STATS = ("gate_a", "gate_b", "gate_both", "gate_kept")   # shares of the imagined batch: rule (a) fires, rule (b) fires, both fire, kept
+
+
+def seen_init(env):
+    """Cells seen in this episode, (N, rows + 6, cols + 8): the world plus the border strip a view can reach (border cells are ordinary cells).
+    The window of a view at player position p starts at index p."""
+    n, h, w = env.map.shape
+    return seen_add(jnp.zeros((n, h + 2 * CR, w + 2 * CC), jnp.bool_), env.player_position)
+
+
+def seen_add(seen, pos):
+    return jax.vmap(lambda s, p: jax.lax.dynamic_update_slice(s, jnp.ones((GH, GW), jnp.bool_), (p[0], p[1])))(seen, pos)
+
+
+def seen_step(seen, env2, done):
+    """Memory after a real step. After `done` the returned state is the first one of a new episode: forget everything, then add its view."""
+    return seen_add(jnp.where(done[:, None, None], False, seen), env2.player_position)
+
+
+def seen_reveal(seen, pos):
+    """(N, 4): would the view after one step LEFT, RIGHT, UP, DOWN (actions 1-4) contain a cell that is not in `seen`?"""
+    one = lambda s, p, d: ~jax.lax.dynamic_slice(s, (p[0] + d[0], p[1] + d[1]), (GH, GW)).all()
+    return jax.vmap(lambda s, p: jax.vmap(lambda d: one(s, p, d))(DIRECTIONS[1:5]))(seen, pos)
+
+
+def gate_rules(obs, act, reveal, gate):
+    """Rules (a) and (b) as two (B,) booleans, from the current observation, the action and the episode's map memory only."""
+    B = obs.shape[0]
+    grid = obs[:, :MAPD].reshape(B, GH, GW, TILE)
+    block, mob = jnp.argmax(grid[..., :NB], -1), grid[..., NB:] > 0.5
+    b = jnp.arange(B)
+    d = jnp.where(((act >= 1) & (act <= 4))[:, None], DIRECTIONS[act], 0)
+    tr, tc = CR + d[:, 0], CC + d[:, 1]
+    blocked = jnp.isin(block[b, tr, tc], jnp.append(SOLID_BLOCKS, BlockType.OUT_OF_BOUNDS.value)) | mob[b, tr, tc][:, jnp.array(BLOCKING)].any(-1)
+    moves = (act >= 1) & (act <= 4) & ~blocked & (obs[:, MAPD + 21] < 0.5)   # last entry: asleep, the env then ignores the action
+    rule_a = moves & reveal[b, jnp.clip(act - 1, 0, 3)]
+    hostile = mob[..., jnp.array(HOSTILE)].any(-1)
+    if gate == "view":
+        return rule_a, hostile.any((1, 2))
+    near = lambda r, c: ((jnp.abs(jnp.arange(GH)[None, :, None] - r[:, None, None]) <= 1)
+                         & (jnp.abs(jnp.arange(GW)[None, None, :] - c[:, None, None]) <= 1))
+    here = jnp.zeros((B,), jnp.int32)
+    zone = near(here + CR, here + CC) | (near(tr, tc) & moves[:, None, None])
+    return rule_a, (hostile & zone).any((1, 2))
+
+
+def wmean(x, w):
+    return (x * w).sum() / jnp.maximum(w.sum(), 1.0)   # no kept row: 0, not NaN
+
+
+def wstandardize(x, w):
+    m = wmean(x, w)
+    return (x - m) / (jnp.sqrt(wmean((x - m) ** 2, w)) + 1e-8)
+
+
+def ppo_terms_weighted(cfg, logits, value, mb):
+    """Trainer._ppo_terms with every mean taken over the rows of weight 1 (mb["w"] in {0, 1}); equal to it when all weights are 1."""
+    w = mb["w"]
+    logp_all = jax.nn.log_softmax(logits)
+    logp = jnp.take_along_axis(logp_all, mb["act"][..., None], -1)[..., 0]
+    ratio = jnp.exp(logp - mb["logp"])
+    adv = mb["adv"] if cfg.adv_norm == "batch" else wstandardize(mb["adv"], w)
+    pg = -wmean(jnp.minimum(ratio * adv, jnp.clip(ratio, 1 - cfg.clip, 1 + cfg.clip) * adv), w)
+    vc = mb["val"] + jnp.clip(value - mb["val"], -cfg.clip, cfg.clip)
+    vl = 0.5 * wmean(jnp.maximum((value - mb["ret"]) ** 2, (vc - mb["ret"]) ** 2), w)
+    ent = -wmean((jnp.exp(logp_all) * logp_all).sum(-1), w)
+    kl = wmean((ratio - 1.0) - (logp - mb["logp"]), w)
+    clipfrac = wmean((jnp.abs(ratio - 1.0) > cfg.clip).astype(jnp.float32), w)
+    return pg + cfg.vf * vl - cfg.ent * ent, jnp.stack([pg, vl, ent]), jnp.stack([kl, clipfrac])
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Trainer
 # ----------------------------------------------------------------------------------------------------------------------
 def _take(tree, t, n):
@@ -241,11 +322,13 @@ def _take(tree, t, n):
 class DynaTrainer(Trainer):
     def __init__(self, arm, cfg: PPOConfig, model="learned", im_envs=256, im_h=16, im_epochs=2, im_minibatches=8,
                  im_start=0.1, buf_k=8, wm_steps=8, wm_batch=1024, wm_lr=1e-3, wm_c=64, wm_hidden=256, im_mode=False, wm_version=1, wm_cond=False, hybrid_obs="model", hybrid_rew="model",
-                 wm_mem=64, wm_pos_weight=10.0):
+                 wm_mem=64, wm_pos_weight=10.0, im_gate=""):
         if model not in ("learned", "oracle", "hybrid"):
             raise ValueError("model must be 'learned', 'oracle' or 'hybrid'")
         if model == "hybrid" and (im_h != 1 or {hybrid_obs, hybrid_rew} - {"model", "sim"}):
             raise ValueError("hybrid (diagnostic factorial) needs im_h=1 and hybrid_obs/hybrid_rew in {'model', 'sim'}")
+        if im_gate not in GATES or (im_gate and (model != "oracle" or im_h != 1)):
+            raise ValueError(f"im_gate must be one of {GATES}; a gate needs model='oracle' and im_h=1")
         if wm_version not in (1, 2, 3):
             raise ValueError("wm_version must be 1, 2 or 3")
         if not arm.recurrent or cfg.lr_sched != "linear":
@@ -254,7 +337,7 @@ class DynaTrainer(Trainer):
             raise ValueError("im_envs * im_h must be divisible by im_minibatches")
         self.model, self.im_envs, self.im_h, self.im_epochs, self.im_mb = model, im_envs, im_h, im_epochs, im_minibatches
         self.buf_k, self.wm_steps, self.wm_batch, self.wm_c, self.wm_hidden = buf_k, wm_steps, wm_batch, wm_c, wm_hidden
-        self.im_mode, self.wm_version = im_mode, wm_version
+        self.im_mode, self.wm_version, self.im_gate = im_mode, wm_version, im_gate
         self.mem_dim, self.pos_w = (wm_mem if wm_version == 3 else 0), wm_pos_weight   # v3: episode memory of the reward head (0 = none)
         self.seq_envs = min(cfg.num_envs, 32, wm_batch)   # v3 memory: a model batch = seq_envs env sequences x (wm_batch / seq_envs) steps of each
         if self.mem_dim and wm_batch % self.seq_envs:
@@ -284,6 +367,8 @@ class DynaTrainer(Trainer):
 
     def init(self, key):
         st = super().init(key)
+        if self.im_gate:
+            st["seen"] = seen_init(st["env"])
         if self.learn:
             K, T, N = self.buf_k, self.cfg.num_steps, self.cfg.num_envs
             wm = init_model(jax.random.fold_in(key, 0xD1A), self.wm_c, self.wm_hidden, self.wm_version, self.cond_dim, self.mem_dim)
@@ -303,7 +388,7 @@ class DynaTrainer(Trainer):
         oracle = self.sim
 
         def body(c, k):
-            env_st, obs, carry, ep_ret = c
+            env_st, obs, carry, ep_ret, *seen = c   # seen: map memory of the E3 gate, absent without a gate
             k1, k2 = jax.random.split(k)
             logits, value, caux = arm.step(params, carry, obs)
             a = jax.random.categorical(k1, logits)
@@ -313,14 +398,19 @@ class DynaTrainer(Trainer):
             tr = dict(obs=obs, carry=carry, act=a, logp=logp, val=value, rew=r, done=d, nobs=nobs, fin_ret=jnp.where(d, ep2, 0.0))
             if oracle:
                 tr["env"] = env_st
-            return (env_st2, nobs, arm.advance(caux, obs, a, d), jnp.where(d, 0.0, ep2)), tr
+            if seen:
+                tr["reveal"] = seen_reveal(seen[0], env_st.player_position)
+                seen = [seen_step(seen[0], env_st2, d)]
+            return (env_st2, nobs, arm.advance(caux, obs, a, d), jnp.where(d, 0.0, ep2), *seen), tr
 
-        (env_st, obs, carry, ep_ret), traj = jax.lax.scan(
-            body, (st["env"], st["obs"], st["carry"], st["ep_ret"]), jax.random.split(key, self.cfg.num_steps))
+        (env_st, obs, carry, ep_ret, *seen), traj = jax.lax.scan(
+            body, (st["env"], st["obs"], st["carry"], st["ep_ret"], *([st["seen"]] if self.im_gate else [])),
+            jax.random.split(key, self.cfg.num_steps))
         _, last_v, _ = arm.step(params, carry, obs)
         self._traj = traj   # read by _update within the same trace
         envs = traj.pop("env", None)
         self._traj_env = envs
+        self._gate = (traj.pop("reveal"), seen[0]) if self.im_gate else None   # kept out of the real PPO batch
         return env_st, obs, carry, ep_ret, traj, last_v
 
     # -- model training on executed transitions ------------------------------------------------------------------------
@@ -414,9 +504,12 @@ class DynaTrainer(Trainer):
         T, N = self.cfg.num_steps, self.cfg.num_envs
         oracle = self.sim
 
-        def draw(k):
+        def pick(k):
             kt, kn = jax.random.split(k)
-            t, n = jax.random.randint(kt, (B,), 0, T), jax.random.randint(kn, (B,), 0, N)
+            return jax.random.randint(kt, (B,), 0, T), jax.random.randint(kn, (B,), 0, N)
+
+        def draw(k):
+            t, n = pick(k)
             return traj["obs"][t, n], _take(traj["carry"], t, n), (_take(envs, t, n) if oracle else None), (traj["mem"][t, n] if self.mem_dim else None)
 
         k0, key = jax.random.split(key)
@@ -450,17 +543,25 @@ class DynaTrainer(Trainer):
 
         (obs, carry, _, _), im = jax.lax.scan(body, (obs, carry, env, mem), jax.random.split(key, H))
         _, last_v, _ = arm.step(params, carry, obs)
+        if self.im_gate:   # H = 1: the only imagined step starts at the drawn visited step; the simulator's outcome is not read
+            rule_a, rule_b = gate_rules(im["obs"][0], im["act"][0], traj["reveal"][pick(k0)], self.im_gate)
+            im = dict(im, rule_a=rule_a[None], rule_b=rule_b[None])
         return im, last_v
 
     def _loss_im(self, params, mb):
         logits, value, _ = self.arm.step(params, mb["carry"], mb["obs"])
-        loss, aux, ex = self._ppo_terms(logits, value, mb)
+        loss, aux, ex = ppo_terms_weighted(self.cfg, logits, value, mb) if self.im_gate else self._ppo_terms(logits, value, mb)
         return loss, jnp.concatenate([aux, ex])
 
     def _im_update(self, params, opt, st, traj, envs, key):
         cfg = self.cfg
         ki, ku = jax.random.split(key)
         im, last_v = self._imagine(params, st, traj, envs, ki)
+        gate_stats = []
+        if self.im_gate:
+            ra, rb = im.pop("rule_a"), im.pop("rule_b")
+            im["w"] = (~(ra | rb)).astype(jnp.float32)   # 1 = kept, 0 = discarded (never replaced)
+            gate_stats = [ra.mean(), rb.mean(), (ra & rb).mean(), im["w"].mean()]   # GATE_STATS
         if cfg.value_norm:   # same scale handling as the real update, with the current stats (imagined returns do not update them)
             mu, sd = _vn_stats(st["vn"])
             im, last_v = dict(im, val=im["val"] * sd + mu), last_v * sd + mu
@@ -468,7 +569,7 @@ class DynaTrainer(Trainer):
         if cfg.value_norm:
             im, ret = dict(im, val=(im["val"] - mu) / sd), (ret - mu) / sd
         if cfg.adv_norm == "batch":
-            adv = (adv - adv.mean()) / (adv.std() + 1e-8)
+            adv = wstandardize(adv, im["w"]) if self.im_gate else (adv - adv.mean()) / (adv.std() + 1e-8)
         batch = dict(im, adv=adv, ret=ret)
         batch = jax.tree_util.tree_map(lambda x: x.reshape((x.shape[0] * x.shape[1],) + x.shape[2:]), batch)
         size = self.im_envs * self.im_h
@@ -487,7 +588,7 @@ class DynaTrainer(Trainer):
 
         (params, opt), aux = jax.lax.scan(epoch, (params, opt), jax.random.split(ku, self.im_epochs))
         m = aux.mean((0, 1))   # [pg, vl, ent, kl, clipfrac]
-        return params, opt, jnp.stack([im["rew"].sum(0).mean(), im["done"].mean().astype(jnp.float32), m[3]])
+        return params, opt, jnp.stack([im["rew"].sum(0).mean(), im["done"].mean().astype(jnp.float32), m[3], *gate_stats])
 
     def _update(self, st):
         st_in = st
@@ -495,6 +596,8 @@ class DynaTrainer(Trainer):
         traj, envs = self._traj, self._traj_env
         key, km, ki = jax.random.split(st["key"], 3)
         st = dict(st, key=key, **{k: st_in[k] for k in ("wm", "wm_opt", "wb", "mem0") if k in st_in})   # the base update drops extra keys
+        if self.im_gate:
+            traj, st = dict(traj, reveal=self._gate[0]), dict(st, seen=self._gate[1])
         wl, mev = jnp.zeros(()), jnp.zeros((9,))
         if self.learn:
             flat = lambda x: x.reshape((-1,) + x.shape[2:])
@@ -510,5 +613,6 @@ class DynaTrainer(Trainer):
             st = dict(st, u=st_in["u"] + 1)
         on = st_in["u"] >= self.im_start_u
         params, opt, ist = jax.lax.cond(on, lambda: self._im_update(st["params"], st["opt"], st, traj, envs, ki),
-                                        lambda: (st["params"], st["opt"], jnp.zeros((3,))))
-        return dict(st, params=params, opt=opt), jnp.concatenate([stats, wl[None], ist, mev])
+                                        lambda: (st["params"], st["opt"], jnp.zeros((3 + len(GATE_STATS) * bool(self.im_gate),))))
+        cols = [stats, wl[None], ist[:3], mev, ist[3:]] if self.im_gate else [stats, wl[None], ist, mev]   # gate shares: last columns
+        return dict(st, params=params, opt=opt), jnp.concatenate(cols)
