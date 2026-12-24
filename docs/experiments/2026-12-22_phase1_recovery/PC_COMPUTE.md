@@ -51,6 +51,7 @@ NVIDIA GeForce RTX 3060 Ti 8 GB (driver 610.88). `/root/dpod` takes 9.8 GB.
 | optax | 0.2.9 |
 | craftax | 1.7.0 |
 | numpy | 2.5.5 |
+| xgboost-cpu (added 2026-12-24, TASK-046 E1 tree arms; `probe` does not list it) | 3.5.0 |
 
 `jax`, `flax`, `optax`, `craftax` and `numpy` are pinned to the versions recorded by the TASK-20261125-041 runs (which used
 Python 3.12.11). `gymnax` and `chex` are not installed; nothing in `src`, `scripts` or `tests` imports them.

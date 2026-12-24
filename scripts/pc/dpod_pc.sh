@@ -20,7 +20,7 @@ ROOT=/root/dpod
 MAX_THREADS=12
 HALF_THREADS=8
 GPU_THREADS=${DPOD_GPU_THREADS:-2}
-PKGS=("jax[cuda12]==0.12.1" "flax==0.12.12" "optax==0.2.9" "craftax==1.7.0" "numpy==2.5.5")
+PKGS=("jax[cuda12]==0.12.1" "flax==0.12.12" "optax==0.2.9" "craftax==1.7.0" "numpy==2.5.5" "xgboost-cpu==3.5.0")
 PAYLOAD=(src scripts tests docs/experiments/MODEL_REGISTRY.yaml)
 EVALUATOR_FILES=(src/environment/craftax_env_adapter.py src/pipeline/epa_harness.py)   # as in epa_harness.EVALUATOR_FILES
 REPO=$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)

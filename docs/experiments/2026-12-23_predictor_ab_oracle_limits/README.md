@@ -300,3 +300,18 @@ Kaggle T4** through `scripts/kaggle_predab.py`.
 * No decision line changes.
 * Two E3 smoke jobs (`t046_e3_smoke_adj`, `t046_e3_smoke_view`) ran on the PC GPU on 2026-12-24 at 00:05 and 00:09 JST while the
   setting read `half`. They are not results.
+
+## Amendment 2026-12-24 23:42 JST: settings of the tree arms X0 / X1 (before any arm was scored by them)
+
+No score of a tree arm exists. Values are the example values of the task, chosen without looking at any score; no setting was compared.
+
+* XGBoost: `xgboost-cpu` 3.5.0, `tree_method` hist, depth 8, eta 0.2, 200 rounds, `max_bin` 256, seed 0, all else default. The same for every target and both arms.
+* Reward: **one squared-error regressor**; its output is the expected value.
+* Inventory and intrinsics: a classifier of the **change** per slot (binary or softmax over the changes present in the training rows; one class only
+  = constant), most likely class. Front cell: softmax over the classes present. Episode-ending steps have weight 0 in every target but the reward.
+* Storage: integers in a sparse (CSR) matrix. Counts instead of count / 10, light level as round(255 x). A zero of a 0/1 column is not stored
+  (XGBoost "missing", the same partition); a zero of any other column is stored.
+* X1 latches as registered above (a change of the inventory, not of the front cell). They replace the learned latch of model v3, which trees cannot train.
+* **Cadence unchanged** (all 10 refits). Timing, first 100,000 transitions of seed 7400, 4 threads, 50 rounds, nothing scored: one fit of every
+  target 26 s (X0) and 28 s (X1). Four times the rounds and 4.6 million fit rows over 10 refits give at most about 1.4 h per arm and seed.
+* While the PC is set to `half` (8 threads for all jobs) each seed runs with 3 threads, so 2 stay free for other tasks.
