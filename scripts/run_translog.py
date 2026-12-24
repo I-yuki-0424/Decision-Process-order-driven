@@ -1,14 +1,19 @@
 """E1 log run (docs/experiments/2026-12-23_predictor_ab_oracle_limits; protocol diag-translog, never EP-A, never a gate).
 
   python scripts/run_translog.py --seed 7400 --out DIR/translog__s7400.json [--log-dir /root/dpod/out/t046/translog/s7400]
+  On Kaggle: --log-dir /kaggle/working/translog/s7400 --tar /kaggle/working/translog_s7400.tar
 
 Trains the plain GRU-TP policy (C0 recipe, no imagination) and writes every executed transition as integers
 (src/pipeline/epa_translog.py). The log stays on the machine that ran it; --out gets the schema v2 record with the policy's
-evaluation and the sha256 manifest of the log.
+evaluation and the sha256 manifest of the log. --tar packs the finished log into one file (members s<seed>/...) and
+removes the log directory.
 """
 import argparse
+import hashlib
 import os
+import shutil
 import sys
+import tarfile
 import time
 
 sys.path.insert(0, ".")
@@ -18,7 +23,7 @@ import numpy as np  # noqa: E402
 from src.model.epa_policies import ARM_BUILDERS  # noqa: E402
 from src.pipeline.epa_dyna import DynaTrainer  # noqa: E402
 from src.pipeline.epa_harness import PPOConfig, Trainer, curve_summary, diag_summary, make_record, run_provenance, write_json  # noqa: E402
-from src.pipeline.epa_translog import LogWriter  # noqa: E402
+from src.pipeline.epa_translog import MANIFEST, LogWriter  # noqa: E402
 
 
 class TranslogTrainer(Trainer):
@@ -53,6 +58,7 @@ def main():
     ap.add_argument("--num-steps", type=int, default=64)
     ap.add_argument("--eval-envs", type=int, default=256)
     ap.add_argument("--log-dir", default="", help="default /root/dpod/out/t046/translog/s<seed>")
+    ap.add_argument("--tar", default="", help="pack the finished log into this tar file and remove --log-dir")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.seed < 1000:
@@ -71,6 +77,15 @@ def main():
     train_s = time.time() - t0
     man = writer.close(dict(seed=a.seed, arm=arm.name, env_steps_total=tr.env_steps_total, git_commit=prov["git_commit"],
                             git_dirty=prov["git_dirty"], code_sha256=prov["code_sha256"], packages=prov["packages"]))
+    with open(os.path.join(log_dir, MANIFEST), "rb") as f:
+        man_sha = hashlib.sha256(f.read()).hexdigest()
+    log = dict(path=os.path.abspath(log_dir), lane="kaggle:" + os.environ["KAGGLE_RUN"] if os.environ.get("KAGGLE_RUN") else "pc",
+               device=jax.devices()[0].device_kind, manifest_sha256=man_sha, manifest=man)
+    if a.tar:   # before the evaluation: a finished log is not lost if the evaluation fails
+        with tarfile.open(a.tar, "w") as tf:
+            tf.add(log_dir, arcname=f"s{a.seed}")
+        shutil.rmtree(log_dir)
+        log.update(path=os.path.abspath(a.tar), tar_member_dir=f"s{a.seed}")
     ev = tr.evaluate(st["params"], a.seed, a.eval_envs)
     total, dep = arm.param_counts(st["params"])
     row = dict(seed=a.seed, test_seed=a.seed, reward_pct=ev["reward_pct"], score_pct=ev["score_pct"], eval_episodes=ev["eval_episodes"],
@@ -78,7 +93,7 @@ def main():
                train_curve_return=curve_summary(curve), train_diag=diag_summary(curve), train_seconds=train_s)
     rec = make_record(arm.name + "+translog_diag", "ppo_gru", kw, cfg._asdict(), [row], "diag", "diag-translog", tr.env_steps_total,
                       total, dep, "none: C0 recipe unchanged", prov["git_commit"], provenance=prov)
-    rec.update(schema_version=2, seed_convention="legacy", gate_eligible=False, translog=dict(path=os.path.abspath(log_dir), manifest=man))
+    rec.update(schema_version=2, seed_convention="legacy", gate_eligible=False, translog=log)
     write_json(a.out, rec)
     print(f"DONE policy reward_pct={ev['reward_pct']:.2f} score_pct={ev['score_pct']:.2f} train={train_s:.0f}s "
           f"log_bytes={sum(x['bytes'] for x in man['arrays'].values())}")

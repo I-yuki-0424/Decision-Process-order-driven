@@ -12,7 +12,7 @@ import numpy as np  # noqa: E402
 from scripts.run_translog import TranslogTrainer, train_and_log  # noqa: E402
 from src.model.epa_policies import ARM_BUILDERS  # noqa: E402
 from src.pipeline.epa_harness import PPOConfig, Trainer  # noqa: E402
-from src.pipeline.epa_translog import LogWriter, TransLog, decode_obs, encode_obs  # noqa: E402
+from src.pipeline.epa_translog import LogWriter, TransLog, decode_obs, encode_obs, new_table  # noqa: E402
 
 KEYS = ("obs", "nobs", "act", "rew", "done")
 
@@ -72,11 +72,23 @@ class TestTransLog(unittest.TestCase):
 
     def test_inexact_observation_is_refused(self):
         obs = np.array(self.rolls[0]["obs"][0])
-        np.testing.assert_array_equal(decode_obs(encode_obs(obs)), obs)
+        table = new_table()
+        parts = encode_obs(obs, table)
+        np.testing.assert_array_equal(decode_obs(parts, table), obs)
+        np.testing.assert_array_equal(table[~np.isnan(table)], self.log.table[np.flatnonzero(~np.isnan(table))])
         bad = obs.copy()
         bad[0, 1323] += 0.01   # an inventory value that is no tenth
         with self.assertRaises(ValueError):
-            encode_obs(bad)
+            encode_obs(bad, table)   # a second value for a known count
+        with self.assertRaises(ValueError):
+            encode_obs(bad, new_table())
+
+    def test_table_follows_the_data(self):
+        """Another compilation of `/ 10` (true division in float32) is stored and decoded exactly."""
+        obs = np.array(self.rolls[0]["obs"][0])
+        obs[..., 1323:1339] = np.rint(obs[..., 1323:1339] * 10) / np.float32(10)
+        table = new_table()
+        np.testing.assert_array_equal(decode_obs(encode_obs(obs, table), table), obs)
 
     def test_incomplete_log_gets_no_manifest(self):
         w = LogWriter(os.path.join(self.tmp.name, "part"), 2, self.cfg.num_steps, self.cfg.num_envs)
