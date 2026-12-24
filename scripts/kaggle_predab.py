@@ -2,6 +2,7 @@
 with the PC lane's package versions. Standard library only (the VPS python has no numpy).
 
   python3 scripts/kaggle_predab.py build --kernel t046-a --jobs FILE.json     # writes kaggle_kernel_t046/t046-a/
+  #   build ... --kernel-source USER/SLUG (repeatable): mount that kernel's output under /kaggle/input
   python3 scripts/kaggle_predab.py push --kernel t046-a
   python3 scripts/kaggle_predab.py wait --kernel t046-a [--limit-min 720]     # one status check per minute; exit 0 complete, 1 error, 2 time limit
   python3 scripts/kaggle_predab.py status --kernel t046-a
@@ -151,7 +152,7 @@ def embedded_files(jobs):
     return files
 
 
-def build(kernel, jobs_file):
+def build(kernel, jobs_file, kernel_sources=()):
     if git("status", "--porcelain", "--untracked-files=all", "--", "src", "scripts").strip():
         die("uncommitted changes in src/ or scripts/: commit first")
     prov = from_source("scripts/run_phase1_recipe_sweep.py", "host_provenance")()
@@ -181,7 +182,7 @@ def build(kernel, jobs_file):
           "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}}, "nbformat": 4, "nbformat_minor": 5}
     meta = {"id": f"{USER}/dpod-{kernel}", "title": f"DPOD {kernel}", "code_file": "run.ipynb", "language": "python",
             "kernel_type": "notebook", "is_private": "true", "enable_gpu": "true", "enable_tpu": "false", "enable_internet": "true",
-            "machine_shape": "NvidiaTeslaT4", "dataset_sources": [], "competition_sources": [], "kernel_sources": []}
+            "machine_shape": "NvidiaTeslaT4", "dataset_sources": [], "competition_sources": [], "kernel_sources": list(kernel_sources)}
     kdir = os.path.join(KROOT, kernel)
     os.makedirs(kdir, exist_ok=True)
     for fn, obj in (("run.ipynb", nb), ("kernel-metadata.json", meta), ("jobs.json", jobs)):
@@ -278,6 +279,7 @@ def main():
         p.add_argument("--kernel", required=True)
         if name == "build":
             p.add_argument("--jobs", required=True)
+            p.add_argument("--kernel-source", action="append", default=[], metavar="USER/SLUG")
         if name == "wait":
             p.add_argument("--limit-min", type=float, default=720)
         if name == "fetch":
@@ -289,7 +291,7 @@ def main():
     dest = os.path.abspath(a.dir) if a.cmd == "fetch" else None
     os.chdir(REPO)
     if a.cmd == "build":
-        build(a.kernel, jobs_file)
+        build(a.kernel, jobs_file, a.kernel_source)
     elif a.cmd == "push":
         push(a.kernel)
     elif a.cmd == "wait":

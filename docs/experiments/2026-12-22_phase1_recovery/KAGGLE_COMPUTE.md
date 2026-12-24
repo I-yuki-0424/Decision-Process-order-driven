@@ -31,6 +31,31 @@ python3 scripts/kaggle_predab.py fetch --kernel t046-smoke $D
   uid cannot read the 600 credential.
 * The CLI exits 0 on "Kernel push error"; `push` checks for the success message instead.
 
+## Using another kernel's output (E1 transition logs, TASK-046)
+
+Kernel `bfloat16/dpod-t046-e1log` (private) holds the two transition logs as `translog_s7400.tar` and `translog_s7401.tar` (members
+`s<seed>/*.npy` and `manifest.json`; the sha256 of every array is in the manifest and in `results/E1/translog__s<seed>.json`).
+A W task mounts them with `--kernel-source` (repeatable; the kernel must belong to the same account):
+
+```bash
+python3 scripts/kaggle_predab.py build --kernel t046-w0 --jobs JOBS.json --kernel-source bfloat16/dpod-t046-e1log
+```
+
+The job script finds and unpacks the tar; search for it, because the depth below `/kaggle/input` depends on Kaggle:
+
+```python
+import glob, tarfile
+from src.pipeline.epa_translog import TransLog
+
+(tar,) = glob.glob(f"/kaggle/input/**/translog_s{seed}.tar", recursive=True)   # /kaggle/input/dpod-t046-e1log/... expected
+with tarfile.open(tar) as tf:
+    tf.extractall("/tmp/translog", filter="data")
+log = TransLog(f"/tmp/translog/s{seed}", verify=True)   # checks every sha256
+```
+
+The mount has not been exercised by a run yet. The same logs are on the PC under `/root/dpod/out/t046/translog/s<seed>`.
+A push of `t046-e1log` would replace the output: do not reuse that kernel name.
+
 ## Versions
 
 | item | value |

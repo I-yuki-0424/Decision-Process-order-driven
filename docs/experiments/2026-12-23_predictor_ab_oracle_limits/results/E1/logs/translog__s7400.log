@@ -1,0 +1,14 @@
+backend=gpu updates=244 commit=bf9165d1 log=/kaggle/working/translog/s7400
+  update 20/244 t=101s ep_return=3.60
+  update 40/244 t=128s ep_return=4.20
+  update 60/244 t=155s ep_return=4.65
+  update 80/244 t=181s ep_return=5.52
+  update 100/244 t=208s ep_return=5.95
+  update 120/244 t=234s ep_return=7.30
+  update 140/244 t=260s ep_return=7.24
+  update 160/244 t=287s ep_return=8.19
+  update 180/244 t=314s ep_return=7.41
+  update 200/244 t=340s ep_return=8.50
+  update 220/244 t=367s ep_return=8.17
+  update 240/244 t=393s ep_return=10.30
+DONE policy reward_pct=48.70 score_pct=20.36 train=411s log_bytes=278841088
