@@ -8,6 +8,9 @@ Ubuntu-22.04, `~/dpodvenv`, `~/dpod-epa`) no longer exists. Plan task p0b of "Ph
 * **One GPU job at a time.** `run --gpu` jobs queue on `flock /root/dpod/gpu.lock`.
 * **At most 12 CPU threads in total.** `run` refuses a job beyond that. A GPU job is pinned to 2 host threads
   (`DPOD_GPU_THREADS`), so CPU jobs can use 10 while a GPU job is queued or running, 12 otherwise.
+* **The owner's setting is enforced by `run`** (first line of `jobd pc`, no override): `unavailable` or a state that cannot
+  be read refuses every job; `half` refuses `--gpu` and allows **8** CPU threads in total (keep RAM at about 17 GB or less;
+  not enforced by the script); `available` as above.
 * **nice 10** for every job.
 * On the PC write only under `/root/dpod`. Never touch the other directories in `/root` or anything on the Windows side.
   Jobs get `HOME`, `TMPDIR` and the caches inside `/root/dpod`.
@@ -23,6 +26,7 @@ bash scripts/pc/dpod_pc.sh run NAME --gpu -- python scripts/run_epa_mini.py ... 
 bash scripts/pc/dpod_pc.sh run NAME --cpu 3 -- CMD...
 bash scripts/pc/dpod_pc.sh status [NAME]                 # queued / running / done rc=N / dead
 bash scripts/pc/dpod_pc.sh pull out/DIR LOCAL_DIR
+bash scripts/pc/dpod_pc.sh push LOCAL_DIR out/DIR        # DIR new or empty, under /root/dpod; check sha256 afterwards
 bash scripts/pc/dpod_pc.sh stop [NAME]                   # without NAME: every active dpod job
 ```
 

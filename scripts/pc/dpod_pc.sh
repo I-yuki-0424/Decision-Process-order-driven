@@ -5,8 +5,11 @@
 #   dpod_pc.sh probe                                cores, load, memory, GPU memory, venv package versions
 #   dpod_pc.sh install                              venv /root/dpod/venv + code of the current git HEAD
 #   dpod_pc.sh run NAME --gpu|--cpu N -- CMD...     detached job, cwd = synced code of HEAD, log /root/dpod/logs/NAME.log
+#                                                 the PC setting (`jobd pc`) is enforced: unavailable or unknown refuses every
+#                                                 job, half refuses --gpu and allows 8 CPU threads in total
 #   dpod_pc.sh status [NAME]                        jobs, log tails, GPU
 #   dpod_pc.sh pull REMOTE_DIR LOCAL_DIR            copy result files back (REMOTE_DIR relative to /root/dpod)
+#   dpod_pc.sh push LOCAL_DIR REMOTE_DIR            copy a directory to the PC (REMOTE_DIR relative to /root/dpod, new or empty)
 #   dpod_pc.sh stop [NAME]                          stop one job, or all running ones
 #
 # Env: DPOD_PC (address; default: tailscale lookup of desktop-4ksitl5), DPOD_PC_USER, DPOD_PC_KEY, DPOD_PC_DISTRO,
@@ -15,6 +18,7 @@ set -euo pipefail
 
 ROOT=/root/dpod
 MAX_THREADS=12
+HALF_THREADS=8
 GPU_THREADS=${DPOD_GPU_THREADS:-2}
 PKGS=("jax[cuda12]==0.12.1" "flax==0.12.12" "optax==0.2.9" "craftax==1.7.0" "numpy==2.5.5")
 PAYLOAD=(src scripts tests docs/experiments/MODEL_REGISTRY.yaml)
@@ -149,12 +153,23 @@ cmd_run() {
     [ "${1:-}" = -- ] && [ $# -ge 2 ] || die "missing '-- CMD...'"
     shift
     cmd=$(printf '%q ' "$@")
+    # The owner's dashboard setting, first line of `jobd pc`, e.g. "PC half: ...". No override.
+    local pc max=$MAX_THREADS
+    pc=$(jobd pc 2>/dev/null) || pc=
+    case ${pc%%$'\n'*} in
+        "PC available"*) ;;
+        "PC half"*)
+            [ "$mode" != gpu ] || die "refused: the PC is set to half (no GPU jobs). See the amendment in docs/experiments/2026-12-23_predictor_ab_oracle_limits/README.md and docs/experiments/2026-12-22_phase1_recovery/KAGGLE_COMPUTE.md"
+            max=$HALF_THREADS ;;
+        "PC unavailable"*) die "refused: the PC is set to unavailable" ;;
+        *) die "refused: the PC setting cannot be read ('jobd pc')" ;;
+    esac
     sha=$(head_sha)
     sync_code "$sha"
     {
         pc_env
         job_lib
-        printf 'name=%q mode=%q threads=%q sha=%q max=%q gpu_threads=%q\n' "$name" "$mode" "$threads" "$sha" "$MAX_THREADS" "$GPU_THREADS"
+        printf 'name=%q mode=%q threads=%q sha=%q max=%q gpu_threads=%q\n' "$name" "$mode" "$threads" "$sha" "$max" "$GPU_THREADS"
         printf 'cmd=%q\n' "$cmd"
         cat <<'EOF'
 [ -x "$ROOT/venv/bin/python" ] || { echo "no venv: run install first"; exit 2; }
@@ -255,6 +270,31 @@ EOF
     tar -xzvf "$tmp/a.tar.gz" -C "$dst" --no-same-owner
 }
 
+cmd_push() {
+    local src=${1:-} dst=${2:-}
+    [ -n "$src" ] && [ -n "$dst" ] || die "push LOCAL_DIR REMOTE_DIR"
+    [ -d "$src" ] || die "not a directory: $src"
+    # plain relative path only: it is also used on a cmd.exe command line
+    [[ $dst =~ ^[A-Za-z0-9._][A-Za-z0-9._/-]*$ && /$dst/ != */../* ]] || die "bad REMOTE_DIR '$dst' (relative to $ROOT)"
+    local out
+    out=$({
+        printf 'dst=%q\n' "$dst"
+        cat <<'EOF'
+dir=$(cd "$ROOT" && realpath -m -- "$dst")
+case $dir/ in "$ROOT"/?*) ;; *) echo "not under $ROOT: $dir"; exit 2 ;; esac
+mkdir -p "$dir"
+[ -z "$(ls -A "$dir")" ] || { echo "not empty: $dir"; exit 2; }
+echo __PUSH_OK__
+EOF
+    } | remote) || { echo "$out" >&2; exit 1; }
+    grep -qx __PUSH_OK__ <<<"$out" || { echo "$out" >&2; exit 1; }
+    # the archive is the whole stdin (binary), so it does not go through remote()
+    tar -cf - -C "$src" . | gzip -1 |
+        ssh -i "${DPOD_PC_KEY:-$HOME/.ssh/id_ed25519_pc}" -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 \
+            "${DPOD_PC_USER:-sigure}@$(pc_addr)" "wsl -d ${DPOD_PC_DISTRO:-Ubuntu-24.04} -- tar -xzf - --no-same-owner -C $ROOT/$dst"
+    echo "pushed $src -> $ROOT/$dst"
+}
+
 cmd_stop() {
     local name=${1:-}
     [ -z "$name" ] || check_name "$name"
@@ -286,6 +326,7 @@ case $sub in
     run) cmd_run "$@" ;;
     status) cmd_status "$@" ;;
     pull) cmd_pull "$@" ;;
+    push) cmd_push "$@" ;;
     stop) cmd_stop "$@" ;;
-    *) sed -n '2,13p' "$0"; exit 2 ;;
+    *) sed -n '2,/^set -euo/{/^set/!p}' "$0"; exit 2 ;;
 esac
