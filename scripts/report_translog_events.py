@@ -111,13 +111,16 @@ def event_conflicts(t):
     """Per event type: do attempts with the same visible situation ever differ in success? And do placed / crafted things cost anything
     without appearing (an effect the success rule would miss)?"""
     ev = ps.candidates(t)
+    sleep = ~t["done"] & t["asleep"] & (ev >= 0)
+    asleep = dict(n=int(sleep.sum()), successes=int((sleep & ps.succeeded(t, ev, t["inv1"], t["intr1"], t["front1"])).sum()),
+                  inventory_changed=int((sleep & (t["inv1"] != t["inv0"]).any(1)).sum()))
     use = ~t["done"] & ~t["asleep"] & ~ps.unreadable(t, ev) & (ev >= 0)
     t, ev = sel(t, use), ev[use]
     y = ps.succeeded(t, ev, t["inv1"], t["intr1"], t["front1"])
     sit = codes(t["act"], t["front0"], t["front_mob0"], t["inv0"], t["table"], t["furnace"])
     dinv = (t["inv1"] != t["inv0"]).any(1)
     kinds = np.array([e[3] for e in ps.EVENTS])[ev]
-    out = {}
+    out = dict(asleep=asleep)
     for k, name in enumerate(ps.EVENT_NAMES):
         i = np.flatnonzero(ev == k)
         if len(i):
@@ -235,6 +238,8 @@ def md(rep):
         g = [c.get(e) for c in cs]
         j = lambda k: " + ".join("-" if x is None or x[k] is None else str(x[k]) for x in g)
         P(f"| {e} | " + " | ".join("-" if x is None else f"{x['repeated']} / {x['minority']}" for x in g) + f" | {j('failed_but_inventory_changed')} | {j('succeeded_but_inventory_unchanged')} | {j('mining_at_cap')} |")
+    P("\nAttempts while asleep (excluded): " + "; ".join("{n}, of which {successes} would read as success and {inventory_changed} changed the inventory".format(
+        **c["asleep"]) for c in cs))
     P("\n### Intrinsics, inventory and the exact-match ceiling (% of non-ending steps)\n")
     P("| | " + " | ".join(f"{s} {g}" for s, g in segs) + " |\n|" + "---|" * (1 + len(segs)))
     for k in rep["seeds"][segs[0][0]]["all"]["hidden"]:
