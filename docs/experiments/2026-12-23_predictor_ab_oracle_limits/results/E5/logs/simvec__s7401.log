@@ -1,0 +1,4 @@
+arm=gru256+ln+skip+tp1+dyna_hybrid_oracle_obssimvec_rewsim backend=gpu updates=244 env_steps=999424 cfg=PPOConfig(total_steps=1000000, num_envs=64, num_steps=64, epochs=4, minibatches=8, lr=0.001, anneal_lr=True, gamma=0.97, lam=0.625, clip=0.2, ent=0.01, vf=1.0, max_grad_norm=0.5, value_norm=0.99, adv_norm='batch', warmup=0.05, remat=False, ent_final=-1.0, lr_sched='linear', lr_knee=0.25, lr_knee_frac=0.3, rew_small=1.0)
+provenance: commit=e1e53a84 dirty=False code=a8e79fb961d3 packages={'jax': '0.12.1', 'jaxlib': '0.12.1', 'jax-cuda12-plugin': '0.12.1', 'flax': '0.12.12', 'optax': '0.2.9', 'craftax': '1.7.0', 'numpy': '2.5.5'} xla_flags=''
+seed 7401: reward_pct=49.91 score_pct=17.67 len=267 censored=0 train=572s wall=673s
+DONE reward_pct=49.91+-nan score_pct=17.67+-nan params_total=2498930 deployed=879763

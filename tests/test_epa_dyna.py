@@ -9,7 +9,7 @@ import numpy as np  # noqa: E402
 import optax  # noqa: E402
 
 from src.model.epa_policies import ARM_BUILDERS  # noqa: E402
-from src.pipeline.epa_dyna import DynaTrainer, _split_obs, init_model, model_forward, model_loss, model_sample  # noqa: E402
+from src.pipeline.epa_dyna import DynaTrainer, _split_obs, init_model, mix_obs, model_forward, model_loss, model_sample  # noqa: E402
 from src.pipeline.epa_harness import PPOConfig, env_reset, env_step  # noqa: E402
 
 CFG = PPOConfig(total_steps=2 * 16 * 8, num_envs=16, num_steps=8, epochs=1, minibatches=4, value_norm=0.99, adv_norm="batch", warmup=0.05)
@@ -112,8 +112,41 @@ class TestTrainer(unittest.TestCase):
         with self.assertRaises(ValueError):
             DynaTrainer(arm, CFG, model="hybrid", im_h=4)
 
+    def test_mixed_observation_sources(self):   # E5: every part of nobs, and done, from the intended source
+        obs, act, nobs_s, _, _ = real_batch()
+        d_s = jnp.arange(obs.shape[0]) % 2 == 0   # sources made to differ everywhere done is concerned
+        m = init_model(jax.random.PRNGKey(0), c=8, hidden=16, version=2)
+        nobs_m, _, _ = model_sample(m, obs, act, jax.random.PRNGKey(1))
+        d_m = ~d_s
+        parts = dict(map=slice(0, 1323), inventory=slice(1323, 1335), intrinsics=slice(1335, 1339), direction=slice(1339, 1343),
+                     light=slice(1343, 1344), sleeping=slice(1344, 1345))
+        self.assertEqual(nobs_s.shape[-1], 1345)
+        for k in ("map", "inventory", "light"):   # the comparison can fail: the two sources differ
+            self.assertFalse(np.array_equal(nobs_s[:, parts[k]], nobs_m[:, parts[k]]), k)
+        for opt, from_sim in (("simvec", set(parts) - {"map"}), ("simmap", {"map"})):
+            nobs, d = mix_obs(opt, (nobs_s, d_s), (nobs_m, d_m))
+            self.assertEqual(nobs.shape, nobs_s.shape)
+            for k, sl in parts.items():
+                np.testing.assert_array_equal(nobs[:, sl], (nobs_s if k in from_sim else nobs_m)[:, sl], err_msg=f"{opt} {k}")
+            np.testing.assert_array_equal(d, d_s if opt == "simvec" else d_m)
+        for opt, want in (("sim", nobs_s), ("model", nobs_m)):
+            self.assertIs(mix_obs(opt, (nobs_s, d_s), (nobs_m, d_m))[0], want)
+
+    def test_mixed_factorial_runs(self):
+        arm = ARM_BUILDERS["ppo_gru"](width=32, ln=True, skip=True, tp_coef=1.0)
+        kw = dict(SMALL, im_h=1, im_envs=64)
+        for opt in ("simvec", "simmap"):
+            tr = DynaTrainer(arm, CFG, model="hybrid", wm_c=8, wm_hidden=16, wm_version=2, hybrid_obs=opt, hybrid_rew="sim", **kw)
+            _, curve, _ = tr.train(7)
+            self.assertEqual(tr.hybrid_obs, opt)
+            self.assertTrue(np.isfinite(curve).all(), opt)
+
     def test_rejects_bad_settings(self):
         arm = ARM_BUILDERS["ppo_gru"](width=32)
+        with self.assertRaises(ValueError):
+            DynaTrainer(arm, CFG, model="hybrid", im_h=1, hybrid_obs="simfoo")
+        with self.assertRaises(ValueError):
+            DynaTrainer(arm, CFG, model="hybrid", im_h=1, hybrid_rew="simvec")
         with self.assertRaises(ValueError):
             DynaTrainer(arm, CFG, model="perfect")
         with self.assertRaises(ValueError):
