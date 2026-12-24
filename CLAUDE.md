@@ -88,11 +88,11 @@ docker compose -f docker/compose.yaml up --build     # CUDA 12 + JAX container, 
 
 Dependencies (see `docker/Dockerfile`): `jax[cuda12]`, `flax`, `optax`, `gymnax`, `craftax`, `matplotlib`, `numpy`, `pandas`, and `kaggle`.
 
-### Compute lanes (state of 2026-12-23)
+### Compute lanes (state of 2026-12-25)
 
 - **No training on the VPS.** It is shared with other projects and its SSD is nearly full: no image builds, no new docker volumes, containers capped at 2 cores.
-- **PC lane (works):** Phase-1 runs go to the owner's PC (WSL Ubuntu-24.04, RTX 3060 Ti) through `bash scripts/pc/dpod_pc.sh probe|install|run|status|pull|stop`. One GPU job at a time, at most 12 CPU threads, only the committed tree of HEAD is sent. Rules, versions and timings: `docs/experiments/2026-12-22_phase1_recovery/PC_COMPUTE.md`. The PC's tailnet address changes; the script resolves it from `tailscale status`.
-- **Kaggle lane (works, 2026-12-23):** `python3 scripts/kaggle_predab.py build|push|wait|status|fetch` runs a list of `run_epa_mini.py` jobs on a private 2 x T4 kernel with the PC lane's package versions. It reads `kaggle.json` of the main checkout (never print it). Weekly quota 30 GPU-h; a kernel may sit queued for about 30 min. The broker record `kaggle/main` stays refused until the owner replaces it. Sequence and timings: `docs/experiments/2026-12-22_phase1_recovery/KAGGLE_COMPUTE.md`.
+- **PC lane (works):** Phase-1 runs go to the owner's PC (WSL Ubuntu-24.04, RTX 3060 Ti) through `bash scripts/pc/dpod_pc.sh probe|install|run|status|pull|push|stop`. `run` enforces the owner's setting (first line of `jobd pc`, no override): `unavailable` or unreadable refuses every job, `half` refuses GPU jobs and allows 8 CPU threads in total, `available` allows one GPU job at a time and 12 CPU threads. Check it before planning GPU work there. Only the committed tree of HEAD is sent. Rules, versions and timings: `docs/experiments/2026-12-22_phase1_recovery/PC_COMPUTE.md`. The PC's tailnet address changes; the script resolves it from `tailscale status`.
+- **Kaggle lane (works, 2026-12-23):** `python3 scripts/kaggle_predab.py build|push|wait|status|fetch` runs a list of job commands (`run_epa_mini.py` or another script in `scripts/`) on a private 2 x T4 kernel with the PC lane's package versions. It reads `kaggle.json` of the main checkout (never print it). Weekly quota 30 GPU-h; a kernel may sit queued for about 30 min. The broker record `kaggle/main` stays refused until the owner replaces it. Sequence and timings: `docs/experiments/2026-12-22_phase1_recovery/KAGGLE_COMPUTE.md`.
 
 ### Kaggle remote GPU workflow
 
@@ -128,8 +128,10 @@ JAX constraints: keep shapes static inside JIT (fixed beam width, KV cache pre-a
 
 - `output/**` is stored in Git LFS, with the LFS remote on Hugging Face (`.lfsconfig`).
   - Pull only what you need: `git lfs pull -I 'output/phase1/**'` (about 17 MB). The whole of `output/` is about 1.9 GB.
-  - Some LFS objects are missing on the remote (404), among them the 70 files of `output/phase1/g12_t026`; verified plain copies of result files live under `docs/experiments/<experiment>/results/`.
+  - Some LFS objects are missing on the remote (404), among them the 70 files of `output/phase1/g12_t026` and, checked 2026-12-25, all 51 files committed by TASK-20261223-046 (`output/phase1/predab_t046/`, two in `output/failures/`, `output/README.md`; the objects are in the LFS store of the main checkout on the VPS); verified plain copies of result files live under `docs/experiments/<experiment>/results/`.
+  - The files in `.githooks/` are not executable (mode 644), so on Linux git skips them, including the LFS upload in `pre-push`. After pushing a commit that touches `output/`, run `git lfs push origin <branch>` and check that the objects exist on the remote.
 - Result files have one schema (v2, `docs/experiments/RESULT_SCHEMA.md`). Read them with `scripts/result_schema.py` (`load_result`, `validate`); stored files are never rewritten.
 - This checkout may track only some remote branches (`git config --get-all remote.origin.fetch`). If `origin/<branch>` does not resolve, fetch it explicitly: `git fetch origin '+refs/heads/<b>:refs/remotes/origin/<b>'`.
 - Phase-1 status, audit, deleted data and the redesign proposal (2026-12-22/23): `docs/experiments/2026-12-22_phase1_recovery/` (`STATUS.md` first).
+- Predictor A/B and oracle limits (TASK-20261223-046, 2026-12-25): `docs/experiments/2026-12-23_predictor_ab_oracle_limits/` (`RESULTS.md` first, then `RELIABILITY.md`). E3 is NO-GO, which closes learned-model imagination for Phase 1; no gate run, no gate claimed.
 - `kaggle.json` credentials are gitignored. Docker sets `KAGGLE_CONFIG_DIR=/workspace`.

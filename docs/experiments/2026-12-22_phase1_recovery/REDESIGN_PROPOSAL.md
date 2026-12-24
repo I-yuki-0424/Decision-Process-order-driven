@@ -2,6 +2,11 @@
 
 Task: TASK-20261222-045 (queued). **A hypothesis with a test, not a result.** Nothing here is implemented or run. No gate is claimed.
 
+**Update 2026-12-25 (the text below is unchanged):** stage 1 was run in TASK-20261223-046 on seeds 7400-7401. W2 meets both stage-1 lines (reward
+MSE ratio 0.249, inventory+intrinsics exact 0.897); W1 does not (0.431, 0.765). Stage 2 was not run: E3 of that task is NO-GO, which closes
+learned-model imagination for Phase 1. Kaggle works since 2026-12-23. See
+[RESULTS.md](../2026-12-23_predictor_ab_oracle_limits/RESULTS.md).
+
 **Why this document and not the final block.** The block needed three conditions. Two failed: no arm is qualified
 (`../2026-12-22_reward_memory/RESULTS.md`, Tuning: "NOT QUALIFIED", acceptance test failed) and Kaggle does not work
 (`KAGGLE_COMPUTE.md`: `bad_token_format`). With no qualified arm, the audit condition has nothing to apply to. Seeds 192-201 / 574-583 are unused.
