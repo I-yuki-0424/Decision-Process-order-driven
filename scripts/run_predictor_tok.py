@@ -76,6 +76,7 @@ def main():
     ap.add_argument("--wm-steps", type=int, default=128)
     ap.add_argument("--buf-k", type=int, default=32)
     ap.add_argument("--max-step-seconds", type=float, default=0.4)
+    ap.add_argument("--timing-steps", type=int, default=200, help="rounded up to whole calls of --wm-steps, at least 2 calls")
     ap.add_argument("--ckpt", default="", help="checkpoint file; default OUT + .ckpt")
     ap.add_argument("--ckpt-every", type=int, default=20)
     ap.add_argument("--resume", action="store_true")
@@ -113,7 +114,7 @@ def main():
         # timing gate: throw-away parameters on a full window, first call = compilation
         win, valid = window(log, K - 1, K)
         q, o, mem0 = tw.init_token_model(jax.random.fold_in(key, 0x71)), None, jnp.zeros((N, tw.MEM))
-        o, calls, secs = opt.init(q), max(2, math.ceil(200 / a.wm_steps)), []
+        o, calls, secs = opt.init(q), max(2, math.ceil(a.timing_steps / a.wm_steps)), []
         for i in range(calls + 1):
             t0 = time.time()
             q, o, losses = jax.block_until_ready(fit(q, o, win, valid, mem0, jax.random.split(jax.random.fold_in(key, i), a.wm_steps)))

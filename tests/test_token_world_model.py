@@ -40,6 +40,8 @@ class TestTokenWorldModel(unittest.TestCase):
         cls.m = tw.init_token_model(jax.random.PRNGKey(0))
         # gates far from closed and larger heads, so that a leak through the memory or a head would be visible
         cls.m["mem"]["gate"]["b"] += 4.0
+        for q in list(cls.m["head"].values()) + [cls.m["rh"][k] for k in ("ev", "val", "done")]:
+            q["w"] *= 10.0
         cls.fwd = staticmethod(jax.jit(tw.token_forward))
         cls.pred = staticmethod(jax.jit(lambda m, win: tw.predict_last(m, win, jnp.ones((W,), bool), jnp.zeros((N, tw.MEM)), T)))
 
@@ -51,11 +53,11 @@ class TestTokenWorldModel(unittest.TestCase):
 
     def same(self, p, q, sl, msg):
         for k in p:
-            np.testing.assert_allclose(np.asarray(p[k])[sl], np.asarray(q[k])[sl], atol=2e-4, err_msg=f"{msg}: {k}")
+            np.testing.assert_allclose(np.asarray(p[k])[sl], np.asarray(q[k])[sl], atol=5e-4, err_msg=f"{msg}: {k}")
 
     def differ(self, p, q, sl):
         for k in p:
-            self.assertGreater(float(np.abs(np.asarray(p[k], np.float32)[sl] - np.asarray(q[k], np.float32)[sl]).max()), 1e-3, k)
+            self.assertGreater(float(np.abs(np.asarray(p[k], np.float32)[sl] - np.asarray(q[k], np.float32)[sl]).max()), 5e-3, k)
 
     def test_size_and_shapes(self):
         self.assertEqual(tw.NTOK, 83)
@@ -117,16 +119,16 @@ class TestTokenWorldModel(unittest.TestCase):
             q["n_" + k][s] = b["n_" + k][s]
         p0, p1 = self.pred(self.m, a), self.pred(self.m, q)
         for k in p0:
-            np.testing.assert_allclose(p0[k][:6], p1[k][:6], atol=2e-4, err_msg=k)
+            np.testing.assert_allclose(p0[k][:6], p1[k][:6], atol=5e-4, err_msg=k)
         self.assertGreater(float(np.abs(np.asarray(p0["rew"][6:] - p1["rew"][6:])).max()), 1e-3)
         last = self.raw(self.m, a)
-        np.testing.assert_allclose(p0["rew"][-4:], np.swapaxes(last["rew"], 0, 1)[-4:], atol=2e-4)
+        np.testing.assert_allclose(p0["rew"][-4:], np.swapaxes(last["rew"], 0, 1)[-4:], atol=5e-4)
         np.testing.assert_array_equal(p0["block"][-4:], np.swapaxes(np.argmax(last["block"], -1), 0, 1)[-4:])
         valid = jnp.arange(W) >= W - T
         f = jax.jit(lambda win: tw.predict_last(self.m, win, valid, jnp.zeros((N, tw.MEM)), T))
         p, r = f(a), f(mixed(a, b, np.arange(W) < W - T))
         for k in p:
-            np.testing.assert_allclose(p[k], r[k], atol=2e-4, err_msg=k)
+            np.testing.assert_allclose(p[k], r[k], atol=5e-4, err_msg=k)
 
     def test_learns(self):
         win = stream(7, ends=[20])
