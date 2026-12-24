@@ -53,7 +53,7 @@ with tarfile.open(tar) as tf:
 log = TransLog(f"/tmp/translog/s{seed}", verify=True)   # checks every sha256
 ```
 
-The mount has not been exercised by a run yet. The same logs are on the PC under `/root/dpod/out/t046/translog/s<seed>`.
+The W0/W1 runs (kernel `dpod-t046-wv3`, 2026-12-24) read the logs this way and verified every sha256. The same logs are on the PC under `/root/dpod/out/t046/translog/s<seed>`.
 A push of `t046-e1log` would replace the output: do not reuse that kernel name.
 
 ## Versions

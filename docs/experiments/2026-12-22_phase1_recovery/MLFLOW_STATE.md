@@ -1,5 +1,8 @@
 # MLflow store: state on 2026-12-22
 
+**Update 2026-12-25:** TASK-20261223-046 added 48 finished runs (`phase1/predab_t046`) and 2 failure records. Active runs now: 1679 (`phase-1` 1643: 1630
+finished, 11 failed, 2 killed; `side-botsystem` 36). The numbers below are the state of 2026-12-22.
+
 Store: `/mnt/data/projects/Decision-Process-order-driven/mlflow_local/mlflow.db` (gitignored; it exists only in the main checkout).
 The store indexes result files; the files under `output/` stay the source of truth. It was added to, not rebuilt.
 
