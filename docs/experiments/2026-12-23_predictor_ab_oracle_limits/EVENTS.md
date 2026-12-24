@@ -98,6 +98,9 @@ Two sources limit "all 16 values right":
 | the same, estimated with the most frequent change per visible context, fitted on the other seed | 86.48 | 86.62 |
 | ceiling if every counter were known (memory) | 97.55 | 97.12 |
 
+**Correction (audit, 2026-12-25, after scoring):** the one-observation figure is not an upper bound. X0, without memory, reaches 88.9 / 89.2 % (E1_TREES.md), probably because the light level
+shows the time of day. Read "ceiling" and "limit" for it here and in the summary as "estimate that ignores the light level". The event table and the lines are unchanged.
+
 The two estimates of the one-observation ceiling agree. They take the event outcomes as known, so they are upper values. The last row is optimistic
 as well: it treats every health change of one point as a counter. X0 has no memory, so about 87 % is its limit; W0-W2 may exceed it. An arm at 0.80 has not
 necessarily learned rare events: read `inv_exact` and `intr_exact` apart ("nothing changes": 86.2 / 85.3 and 86.9 / 86.5 % on last30).

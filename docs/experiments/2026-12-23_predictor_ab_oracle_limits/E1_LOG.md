@@ -12,7 +12,8 @@ Kaggle kernel `bfloat16/dpod-t046-e1log` (private), 2 x T4, one seed per GPU, co
 | 7400 | 48.70 | 20.36 | 48.70 / 20.36 | 0.00 / 0.00 (identical values) | `9d69b0c41f22ca1474e347dad45735a473d7dfc1ca9cd013e2246da17f55a196` |
 | 7401 | 48.69 | 19.01 | 48.21 / 18.29 | +0.48 / +0.72 | `8cd958f186b9fbcfc82ffec0bf6816cb5a612cb4b5f02a9f07cb9efe72427774` |
 
-The difference to C0 is a check of the lane, without a pass line.
+The C0 runs of E2 and the log runs are both from Kaggle T4, so the difference shows how far the same seed repeats on one lane, not whether Kaggle and the PC agree
+(wording corrected by the audit, 2026-12-25). No pass line.
 
 ## Logs
 
