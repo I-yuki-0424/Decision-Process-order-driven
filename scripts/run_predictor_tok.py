@@ -1,7 +1,8 @@
 """E1 arm W2 (docs/experiments/2026-12-23_predictor_ab_oracle_limits; protocol diag-predictor-ab, never EP-A, never a gate).
 
   python scripts/run_predictor_tok.py --seed 7400 --log-dir DIR/s7400 --policy-record DIR/translog__s7400.json --out W2__s7400.json
-  On Kaggle (--kernel-source bfloat16/dpod-t046-e1log) without --log-dir / --policy-record: both are found under /kaggle/input.
+  On Kaggle (--kernel-source bfloat16/dpod-t046-e1log) without --log-dir / --policy-record: the log is found under /kaggle/input, the
+  record is the env variable DPOD_POLICY_RECORD (JSON text, written by E1_jobs/make_w2_jobs.py).
 
 The tokenised model (src/model/token_world_model.py) learns offline from the E1 transition log, prequentially: rollout u is scored by the
 parameters trained on rollouts < u, then 128 model steps x 1024 transitions follow on the last 32 rollouts. First 200+ steps are timed on
@@ -34,21 +35,18 @@ FIELDS = [(pre + k, src + k) for pre, src in (("", "obs_"), ("n_", "nobs_")) for
 
 
 def find_inputs(a):
-    """(log directory, policy record). The Kaggle kernel source holds translog_s<seed>.tar and bundle.tar.gz (result JSONs)."""
+    """(log directory, policy record of the E1 log run)."""
     log_dir, rec = a.log_dir, a.policy_record and json.load(open(a.policy_record))
     if not log_dir:
-        (tar,) = glob.glob(f"/kaggle/input/**/translog_s{a.seed}.tar", recursive=True)
-        with tarfile.open(tar) as tf:
-            tf.extractall("/tmp/translog", filter="data")
-        log_dir = f"/tmp/translog/s{a.seed}"
-    if not rec:
-        for b in glob.glob("/kaggle/input/**/bundle.tar.gz", recursive=True):
-            with tarfile.open(b) as tf:
-                for x in tf.getmembers():
-                    if os.path.basename(x.name) == f"translog__s{a.seed}.json":
-                        rec = json.load(tf.extractfile(x))
-    if not rec:
-        raise SystemExit("policy record not found")
+        tars = glob.glob(f"/kaggle/input/**/translog_s{a.seed}.tar", recursive=True)
+        if tars:
+            with tarfile.open(tars[0]) as tf:
+                tf.extractall("/tmp/translog", filter="data")
+        found = glob.glob(f"/tmp/translog/s{a.seed}/{MANIFEST}") or glob.glob(f"/kaggle/input/**/s{a.seed}/{MANIFEST}", recursive=True)
+        if not found:   # Kaggle may have unpacked the tar: both forms are searched
+            raise SystemExit(f"no log of seed {a.seed} under /kaggle/input: {glob.glob('/kaggle/input/*/*')}")
+        log_dir = os.path.dirname(found[0])
+    rec = rec or json.loads(os.environ["DPOD_POLICY_RECORD"])
     with open(os.path.join(log_dir, MANIFEST), "rb") as f:
         sha = hashlib.sha256(f.read()).hexdigest()
     if sha != rec["translog"]["manifest_sha256"] or rec["per_seed"][0]["seed"] != a.seed:
@@ -94,6 +92,7 @@ def main():
     lane = "kaggle:" + os.environ["KAGGLE_RUN"] if os.environ.get("KAGGLE_RUN") else "pc"
     ident = dict(settings=settings, seed=a.seed, log=policy["translog"]["manifest_sha256"], code=prov["code_sha256"])
     ckpt = a.ckpt or a.out + ".ckpt"
+    os.makedirs(os.path.dirname(os.path.abspath(ckpt)), exist_ok=True)
     opt = tw.make_optimizer()
     fit = jax.jit(lambda *x: tw.fit(*x, opt))
     predict = jax.jit(lambda m, win, valid, mem0: tw.predict_last(m, win, valid, mem0, T))
