@@ -1,5 +1,7 @@
 # Phase 1 status (2026-12-22, closed out 2026-12-23)
 
+**Update 2026-12-25:** the next step in section 8 was carried out in TASK-20261223-046; its result and the new next step are in [RESULTS.md](../2026-12-23_predictor_ab_oracle_limits/RESULTS.md).
+
 Scope: TASK-20261222-042. Protocol EP-A (Craftax-Classic, symbolic 1345-d, 999,424 env steps) unless labelled. Metrics are
 `reward_pct / score_pct`. Each number names its source file. Short names:
 

@@ -1667,12 +1667,13 @@ tasks:
       and score_pct > 16.77 over 4 seeds. OBJECTION recorded: history is the least supported part of the design; the old model was trained on 4 samples per real
       transition (reference about 104), so an equally trained one-step model (W1) is a required control and may refute the need for a new architecture.
       Any gain is extra compute, not parameters.
+      STAGE 1 EXECUTED IN TASK-20261223-046 (2026-12-25, seeds 7400-7401): W2 meets both stage-1 lines (MSE ratio 0.249, exact 0.897), W1 does not (0.431, 0.765); stage 2 not run, because E3 there is NO-GO and closes learned-model imagination for Phase 1.
     blockers:
       - "Owner authorisation of the design and of about 10-15 h of PC GPU time (estimate; stage 1 alone 3.5-5 h)"
 
   - id: "TASK-20261223-046-predictor-ab-and-oracle-limits"
     created_at: "2026-12-23T00:00:00+09:00"
-    status: "in_progress"
+    status: "done"
     description: >
       Predictor A/B and oracle limits (E1-E5): which predictor handles deterministic action effects, trees or neural (E1); whether a generative world model can
       be dropped (E2 oracle Dyna at horizon 1 with ratios 1:1/2:1/4:1, E3 the same with a gate); how accurate the predictor must be (E4, only after GO);
@@ -1681,14 +1682,22 @@ tasks:
     validation_commands:
       - "python3 scripts/pre_commit_ban_check.py"
     result: >
-      Not started; pre-registration written, no result exists. gate_id: none (tuning and diagnostics, seeds 7400-7403). Lines fixed in advance: E1 pooled success accuracy
-      >= 0.95, reward MSE ratio <= 0.30, inventory+intrinsics exact >= 0.80, plus the added validity condition success recall >= 0.95; E3 GO if mean reward_pct
-      >= 56.5 and mean score_pct > 16.77 over 4 seeds, otherwise learned-model imagination is closed for Phase 1 at this compute. OBJECTIONS recorded (README, critical
-      review): "always fails" could pass the accuracy line; 0.80 exact may be near the ceiling because of hidden counters; E3 is an optimistic upper bound and
-      its gate names hostile mobs (P5 for a candidate); two to four variants share one GO line; any Dyna gain is extra compute.
+      DONE 2026-12-25 (docs/experiments/2026-12-23_predictor_ab_oracle_limits/RESULTS.md). gate_id: none; no gate run, current_phase stays 1. Tuning seeds, 999,424 env steps per run,
+      Kaggle T4 (trees: PC CPU), 48 of 48 scored runs complete, about 13.4 GPU-h against about 17 planned, no reduction applied.
+      E1 (2 seeds, last 30 %; success accuracy / reward MSE ratio / inventory+intrinsics exact / success recall): W0 0.717 / 0.524 / 0.590 / 0.566, W1 0.879 / 0.431 / 0.765 / 0.819,
+      W2 0.995 / 0.249 / 0.897 / 0.993, X0 0.991 / 0.379 / 0.890 / 0.987, X1 (P5-pending) 0.992 / 0.170 / 0.893 / 0.988. Sufficient: W2 and X1; W2 is chosen by the registered order. The added
+      recall condition changed no verdict. W2 is unreliable on iron (recall 0.0 / 4.2 %) and misses the reward line at 200k-300k steps.
+      E2 (4 seeds, reward_pct / score_pct): C0 49.66 +- 0.71 / 20.43, oracle h1 1:1 51.75 +- 0.64 / 19.12, 2:1 54.66 +- 0.50 / 22.82, 4:1 55.96 +- 0.49 / 23.48; 4:1 - 2:1 = +1.31 +- 0.87, not resolved.
+      E3 NO-GO (4 seeds, line 56.5 and 16.77): adj 2:1 53.60 / 22.94, view 2:1 51.36 / 19.69, adj 4:1 53.13 / 21.38, view 4:1 54.36 +- 0.63 / 22.99. Learned-model imagination is closed for Phase 1 at this
+      compute. The evidence covers horizon 1 only, and the ungated oracle is below the line too. E4 not run (needs GO). E5 undecided (2 seeds): obssimvec 50.39, obssimmap 50.57.
+      Open doubt: 1:1 is 3.8 below F_sim_sim of TASK-041 (PC, other seeds), cause not separated. NEXT STEP (one): written proposal for design (c) of REDESIGN_PROPOSAL.md, no code and no runs.
+      Impact check: scip-neo4j ALLOWED for DynaTrainer and model_loss, the existing model symbols changed; no locked symbol. The check in PR 35 (E3) ran on an outdated index of another branch; repeated at
+      close-out on main@215ea5e. Old options unchanged by test (tests.test_epa_dyna, 33 OK). MLflow: 48 runs ingested (output/phase1/predab_t046/), no UNREGISTERED row, 2 unfinished code checks recorded.
     blockers:
-      - "E1: PC runs not before 2026-12-24 00:00 JST"
-      - "X1 (relational features): owner's P5 ruling needed before any use outside the diagnostic"
+      - "Owner ruling: does GRU-TP's second-attempt pass close G1.1?"
+      - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
+      - "Owner ruling under P5: relational features (X1), map memory (E3 gate) and latch memory (X1); needed only before use in a candidate"
+      - "Kaggle: the repository's kaggle.json was replaced on 2026-12-23 and the lane works; the broker record kaggle/main was not touched and is still refused"
 
 hazards:
   - "<condition to watch for>: <what breaks if it's ignored>"  # Example
