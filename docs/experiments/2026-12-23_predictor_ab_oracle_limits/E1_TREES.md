@@ -46,8 +46,8 @@ baselines: [EVENTS.md](EVENTS.md). Diagnostics, no gate. **Everything about X1 i
 
 X0 reaches 0.889 / 0.892, above the 86.94 / 86.62 % that EVENTS.md gives as ceiling from one observation. That ceiling assumes that no intrinsics change
 outside the action's visible effect can be predicted. It leaves out the **light level**, which is part of the observation and follows the time of day:
-it is the largest feature of the food and energy models and of the drink model, so it probably serves as a clock for the hidden counters. No
-ablation was run. X0 is fed only the present observation and the action, and the test shows that no feature of step t changes when later steps change.
+it is the largest feature of the food and drink models and among the two largest of the energy models (last refit, both arms and seeds), so it
+probably serves as a clock for the hidden counters. No ablation was run. X0 is fed only the present observation and the action, and the test shows that no feature of step t changes when later steps change.
 So the figure in EVENTS.md is not an upper bound. The registered line (0.80) is unaffected.
 
 ## Not done
