@@ -1,0 +1,4 @@
+arm=W0 seed=7400 backend=gpu updates=20 buf_k=8 wm_steps=16 params=1403132 log=9d69b0c4 commit=e86b714f
+  update 1/20 t=17s loss=207.808 mse_ratio=11.689 exact=0.000 acc=0.872 recall=0.000
+  update 20/20 t=26s loss=16.487 mse_ratio=1.432 exact=0.077 acc=0.936 recall=0.078
+DONE arm=W0 seed=7400 wall=26s first_update=17s peak_bytes=1198700288
