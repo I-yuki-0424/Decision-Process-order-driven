@@ -234,6 +234,19 @@ def model_sample(m, obs, act, key, mode=False, h=None, mem=None):
     return nobs, rew, done
 
 
+HYBRID_OBS = ("model", "sim", "simvec", "simmap")
+
+
+def mix_obs(hybrid_obs, sim, model):
+    """(next observation, done) of an imagined step of the factorial, from the simulator's pair and the model's pair.
+    simvec (E5): inventory, intrinsics, direction, light, sleeping and done from the simulator, the MAPD map values from the model;
+    simmap: the reverse."""
+    if hybrid_obs in ("sim", "model"):
+        return sim if hybrid_obs == "sim" else model
+    vec, grid = (sim, model) if hybrid_obs == "simvec" else (model, sim)
+    return jnp.concatenate([grid[0][:, :MAPD], vec[0][:, MAPD:]], -1), vec[1]
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # E3 discard rule (oracle control only). Definitions and leak review: docs/experiments/2026-12-23_predictor_ab_oracle_limits/E3_RULE.md
 # ----------------------------------------------------------------------------------------------------------------------
@@ -325,8 +338,8 @@ class DynaTrainer(Trainer):
                  wm_mem=64, wm_pos_weight=10.0, im_gate=""):
         if model not in ("learned", "oracle", "hybrid"):
             raise ValueError("model must be 'learned', 'oracle' or 'hybrid'")
-        if model == "hybrid" and (im_h != 1 or {hybrid_obs, hybrid_rew} - {"model", "sim"}):
-            raise ValueError("hybrid (diagnostic factorial) needs im_h=1 and hybrid_obs/hybrid_rew in {'model', 'sim'}")
+        if model == "hybrid" and (im_h != 1 or hybrid_obs not in HYBRID_OBS or hybrid_rew not in ("model", "sim")):
+            raise ValueError(f"hybrid (diagnostic factorial) needs im_h=1, hybrid_obs in {HYBRID_OBS} and hybrid_rew in {{'model', 'sim'}}")
         if im_gate not in GATES or (im_gate and (model != "oracle" or im_h != 1)):
             raise ValueError(f"im_gate must be one of {GATES}; a gate needs model='oracle' and im_h=1")
         if wm_version not in (1, 2, 3):
@@ -524,7 +537,7 @@ class DynaTrainer(Trainer):
             if self.model == "hybrid":
                 nobs_s, env2, r_s, d_s = env_step(jax.random.split(k2, B), env, a)
                 nobs_m, r_m, d_m = model_sample(st["wm"], obs, a, jax.random.fold_in(k2, 1), self.im_mode, carry if self.cond_dim else None, mem)
-                nobs, d = (nobs_s, d_s) if self.hybrid_obs == "sim" else (nobs_m, d_m)
+                nobs, d = mix_obs(self.hybrid_obs, (nobs_s, d_s), (nobs_m, d_m))
                 r = r_s if self.hybrid_rew == "sim" else r_m
             elif oracle:
                 nobs, env2, r, d = env_step(jax.random.split(k2, B), env, a)
