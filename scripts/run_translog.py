@@ -29,6 +29,7 @@ from src.pipeline.epa_translog import MANIFEST, LogWriter  # noqa: E402
 class TranslogTrainer(Trainer):
     """`Trainer` (same optimiser, schedule, keys and PPO maths) that also returns each executed rollout."""
     sim = True   # read by DynaTrainer._rollout: keep the env states, from which the true achievement vector is logged
+    im_gate = ""   # read by DynaTrainer._rollout: no E3 gate, so no map memory
     _rollout = DynaTrainer._rollout
 
     def _update(self, st0):
