@@ -169,12 +169,15 @@ def _split_obs(o):
 def model_loss(m, obs, act, nobs, rew, done, rew_w=10.0, h=None, mem=None, pos_w=10.0):
     """Cross-entropy / BCE / MSE of the next observation (transitions that ended an episode are dropped: the env returns
     the first observation of a new episode there), plus reward and termination on every transition."""
-    p = model_forward(m, obs, act, h, mem)
-    t = _split_obs(nobs)
+    return outputs_loss(model_forward(m, obs, act, h, mem), _split_obs(nobs), rew, done, rew_w, pos_w)
+
+
+def outputs_loss(p, t, rew, done, rew_w=10.0, pos_w=10.0):
+    """The loss of `model_loss` from the outputs p of any model (keys of model_forward) and the targets t (keys of _split_obs)."""
     w = 1.0 - done.astype(jnp.float32)
     ce = lambda lg, y: -jnp.take_along_axis(jax.nn.log_softmax(lg), y[..., None], -1)[..., 0]
     bce = lambda lg, y: optax.sigmoid_binary_cross_entropy(lg, y)
-    v2, v3 = "rew2" in m, "rh" in m
+    v2, v3 = "rew_logits" in p, "ev" in p
     cells = (lambda x: x.sum(-1)) if v2 or v3 else (lambda x: x.mean(-1))
     l_obs = (cells(ce(p["block"], t["block"])) + cells(bce(p["mob"], t["mob"]).sum(-1)) + ce(p["inv"], t["inv"]).sum(-1)
              + ce(p["intr"], t["intr"]).sum(-1) + ce(p["dir"], t["dir"]) + (jax.nn.sigmoid(p["light"]) - t["light"]) ** 2
