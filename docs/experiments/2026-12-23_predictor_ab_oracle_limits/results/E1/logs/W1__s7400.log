@@ -1,0 +1,16 @@
+arm=W1 seed=7400 backend=gpu updates=244 buf_k=32 wm_steps=128 params=1403132 log=9d69b0c4 commit=e86b714f
+  update 1/244 t=22s loss=73.809 mse_ratio=11.689 exact=0.000 acc=0.872 recall=0.000
+  update 20/244 t=136s loss=5.905 mse_ratio=1.380 exact=0.380 acc=0.940 recall=0.128
+  update 40/244 t=261s loss=5.809 mse_ratio=0.699 exact=0.658 acc=0.888 recall=0.268
+  update 60/244 t=388s loss=6.262 mse_ratio=0.612 exact=0.704 acc=0.885 recall=0.564
+  update 80/244 t=515s loss=6.866 mse_ratio=0.548 exact=0.669 acc=0.880 recall=0.582
+  update 100/244 t=643s loss=6.725 mse_ratio=0.552 exact=0.675 acc=0.862 recall=0.587
+  update 120/244 t=770s loss=6.966 mse_ratio=0.514 exact=0.684 acc=0.846 recall=0.700
+  update 140/244 t=897s loss=7.141 mse_ratio=0.471 exact=0.723 acc=0.884 recall=0.748
+  update 160/244 t=1025s loss=7.198 mse_ratio=0.448 exact=0.708 acc=0.878 recall=0.760
+  update 180/244 t=1153s loss=7.169 mse_ratio=0.456 exact=0.751 acc=0.887 recall=0.796
+  update 200/244 t=1280s loss=7.510 mse_ratio=0.452 exact=0.745 acc=0.879 recall=0.802
+  update 220/244 t=1408s loss=7.652 mse_ratio=0.421 exact=0.766 acc=0.876 recall=0.825
+  update 240/244 t=1535s loss=7.365 mse_ratio=0.425 exact=0.766 acc=0.874 recall=0.821
+  update 244/244 t=1561s loss=7.253 mse_ratio=0.422 exact=0.767 acc=0.879 recall=0.828
+DONE arm=W1 seed=7400 wall=1561s first_update=22s peak_bytes=2573840384
