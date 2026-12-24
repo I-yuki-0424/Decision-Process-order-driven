@@ -1,6 +1,99 @@
-# Kaggle compute for Phase 1 (checked 2026-12-22)
+Lane status: WORKS
 
-## Status: Kaggle does not work
+# Kaggle compute (verified 2026-12-23, TASK-046 k1)
+
+The owner regenerated the Kaggle token (legacy `{username, key}` file, user `bfloat16`). It replaced the stale `kaggle.json`
+of the main checkout (`/mnt/data/projects/Decision-Process-order-driven/kaggle.json`, mode 600, gitignored). The API accepts
+it, and one smoke kernel built by `scripts/kaggle_predab.py` ran two jobs on 2 x T4 and returned both result files.
+
+The broker record `kaggle/main` was **not** changed. It stays refused (`bad_token_format`, see History) until the owner
+replaces it. The Kaggle lane does not use the broker.
+
+## Verified sequence (from the repo root of any checkout or worktree; VPS)
+
+```bash
+# API check (exit 0 = token accepted)
+docker run --rm --cpus 2 --memory 4g -e HOME=/tmp -e KAGGLE_CONFIG_DIR=/cfg \
+  -v /mnt/data/projects/Decision-Process-order-driven/kaggle.json:/cfg/kaggle.json:ro \
+  -v dpod-kaggle-venv:/venv:ro -v $PWD:/work -w /work python:3.12-slim /venv/bin/kaggle kernels list --mine
+
+# Smoke (commit src/ and scripts/ first; the builder refuses otherwise)
+D=docs/experiments/2026-12-22_phase1_recovery/kaggle_smoke
+python3 scripts/kaggle_predab.py build --kernel t046-smoke --jobs $D/jobs.json
+python3 scripts/kaggle_predab.py push  --kernel t046-smoke
+python3 scripts/kaggle_predab.py wait  --kernel t046-smoke --limit-min 40   # one status check per minute
+python3 scripts/kaggle_predab.py fetch --kernel t046-smoke $D
+```
+
+* The job-file format and the exit codes are in the docstring of `scripts/kaggle_predab.py`. Run long `wait` calls through
+  jobd with `wait=false`.
+* Do not add `--user` to the docker command: Docker on the VPS is rootless, so container root is the host user, and another
+  uid cannot read the 600 credential.
+* The CLI exits 0 on "Kernel push error"; `push` checks for the success message instead.
+
+## Versions
+
+| item | value |
+|---|---|
+| Kaggle CLI (VPS) | kaggle 1.7.4.5, docker volume `dpod-kaggle-venv`, image `python:3.12-slim` |
+| Kaggle system python | 3.13.16 (not used for jobs) |
+| job python | 3.12.3 (`uv venv --python 3.12`, found `/usr/bin/python3.12`), the same as the PC lane |
+| jax / jaxlib / jax-cuda12-plugin | 0.12.1 |
+| flax / optax / craftax / numpy | 0.12.12 / 0.2.9 / 1.7.0 / 2.5.5 (all as on the PC; no difference to note) |
+| GPU | 2 x Tesla T4 |
+
+* The kernel aborts if the imported versions differ from this table or if it does not get two T4.
+* CLI 1.7.4.5 does not send `machine_shape`, so the GPU is Kaggle's default. It was 2 x T4 in the smoke. If that default
+  changes, the kernel aborts, and pushing then needs a newer CLI (2.2.6 has `--accelerator`).
+* `XLA_FLAGS` is empty on Kaggle. PC GPU jobs set `--xla_gpu_autotune_level=0` (recorded per result file in
+  `provenance.xla_flags`). A job's `env` can set it if two lanes must match.
+
+## Smoke result (diagnostics only: role `diag`, one seed, not ingested, no gate id)
+
+Kernel `bfloat16/dpod-t046-smoke` (private), commit `2232b1c7`, `code_sha256` `c80e0a12061b`. Files in `kaggle_smoke/`.
+
+| job | protocol | env steps | train_seconds | job wall | reward_pct | score_pct |
+|---|---|---|---|---|---|---|
+| `gru_tp__s7190` (GPU 0) | diag-kaggle-smoke | 98,304 | 98.6 s | 197 s | 19.74 | 3.17 |
+| `oracle_h1__s7190` (GPU 1, `im_h=1`, `im_envs=8192`) | oracle-diag-smoke | 98,304 (+180,224 simulator) | 171.2 s | 254 s | 22.67 | 3.80 |
+
+The oracle arm uses the simulator at training time: upper-bound control only.
+
+Extrapolation to 999,424 steps (10.17 x the updates):
+
+* Linear scaling of `train_seconds` gives about 1,000 s (GRU-TP) and 1,740 s (oracle h1) per seed. These are **upper
+  bounds**: `train_seconds` includes the one-time XLA compilation, which one short run cannot separate.
+* For comparison, not measured here: GRU-TP took 87 s for 98,304 steps and 341 s for 999,424 steps on the PC
+  (`PC_COMPUTE.md`), and about 390 s for 1M steps on one Kaggle T4 in TASK-027 (older package versions). No 1M-step
+  oracle h1 time exists for this lane.
+
+## Timings, parallelism, quota
+
+* Push at 22:46 JST, **queued about 28 min**, then running about 7 min, complete at 23:22. Queue time is outside our
+  control; plan for it.
+* Kernel wall about 385 s: dependency install about 95 s, both jobs 274 s.
+* Parallelism: this check ran **one** kernel with two jobs (one per T4). Two kernels in parallel were used earlier
+  (TASK-028, 2026-10-25: 28 runs in about 1 h 47 min); at most 2 GPU sessions at once. Not re-tested here.
+* Weekly GPU quota, read 2026-12-23 23:22 JST after the smoke: **30 h total, 0.11 h used, 29.89 h left**, refresh
+  2026-12-26 00:00 UTC (Saturday 09:00 JST). The 0.11 h matches the kernel's wall time, so one 2 x T4 kernel costs its
+  wall hours once.
+* CLI 1.7.4.5 has no quota command. It was read with a throwaway kaggle 2.2.6 (installed into the container's `/tmp`):
+
+```bash
+docker run --rm --cpus 2 --memory 4g -e HOME=/tmp -e KAGGLE_CONFIG_DIR=/cfg \
+  -v /mnt/data/projects/Decision-Process-order-driven/kaggle.json:/cfg/kaggle.json:ro -w /tmp python:3.12-slim \
+  sh -c 'pip install -q --target /tmp/kg kaggle==2.2.6 && PYTHONPATH=/tmp/kg /tmp/kg/bin/kaggle quota'
+```
+
+## Rules
+
+* Kernels are private. No paid resource.
+* A `src/` or `scripts/` change reaches Kaggle only after a commit and a rebuild.
+* The key never goes into a kernel, a log, a commit or a command line. Do not print `kaggle.json`.
+
+## History: findings of 2026-12-22 (superseded)
+
+### Status (2026-12-22): Kaggle does not work
 
 The credential broker refuses the record `kaggle/main` before any command starts. No Kaggle command ran, no kernel was built or
 pushed, and there is **no smoke result**. The required check (`kaggle kernels list --mine` through the broker exits 0) is **not met**.
@@ -39,7 +132,7 @@ Inference, not verified (the value is never visible): 37 characters is the lengt
   and injects it as `KAGGLE_API_TOKEN`, then deploy the broker. CLI 1.7.4.5 cannot use `KAGGLE_API_TOKEN` (its bundled SDK says so
   in `kagglesdk/kaggle_http_client.py`), so `kaggle` must also be upgraded to 2.x inside the volume `dpod-kaggle-venv`.
 
-## Facts established
+### Facts established
 
 | item | value |
 |---|---|
@@ -49,7 +142,7 @@ Inference, not verified (the value is never visible): 37 characters is the lengt
 | weekly GPU quota remaining | not obtained |
 | earlier capacity (TASK-028, 2026-10-25) | two GPU kernels in parallel (2 x T4 each); 28 runs (4 seeds per config) returned 28/28 in about 1 h 47 min wall (planned 2-2.3 h). Source: `../2026-10-25_data_scaling_reuse/RESULTS.md`, `README.md` |
 
-## Command sequence after the fix (option A) - NOT YET RUN
+### Command sequence after the fix (option A) - NOT YET RUN
 
 Written from the code; none of it has been executed. Replace this section with the verified sequence once the check passes.
 `<repo>` is the checkout to build from. Whether the broker's unprivileged user can read it and use Docker is also unverified.
@@ -90,7 +183,7 @@ $K kernels output bfloat16/dpod-pkb-smoke -p kaggle_kernel_t028/pkb-smoke/out --
 **4. Accept the smoke** if `kaggle_kernel_t028/pkb-smoke/out/output/phase1/scaling_t028/SMOKE/S1M__s7191.json` parses and has
 `git_commit` and `provenance`. It is a diagnostic (role `diag`, no gate id), not a result.
 
-## Rules
+### Rules
 
 * Kernels are private.
 * A `src/` change reaches Kaggle only after the kernel is rebuilt.

@@ -231,6 +231,229 @@ class TestModelV3(unittest.TestCase):
             self.assertTrue(new.update.lower(sa).as_text() == old.update.lower(sb).as_text(), (model, kw))
 
 
+def world(pos=(30, 30), blocks=(), zombies=(), cows=(), skeletons=(), arrows=(), **fields):
+    """One hand-built EnvState (batch of 1): all grass, no mobs except the given ones. blocks: ((row, col), BlockType value)."""
+    _, st = env_reset(jax.random.split(jax.random.PRNGKey(0), 1))
+    m, mm = np.full(st.map.shape, 2), np.zeros(st.mob_map.shape, bool)
+    for (r, c), v in blocks:
+        m[0, r, c] = v
+
+    def mobs(old, cells, on_map=True):
+        q, k = np.zeros(old.position.shape, np.int32), np.zeros(old.mask.shape, bool)
+        for i, (r, c) in enumerate(cells):
+            q[0, i], k[0, i] = (r, c), True
+            mm[0, r, c] |= on_map
+        return old.replace(position=jnp.array(q, old.position.dtype), mask=jnp.array(k))
+
+    z, w, sk, ar = mobs(st.zombies, zombies), mobs(st.cows, cows), mobs(st.skeletons, skeletons), mobs(st.arrows, arrows, False)
+    st = st.replace(map=jnp.array(m, st.map.dtype), mob_map=jnp.array(mm), player_position=jnp.array([pos], st.player_position.dtype),
+                    zombies=z, cows=w, skeletons=sk, arrows=ar)
+    return st.replace(**{k: jnp.full_like(getattr(st, k), v) for k, v in fields.items()})
+
+
+def render(st):
+    from craftax.craftax_classic.renderer import render_craftax_symbolic
+    return jax.vmap(render_craftax_symbolic)(st).astype(jnp.float32)
+
+
+def cells(pos):
+    return {(pos[0] + r, pos[1] + c) for r in range(-3, 4) for c in range(-4, 5)}
+
+
+NOOP, LEFT, RIGHT, UP, DOWN = range(5)
+
+
+class TestGateRules(unittest.TestCase):
+    """E3 discard rule (docs/experiments/2026-12-23_predictor_ab_oracle_limits/E3_RULE.md)."""
+
+    def _rules(self, st, act, gate="adj", seen=None):
+        from src.pipeline.epa_dyna import gate_rules, seen_init, seen_reveal
+        seen = seen_init(st) if seen is None else seen
+        a, b = gate_rules(render(st), jnp.array([act]), seen_reveal(seen, st.player_position), gate)
+        return bool(a[0]), bool(b[0])
+
+    def _step(self, st, seen, act):
+        from src.pipeline.epa_dyna import seen_step
+        _, st2, _, d = env_step(jax.random.split(jax.random.PRNGKey(3), 1), st, jnp.array([act]))
+        return st2, seen_step(seen, st2, d), bool(d[0])
+
+    def test_unseen_and_seen_terrain(self):
+        from src.pipeline.epa_dyna import seen_init
+        st = world()
+        for act in (LEFT, RIGHT, UP, DOWN):
+            self.assertEqual(self._rules(st, act), (True, False), act)
+        for act in (NOOP, 5, 6, 16):
+            self.assertEqual(self._rules(st, act), (False, False), act)
+        st2, seen, _ = self._step(st, seen_init(st), LEFT)
+        self.assertEqual(st2.player_position[0].tolist(), [30, 29])
+        self.assertFalse(self._rules(st2, RIGHT, seen=seen)[0])   # back into seen terrain
+        self.assertTrue(self._rules(st2, LEFT, seen=seen)[0])
+        self.assertTrue(self._rules(st2, UP, seen=seen)[0])
+
+    def test_blocked_moves_reveal_nothing(self):
+        for v, blocked in ((4, True), (3, True), (5, True), (11, True), (16, True), (14, False), (7, False), (13, False)):
+            self.assertEqual(self._rules(world(blocks=(((30, 29), v),)), LEFT)[0], not blocked, v)   # lava (14) can be entered
+        self.assertFalse(self._rules(world(cows=[(30, 29)]), LEFT)[0])
+        self.assertFalse(self._rules(world(is_sleeping=True), LEFT)[0])
+        self.assertFalse(self._rules(world(pos=(30, 0)), LEFT)[0])    # the world border blocks
+        self.assertTrue(self._rules(world(pos=(30, 1)), LEFT)[0])     # one more column of border cells comes into view
+        self.assertTrue(self._rules(world(arrows=[(30, 29)]), LEFT)[0])   # an arrow does not block
+
+    def test_hostile_mobs(self):
+        for kind in ("zombies", "skeletons", "arrows"):
+            for r in (-1, 0, 1):
+                for c in (-1, 0, 1):
+                    self.assertEqual(self._rules(world(**{kind: [(30 + r, 30 + c)]}), NOOP), (False, True), (kind, r, c))
+            far = world(**{kind: [(30, 28)]})   # in view, two cells to the left
+            self.assertFalse(self._rules(far, NOOP)[1])
+            self.assertTrue(self._rules(far, LEFT)[1])        # walking towards it
+            self.assertFalse(self._rules(far, RIGHT)[1])
+            self.assertTrue(self._rules(far, NOOP, "view")[1])
+            self.assertTrue(self._rules(world(**{kind: [(27, 26)]}), NOOP, "view")[1])    # view corner
+            self.assertFalse(self._rules(world(**{kind: [(26, 30)]}), NOOP, "view")[1])   # outside the view
+        blocked = world(zombies=[(30, 28)], blocks=(((30, 29), 4),))
+        self.assertFalse(self._rules(blocked, LEFT)[1])   # a blocked move leads nowhere
+
+    def test_cow_is_not_hostile(self):
+        for gate in ("adj", "view"):
+            self.assertEqual(self._rules(world(cows=[(30, 31)]), NOOP, gate), (False, False))
+
+    def test_memory_is_cleared_at_episode_end(self):
+        from src.pipeline.epa_dyna import seen_add, seen_init
+        st = world(timestep=9999)   # the next step reaches the episode limit
+        seen = seen_add(seen_init(st), jnp.array([[10, 10]]))
+        st2, seen2, done = self._step(st, seen, LEFT)
+        self.assertTrue(done)
+        self.assertEqual(int(seen2.sum()), 63)
+        self.assertTrue(np.array_equal(seen2, seen_init(st2)))
+
+    def test_rollouts_match_brute_force(self):
+        """Two consecutive real rollouts with episode ends: the stored booleans equal a set of cells kept by hand, and rule (a), decided from the
+        observation, equals 'the simulator really moved the agent and its new view holds an unseen cell' on every step that did not end an episode."""
+        from src.pipeline.epa_dyna import gate_rules
+        arm = ARM_BUILDERS["ppo_gru"](width=32, ln=True, skip=True, tp_coef=1.0)
+        cfg = CFG._replace(num_steps=64, total_steps=2 * 16 * 64)
+        tr = DynaTrainer(arm, cfg, model="oracle", im_gate="adj", **dict(SMALL, im_h=1, im_envs=64))
+        st = tr.init(jax.random.PRNGKey(11))
+        st["env"] = st["env"].replace(timestep=st["env"].timestep.at[:6].set(jnp.array([9995, 9980, 9960, 9940, 9930, 9900])),
+                                      is_sleeping=st["env"].is_sleeping.at[6:9].set(True), player_energy=st["env"].player_energy.at[6:9].set(3))
+        sets = [cells(p) for p in np.asarray(st["env"].player_position)]
+        n_end = n_a = n_step = 0
+        for k in range(2):
+            env, obs, carry, ep_ret, traj, _ = tr._rollout(st["params"], st, jax.random.PRNGKey(20 + k))
+            reveal, seen = (np.asarray(x) for x in tr._gate)
+            self.assertNotIn("reveal", traj)
+            pos = np.concatenate([np.asarray(tr._traj_env.player_position), np.asarray(env.player_position)[None]])
+            done = np.asarray(traj["done"])
+            for t in range(64):
+                ra = np.asarray(gate_rules(traj["obs"][t], traj["act"][t], jnp.asarray(reveal[t]), "adj")[0])
+                for n in range(16):
+                    p, q = pos[t, n], pos[t + 1, n]
+                    for i, (r, c) in enumerate(((0, -1), (0, 1), (-1, 0), (1, 0))):
+                        if 0 <= p[0] + r < 64 and 0 <= p[1] + c < 64:
+                            self.assertEqual(bool(reveal[t, n, i]), not cells((p[0] + r, p[1] + c)) <= sets[n])
+                    if done[t, n]:
+                        sets[n], n_end = cells(q), n_end + 1
+                    else:
+                        self.assertEqual(bool(ra[n]), not cells(q) <= sets[n], (k, t, n))
+                        sets[n] |= cells(q)
+                        n_a, n_step = n_a + int(ra[n]), n_step + 1
+            self.assertEqual(seen.sum((1, 2)).tolist(), [len(x) for x in sets])
+            st = dict(st, env=env, obs=obs, carry=carry, ep_ret=ep_ret, seen=tr._gate[1])
+        self.assertGreaterEqual(n_end, 6)
+        self.assertTrue(0 < n_a < n_step)
+
+
+class TestGateLoss(unittest.TestCase):
+    def _setup(self, adv_norm, gate="adj"):
+        arm = ARM_BUILDERS["ppo_gru"](width=32, ln=True, skip=True, tp_coef=1.0)
+        tr = DynaTrainer(arm, CFG._replace(adv_norm=adv_norm), model="oracle", im_gate=gate, **dict(SMALL, im_h=1, im_envs=64))
+        params = arm.init(jax.random.PRNGKey(1))
+        obs, act, *_ = real_batch(64)
+        k = jax.random.split(jax.random.PRNGKey(2), 4)
+        carry = jax.tree_util.tree_map(lambda x: 0.3 * jax.random.normal(k[0], jnp.shape(x)), arm.init_carry(64))
+        logits, value, _ = arm.step(params, carry, obs)
+        logp = jnp.take_along_axis(jax.nn.log_softmax(logits), act[:, None], 1)[:, 0]
+        mb = dict(obs=obs, carry=carry, act=act, logp=logp + 0.3 * jax.random.normal(k[1], (64,)), val=value + 0.3 * jax.random.normal(k[2], (64,)),
+                  adv=jax.random.normal(k[3], (64,)), ret=value + 0.5)
+        return tr, params, mb
+
+    def _close(self, x, y):
+        for a, b in zip(jax.tree_util.tree_leaves(x), jax.tree_util.tree_leaves(y), strict=True):
+            self.assertTrue(np.allclose(a, b, rtol=1e-4, atol=1e-6), float(jnp.abs(a - b).max()))
+
+    def test_unit_weights_equal_the_unweighted_loss(self):
+        from src.pipeline.epa_dyna import wstandardize
+        for norm in ("batch", "minibatch"):
+            tr, params, mb = self._setup(norm)
+            ref = self._setup(norm, "")[0]
+            vg = lambda t, b: jax.value_and_grad(t._loss_im, has_aux=True)(params, b)
+            new, old = vg(tr, dict(mb, w=jnp.ones((64,)))), vg(ref, mb)
+            self.assertGreater(float(optax.global_norm(old[1])), 1e-3)
+            self._close(new, old)
+        x = mb["adv"]
+        self._close(wstandardize(x, jnp.ones((64,))), (x - x.mean()) / (x.std() + 1e-8))
+
+    def test_discarded_rows_have_no_influence(self):
+        """Weight-0 rows with corrupted targets give the unweighted loss and gradient of the kept rows alone."""
+        w = (jnp.arange(64) % 3 != 0).astype(jnp.float32)
+        keep = np.flatnonzero(np.asarray(w))
+        for norm in ("batch", "minibatch"):
+            tr, params, mb = self._setup(norm)
+            ref = self._setup(norm, "")[0]
+            bad = {k: jnp.where(w > 0, mb[k], 7.0) for k in ("adv", "ret", "val", "logp")}
+            sub = jax.tree_util.tree_map(lambda x: x[keep], mb)
+            self._close(jax.value_and_grad(tr._loss_im, has_aux=True)(params, dict(mb, w=w, **bad)),
+                        jax.value_and_grad(ref._loss_im, has_aux=True)(params, sub))
+
+    def test_empty_minibatch_is_finite(self):
+        from src.pipeline.epa_dyna import wstandardize
+        for norm in ("batch", "minibatch"):
+            tr, params, mb = self._setup(norm)
+            (loss, _), g = jax.value_and_grad(tr._loss_im, has_aux=True)(params, dict(mb, w=jnp.zeros((64,))))
+            self.assertEqual((float(loss), float(optax.global_norm(g))), (0.0, 0.0))
+        self.assertTrue(np.isfinite(wstandardize(mb["adv"], jnp.zeros((64,)))).all())
+
+    def test_gated_training_runs_and_reports_shares(self):
+        arm = ARM_BUILDERS["ppo_gru"](width=32, ln=True, skip=True, tp_coef=1.0)
+        for gate in ("adj", "view"):
+            tr = DynaTrainer(arm, CFG, model="oracle", im_gate=gate, **dict(SMALL, im_h=1, im_envs=64))
+            _, curve, _ = tr.train(5)
+            self.assertEqual(curve.shape, (tr.n_updates, 26))
+            self.assertTrue(np.isfinite(curve).all())
+            a, b, both, kept = curve[:, 22:].T
+            self.assertTrue(np.allclose(a + b - both + kept, 1.0, atol=1e-6))
+            self.assertTrue((a > 0).all() and (kept > 0).all())
+
+    def test_rejects_bad_settings(self):
+        arm = ARM_BUILDERS["ppo_gru"](width=32)
+        for kw in (dict(model="oracle", im_h=1, im_gate="near"), dict(model="oracle", im_h=4, im_gate="adj"),
+                   dict(model="learned", im_h=1, im_gate="adj"), dict(model="hybrid", im_h=1, im_gate="view")):
+            with self.assertRaises(ValueError):
+                DynaTrainer(arm, CFG, **kw)
+
+
+class TestGateUnchanged(unittest.TestCase):
+    def test_without_gate_the_program_is_the_one_before_the_option(self):
+        """im_gate="": same initial state and same lowered XLA program as the module at bd750e9, for every mode."""
+        from tests import epa_dyna_pregate_reference as ref
+        arm = ARM_BUILDERS["ppo_gru"](width=32, ln=True, skip=True, tp_coef=1.0)
+        h1 = dict(im_h=1, im_envs=64)
+        for model, kw in (("oracle", {}), ("oracle", h1), ("learned", dict(wm_version=1)), ("learned", dict(wm_version=2, wm_cond=True)),
+                          ("learned", dict(wm_version=3, wm_mem=8)), ("hybrid", dict(h1, wm_version=2, hybrid_obs="sim", hybrid_rew="model")),
+                          ("hybrid", dict(h1, wm_version=3, wm_mem=8, hybrid_obs="model", hybrid_rew="sim"))):
+            new, old = (c(arm, CFG, model=model, wm_c=8, wm_hidden=16, **{**SMALL, **kw}) for c in (DynaTrainer, ref.DynaTrainer))
+            sa, sb = (t.init(jax.random.PRNGKey(4)) for t in (new, old))
+            self.assertEqual(jax.tree_util.tree_structure(sa), jax.tree_util.tree_structure(sb))
+            for x, y in zip(jax.tree_util.tree_leaves(sa), jax.tree_util.tree_leaves(sb)):
+                self.assertTrue(np.array_equal(x, y), (model, kw))
+            self.assertTrue(new.update.lower(sa).as_text() == old.update.lower(sb).as_text(), (model, kw))
+        gated = DynaTrainer(arm, CFG, model="oracle", im_gate="adj", **{**SMALL, **h1})   # the comparison can fail
+        plain = DynaTrainer(arm, CFG, model="oracle", **{**SMALL, **h1})
+        k = jax.random.PRNGKey(4)
+        self.assertFalse(gated.update.lower(gated.init(k)).as_text() == plain.update.lower(plain.init(k)).as_text())
+
+
 class TestRewardHeadDiag(unittest.TestCase):
     def test_all_heads_are_scored_on_the_same_rollouts(self):
         from scripts.run_reward_head_diag import HEADS, HeadDiagTrainer, reduce_head

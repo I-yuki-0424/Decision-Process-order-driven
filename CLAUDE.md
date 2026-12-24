@@ -92,7 +92,7 @@ Dependencies (see `docker/Dockerfile`): `jax[cuda12]`, `flax`, `optax`, `gymnax`
 
 - **No training on the VPS.** It is shared with other projects and its SSD is nearly full: no image builds, no new docker volumes, containers capped at 2 cores.
 - **PC lane (works):** Phase-1 runs go to the owner's PC (WSL Ubuntu-24.04, RTX 3060 Ti) through `bash scripts/pc/dpod_pc.sh probe|install|run|status|pull|stop`. One GPU job at a time, at most 12 CPU threads, only the committed tree of HEAD is sent. Rules, versions and timings: `docs/experiments/2026-12-22_phase1_recovery/PC_COMPUTE.md`. The PC's tailnet address changes; the script resolves it from `tailscale status`.
-- **Kaggle lane (does not work):** the repo's `kaggle.json` returns 401 and the credential broker refuses the record `kaggle/main` (`bad_token_format`). Cause and the two fixes are in `docs/experiments/2026-12-22_phase1_recovery/KAGGLE_COMPUTE.md`. Do not plan on Kaggle until that document says it works.
+- **Kaggle lane (works, 2026-12-23):** `python3 scripts/kaggle_predab.py build|push|wait|status|fetch` runs a list of `run_epa_mini.py` jobs on a private 2 x T4 kernel with the PC lane's package versions. It reads `kaggle.json` of the main checkout (never print it). Weekly quota 30 GPU-h; a kernel may sit queued for about 30 min. The broker record `kaggle/main` stays refused until the owner replaces it. Sequence and timings: `docs/experiments/2026-12-22_phase1_recovery/KAGGLE_COMPUTE.md`.
 
 ### Kaggle remote GPU workflow
 

@@ -34,6 +34,7 @@ mlruns/
 /mlflow.db
 kaggle_kernel_t025/
 kaggle_kernel_t028/
+kaggle_kernel_t046/
 
 # LaTeX build artefacts
 docs/Latex/*.aux
