@@ -1,6 +1,8 @@
 # Compute plan, E1-E5 (TASK-20261223-046)
 
 **Lane for E2-E5, controls included: Kaggle** (chosen 2026-12-23 23:25 JST, before the first E2 result; binding for E3, E4 and E5). E1 runs on the PC.
+**Changed 2026-12-24 (amendment in README.md):** the PC is set to `half`, so the E1 log runs, W0, W1 and W2 run on Kaggle T4; tree arms,
+event report and unit tests stay on the PC CPU (at most 8 threads, about 17 GB RAM).
 
 ## Measured (first kernel `t046-e2a`, 2 x T4, one job per GPU, commit `e23d33fb`)
 
@@ -23,7 +25,7 @@ GPU-hours = sum over runs of the time on one GPU. A Kaggle session holds two GPU
 | E3 (with 4:1) | Kaggle | 16 | 520-620 s + gate | 2.6-3.5 | upper figure allows 40 % for the gate |
 | E4 | Kaggle | 12 | about 600 s | 2.0 | E3-like |
 | E5 | Kaggle | 4 | about 900 s | 1.0 | TASK-041 `F_*` arms: 512-969 s on the PC |
-| E1 logs, W0, W1, W2 | PC | 2 seeds | 4.5 + 10 + 25 + up to 210 min | 8.3 | task estimates, W2 at its maximum |
+| E1 logs, W0, W1, W2 | Kaggle T4 (amendment 2026-12-24) | 2 seeds | 4.5 + 10 + 25 + up to 210 min | 8.3 | task estimates, W2 at its maximum |
 | **total** | | | | **about 17 (at most 18)** | |
 
 **Below 30 GPU-hours: no reduction applies.** E5 stays, E4 keeps 4 seeds, E2 4:1 keeps 4 seeds, W1 stays, E3 is not reduced.

@@ -283,3 +283,20 @@ Each reduction is recorded as an amendment. If W1 is dropped, a sufficient W2 ca
 The Kaggle smoke run passed (`../2026-12-22_phase1_recovery/KAGGLE_COMPUTE.md`, first line `Lane status: WORKS`). **E2-E5, controls
 included, run on the Kaggle lane** (private kernels, 2 x T4, one job per GPU) through `scripts/kaggle_predab.py`. Details and the compute
 projection: [COMPUTE_PLAN.md](COMPUTE_PLAN.md).
+
+## Amendment 2026-12-24 22:55 JST: lane of the GPU parts of E1 (before any E1 result)
+
+No E1 result exists yet. The PC is set to `half` (`jobd pc`: no GPU jobs), so **the GPU parts of E1 (log runs, W0, W1, W2) run on
+Kaggle T4** through `scripts/kaggle_predab.py`.
+
+* The PC GPU may be used for a W arm only if `jobd pc` says `available`; both seeds of an arm run on the same lane, and the lane is
+  recorded per result file.
+* Tree arms (X0, X1), the event report and the unit tests stay on the PC CPU within the `half` limits (at most 8 threads in total
+  and about 17 GB RAM).
+* All arms read the same log of a seed, proven by its sha256, so predictor scores stay comparable. Wall times of different
+  hardware are not compared.
+* The W2 timing gate stays 0.4 s per step, measured on the GPU that would run it. If it is exceeded on a T4, W2 is reported as
+  "not run on T4, PC timing open", not as a failed model.
+* No decision line changes.
+* Two E3 smoke jobs (`t046_e3_smoke_adj`, `t046_e3_smoke_view`) ran on the PC GPU on 2026-12-24 at 00:05 and 00:09 JST while the
+  setting read `half`. They are not results.
