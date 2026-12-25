@@ -580,6 +580,6 @@ models:
     proper_name: null
   Base_O02_D09_S35:
     arms: ["gru256+ln+skip+tp1+predab_X1_diag"]
-    description: "DIAGNOSTIC (TASK-20261223-046 E1): offline predictor A/B, predictor arm X1; reward_pct is that of the logging policy, not of the predictor (P5-pending: owner ruling needed); never EP-A"
+    description: "DIAGNOSTIC (TASK-20261223-046 E1): offline predictor A/B, predictor arm X1; reward_pct is that of the logging policy, not of the predictor (P5: admissible (owner ruling 2026-12-26)); never EP-A"
     status: provisional
     proper_name: null

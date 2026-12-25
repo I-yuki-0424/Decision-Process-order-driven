@@ -2,11 +2,11 @@
 
 XGBoost predictors, trained prequentially on the E1 transition logs of seeds 7400 and 7401 and scored with the shared scorer
 (`src/pipeline/predictor_scoring.py`, unchanged). Pre-registration: [README.md](README.md) (E1 and the amendment on the tree settings), events and
-baselines: [EVENTS.md](EVENTS.md). Diagnostics, no gate. **Everything about X1 is "P5-pending: owner ruling needed".**
+baselines: [EVENTS.md](EVENTS.md). Diagnostics, no gate. **X1 is "P5: admissible (owner ruling 2026-12-26)".**
 
 ## Result
 
-| mean of seeds 7400, 7401 (line) | X0 | X1 (P5-pending: owner ruling needed) |
+| mean of seeds 7400, 7401 (line) | X0 | X1 [P5: admissible (owner ruling 2026-12-26)] |
 |---|---|---|
 | success accuracy (>= 0.95) | 0.9907 | 0.9920 |
 | reward MSE ratio (<= 0.30) | **0.3786** | 0.1699 |
@@ -14,7 +14,8 @@ baselines: [EVENTS.md](EVENTS.md). Diagnostics, no gate. **Everything about X1 i
 | success recall (validity, >= 0.95) | 0.9869 | 0.9884 |
 | **sufficient** | **no** (reward line, both seeds: 0.381, 0.376) | **yes** (both seeds: 0.165, 0.175) |
 
-* **X0 is not sufficient, X1 is.** Under the fixed reading, "only X1 sufficient" means trees need the owner's P5 ruling on the relational features.
+* **X0 is not sufficient, X1 is.** Under the fixed reading, "only X1 sufficient" means trees need the owner's P5 ruling on the relational features
+  (given 2026-12-26: admissible).
   Whether that row applies also depends on W0-W2, which are not part of this file.
 * **The difference is the reward alone.** The other three numbers of X0 and X1 differ by at most 0.003. On reward events X0 predicts 0.60 of
   reward on average, X1 0.82. X0 has no episode memory and an achievement pays once per episode (foreseen in the README). X1 adds relational features
@@ -57,7 +58,7 @@ So the figure in EVENTS.md is not an upper bound. The registered line (0.80) is 
 
 ## Headline by seed (last 30 %, rollouts 172-244, 299,008 transitions)
 
-X1 is **P5-pending: owner ruling needed** in every column and table.
+X1 is **P5: admissible (owner ruling 2026-12-26)** in every column and table.
 
 | metric (line) | X0 7400 | X0 7401 | X0 mean | X1 7400 | X1 7401 | X1 mean |
 |---|---|---|---|---|---|---|
@@ -78,7 +79,7 @@ X1 is **P5-pending: owner ruling needed** in every column and table.
 
 ## Flags and decision (mean of the two seeds, unrounded)
 
-|  | X0 | X1 (P5-pending) |
+|  | X0 | X1 [P5: admissible (owner ruling 2026-12-26)] |
 |---|---|---|
 | owner's line met | **no** | yes |
 | validity condition met | yes | yes |
@@ -126,7 +127,7 @@ n and successes are the attempts and true successes of the headline range; the r
 | pooled | 71001 / 71666 | 41374 / 44216 | 99.20 / 98.93 / 99.07 | 98.89 / 98.50 / 98.69 | 99.63 / 99.63 / 99.63 |
 | pooled_types_that_vary | 52463 / 51110 | 24276 / 24422 | 98.92 / 98.50 / 98.71 | 98.11 / 97.28 / 97.70 | 99.61 / 99.62 / 99.62 |
 
-## Per event type, X1 (P5-pending: owner ruling needed)
+## Per event type, X1 [P5: admissible (owner ruling 2026-12-26)]
 
 n and successes are the attempts and true successes of the headline range; the rest in %, seed 7400 / 7401 / mean. '-' = undefined (no success or no failure).
 
@@ -159,7 +160,7 @@ Each point = the 10 rollouts after a refit (40,960 transitions). Values: seed 74
 
 **success accuracy**
 
-| transitions | X0 | X1 (P5-pending) |
+| transitions | X0 | X1 [P5: admissible (owner ruling 2026-12-26)] |
 |---|---|---|
 | 49,152 | 0.9884 / 0.9910 / 0.9897 | 0.9939 / 0.9954 / 0.9946 |
 | 98,304 | 0.9886 / 0.9900 / 0.9893 | 0.9924 / 0.9939 / 0.9932 |
@@ -169,7 +170,7 @@ Each point = the 10 rollouts after a refit (40,960 transitions). Values: seed 74
 
 **success recall**
 
-| transitions | X0 | X1 (P5-pending) |
+| transitions | X0 | X1 [P5: admissible (owner ruling 2026-12-26)] |
 |---|---|---|
 | 49,152 | 0.9304 / 0.9535 / 0.9419 | 0.9508 / 0.9649 / 0.9579 |
 | 98,304 | 0.9379 / 0.9534 / 0.9456 | 0.9537 / 0.9722 / 0.9630 |
@@ -179,7 +180,7 @@ Each point = the 10 rollouts after a refit (40,960 transitions). Values: seed 74
 
 **reward MSE ratio**
 
-| transitions | X0 | X1 (P5-pending) |
+| transitions | X0 | X1 [P5: admissible (owner ruling 2026-12-26)] |
 |---|---|---|
 | 49,152 | 0.6893 / 0.6572 / 0.6733 | 0.5447 / 0.4841 / 0.5144 |
 | 98,304 | 0.5023 / 0.5800 / 0.5411 | 0.3443 / 0.3624 / 0.3533 |
@@ -189,7 +190,7 @@ Each point = the 10 rollouts after a refit (40,960 transitions). Values: seed 74
 
 **inventory + intrinsics exact**
 
-| transitions | X0 | X1 (P5-pending) |
+| transitions | X0 | X1 [P5: admissible (owner ruling 2026-12-26)] |
 |---|---|---|
 | 49,152 | 0.8768 / 0.8821 / 0.8794 | 0.8788 / 0.8859 / 0.8824 |
 | 98,304 | 0.8817 / 0.8859 / 0.8838 | 0.8842 / 0.8866 / 0.8854 |
@@ -249,7 +250,7 @@ Last refit, share of the total split gain of the target's model. `cell(r,c)` = v
 | drink_water (`intr_drink`) | light 26 %, intr:drink 20 %, action:do 15 %, intr:food 8 %, intr:energy 7 % | light 28 %, intr:drink 21 %, action:do 14 %, intr:energy 8 %, intr:food 4 % |
 | (reward) (`reward`) | inv:wood 14 %, sleeping 12 %, light 6 %, inv:wood_pickaxe 5 %, action:place_plant 5 % | inv:wood 14 %, inv:sapling 9 %, sleeping 8 %, light 7 %, action:do 6 % |
 
-## Most important features, X1 (P5-pending: owner ruling needed)
+## Most important features, X1 [P5: admissible (owner ruling 2026-12-26)]
 
 Last refit, share of the total split gain of the target's model. `cell(r,c)` = view cell (row 0-6, column 0-8; the agent is (3,4)).
 

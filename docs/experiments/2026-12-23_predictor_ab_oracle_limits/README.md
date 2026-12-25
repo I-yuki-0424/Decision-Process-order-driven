@@ -315,3 +315,10 @@ No score of a tree arm exists. Values are the example values of the task, chosen
 * **Cadence unchanged** (all 10 refits). Timing, first 100,000 transitions of seed 7400, 4 threads, 50 rounds, nothing scored: one fit of every
   target 26 s (X0) and 28 s (X1). Four times the rounds and 4.6 million fit rows over 10 refits give at most about 1.4 h per arm and seed.
 * While the PC is set to `half` (8 threads for all jobs) each seed runs with 3 threads, so 2 stay free for other tasks.
+
+## Amendment 2026-12-26: owner ruling on the X1 features (after all results)
+
+The text above is the pre-registration and is left unchanged; its label "P5-pending: owner ruling needed" is closed. Owner ruling of 2026-12-26:
+the relational features of X1 (cell in front of the agent, per-class counts of cells in view, latch-style episode memory) are admissible, and X1
+is the selected predictor for the later open-loop phases. The label is now "P5: admissible (owner ruling 2026-12-26)". There is no ruling on `rs0` or on a map memory.
+No registered line, result or reading changes. The stored result JSONs keep the old label.

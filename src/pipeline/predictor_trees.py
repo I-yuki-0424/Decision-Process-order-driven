@@ -3,7 +3,7 @@
 numpy / scipy only at import; xgboost is imported inside `fit` and `predict`, so features and plan are testable without it.
 
 X0 = the raw 1345-d observation + one-hot action, stored as uint8 (counts instead of count / 10, light level as round(255 x)).
-X1 = X0 + the cell in front, per-class counts of the view and latch features of the episode (P5-pending: owner ruling needed).
+X1 = X0 + the cell in front, per-class counts of the view and latch features of the episode (P5: admissible (owner ruling 2026-12-26)).
 Matrices are CSR: a zero of a BINARY column is not stored (xgboost "missing", the same partition as 0 for a 0/1 column), a zero
 of any other column is stored, so its splits are the ordinary ordered ones.
 
@@ -23,7 +23,7 @@ from src.pipeline.epa_translog import NB, NCELL, NINT, NINV, NM, NTAIL
 N_ACT = len(ps.ACTIONS)
 NSLOT = NINV + NINT
 MOBS = ("zombie", "cow", "skeleton", "arrow")
-LABEL_X1 = "P5-pending: owner ruling needed"
+LABEL_X1 = "P5: admissible (owner ruling 2026-12-26)"
 REFIT_AT = (50_000, 100_000, 200_000, 300_000, 400_000, 500_000, 600_000, 700_000, 800_000, 900_000)
 NBASE = NCELL * (NB + NM) + NSLOT + NTAIL + N_ACT            # 1362
 NREL = (NB + NM) + (NB + NM)                                  # 42: front cell one-hot, counts of the view

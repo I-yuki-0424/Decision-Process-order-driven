@@ -242,7 +242,7 @@ def predictor_record(arm, policy_record, summary, predictor, provenance, tree=Fa
     if tree:
         predictor["tree_values"] = predictor["params"]
     if arm == "X1":
-        predictor["label"] = "P5-pending: owner ruling needed"
+        predictor["label"] = "P5: admissible (owner ruling 2026-12-26)"
     row = dict(policy_record["per_seed"][0], reward_pct_is=note, predictor_score=summary)
     rec = make_record(f"gru256+ln+skip+tp1+predab_{arm}_diag", policy_record["arm_key"], policy_record["arm_kwargs"], policy_record["config"],
                       [row], "diag", "diag-predictor-ab", policy_record["env_steps_total"],
