@@ -1,12 +1,20 @@
-"""Checks of the RQ learner (src/pipeline/epa_rq.py, TASK-047) on the real environment. Needs craftax. Tiny updates only."""
+"""Checks of the RQ learner (src/pipeline/epa_rq.py, TASK-047) and its run script on the real environment. Needs craftax. Tiny updates only."""
+import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, ".")
+sys.path.insert(0, "scripts")
 import jax  # noqa: E402
 import jax.numpy as jnp  # noqa: E402
 import numpy as np  # noqa: E402
 
+import aggregate_rq  # noqa: E402
+import result_schema  # noqa: E402
+import run_epa_mini  # noqa: E402
+import run_epa_rq  # noqa: E402
 from src.model.epa_policies import GRUArm  # noqa: E402
 from src.pipeline import epa_harness as eh  # noqa: E402
 from src.pipeline import rq_math as rm  # noqa: E402
@@ -297,6 +305,61 @@ class TestConfig(unittest.TestCase):
         for bad in (dict(value_transform="h"), dict(utd=3, batch_seqs=5), dict(seq_stride=5), dict(learn_start=1), dict(reset_at=(1,))):
             with self.assertRaises(ValueError, msg=str(bad)):
                 RQTrainer(TINY._replace(**bad), width=16)
+
+
+class TestRunScript(unittest.TestCase):
+    """scripts/run_epa_rq.py end to end with the tiny settings above (Q5: U=8, no resets, auxiliary), 4 evaluation envs."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.out = os.path.join(cls.tmp.name, "Q5__s7590.json")
+        with mock.patch.object(run_epa_rq, "BASE", TINY), mock.patch.object(run_epa_rq, "WIDTH", 16):
+            run_epa_rq.main(["--config", "Q5", "--steps", str(TINY.total_steps), "--seeds", "7590", "--role", "diag",
+                             "--protocol", "diag-rq-smoke", "--eval-envs", "4", "--out", cls.out])
+        cls.rec = result_schema.load_result(cls.out)
+
+    def test_result_file_is_schema_complete(self):
+        d, r = self.rec, self.rec["per_seed"][0]
+        self.assertEqual(result_schema.validate(d), [])
+        self.assertEqual((d["arm"], d["arm_key"], d["gate_id"], d["gate_eligible"], d["seed_convention"]),
+                         ("gru16+ln+skip+rq_u8+tp1", "rq_gru", None, False, "mlflow_v11"))
+        self.assertEqual((d["env_steps_total"], d["optimizer_steps"], d["update_to_data_ratio"]),
+                         (320, 4 * 16, d["trained_transitions"] / 320))
+        self.assertGreater(d["params_target_copy"], 0)
+        self.assertLessEqual(len(r["learning_curve_return"]), 50)
+        self.assertTrue(np.isfinite([r["reward_pct"], r["score_pct"], r["random_reward_pct"], r["random_score_pct"]]).all())
+
+    def test_every_parameter_has_an_official_name(self):
+        try:
+            import mlflow_ingest
+        except ImportError:
+            self.skipTest("yaml not installed")
+        sch = mlflow_ingest.Schema()
+        sch.params({**self.rec["config"], **self.rec["arm_kwargs"], "reset_at": [1]}, "phase1")
+        self.assertEqual(dict(sch.unknown), {})
+
+    def test_configs_are_the_readme_table_and_are_registered_names(self):
+        self.assertEqual(run_epa_rq.CONFIGS, aggregate_rq.CONFIGS)
+        with open("docs/experiments/MODEL_REGISTRY.yaml", encoding="utf-8") as f:
+            registry = f.read()
+        for name, spec in aggregate_rq.CONFIGS.items():
+            cfg = run_epa_rq.config_of(name, 1_000_000)
+            label = aggregate_rq.label(*spec)
+            self.assertEqual(RQArm(cfg).name, label)
+            self.assertIn(f'arms: ["{label}"]', registry)
+
+    def test_gate_id_is_refused_outside_final_ep_a(self):
+        common = ["--seeds", "7590", "--gate-id", "G1.2", "--out", os.path.join(self.tmp.name, "x.json")]
+        for script, first in ((run_epa_rq, ["--config", "Q1"]), (run_epa_mini, ["--arm", "ppo_gru"])):
+            for extra in (["--role", "tune", "--protocol", "EP-A"], ["--role", "diag", "--protocol", "EP-A"]):
+                argv = first + common + extra
+                with mock.patch.object(sys, "argv", ["x"] + argv), self.assertRaisesRegex(SystemExit, "--gate-id"):
+                    script.main() if script is run_epa_mini else script.main(argv)
+            argv = first + ["--seeds", "1", "--gate-id", "G1.2", "--role", "final", "--protocol", "EP-A-tuning", "--out", "x.json"]
+            with mock.patch.object(sys, "argv", ["x"] + argv), self.assertRaisesRegex(SystemExit, "--gate-id"):
+                script.main() if script is run_epa_mini else script.main(argv)
 
 
 if __name__ == "__main__":
