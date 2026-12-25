@@ -102,6 +102,25 @@ params:
   train.init_params:     {aliases: [init]}                         # BOTSYSTEM GoalWM: offline-pretrained parameter file ('' = none)
   train.poll_seconds:    {aliases: [poll_s]}                       # BOTSYSTEM: server poll interval
   train.serve_batch:     {aliases: [n_max]}                        # BOTSYSTEM: observations per forward pass at most
+  train.seq_len:         {aliases: [seq_len]}                      # RQ (TASK-047): trained steps per replayed sequence
+  train.burn_in:         {aliases: [burn_in]}                      # RQ (TASK-047): burn-in steps before the trained part of a sequence (no gradient)
+  train.seq_stride:      {aliases: [seq_stride]}                   # RQ (TASK-047): replay windows start at multiples of this; one stored GRU state per stride
+  train.nstep:           {aliases: [nstep]}                        # RQ (TASK-047): n of the n-step double-Q target
+  train.value_transform: {aliases: [value_transform]}              # RQ (TASK-047): target scaling of the Q learner; none
+  train.target_ema:      {aliases: [target_ema]}                   # RQ (TASK-047): EMA rate of the target network per optimiser step
+  train.weight_decay:    {aliases: [weight_decay]}                 # RQ (TASK-047): AdamW decay on weight matrices
+  train.adam_eps:        {aliases: [adam_eps]}                     # RQ (TASK-047): Adam epsilon
+  train.learning_rate_final: {aliases: [lr_final]}                  # RQ (TASK-047): learning rate at the last collection
+  train.lr_decay_from:   {aliases: [lr_decay_from]}                # RQ (TASK-047): fraction of the collections at which the linear lr decay starts
+  train.batch_seqs:      {aliases: [batch_seqs]}                   # RQ (TASK-047): sequences per optimiser step
+  train.learn_start:     {aliases: [learn_start]}                  # RQ (TASK-047): collections acting uniformly at random before learning
+  train.temperature_start: {aliases: [temp_start]}                  # RQ (TASK-047): softmax-over-Q temperature at the start of learning
+  train.temperature_final: {aliases: [temp_final]}                  # RQ (TASK-047): final (and evaluation) softmax temperature
+  train.temperature_frac: {aliases: [temp_frac]}                    # RQ (TASK-047): fraction of the collections at which temp_final is reached
+  train.reset_shrink:    {aliases: [reset_shrink]}                 # RQ (TASK-047): torso after a reset = shrink x current + (1 - shrink) x new
+  train.reset_at:        {aliases: [reset_at]}                     # RQ (TASK-047): collections after which the network is reset; absent = no resets
+  train.refresh_every:   {aliases: [refresh_every]}                # RQ (TASK-047): collections between recomputations of the stored GRU states
+  train.update_to_data:  {aliases: [utd]}                          # RQ (TASK-047): trained transitions per newly collected real transition (TASK-047)
   eval.every:            {aliases: [eval_every]}
   eval.cycles:           {aliases: [eval_cycles]}
   eval.windows:          {aliases: [eval_windows]}
