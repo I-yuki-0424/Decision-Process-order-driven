@@ -12,3 +12,5 @@ optax
 pandas
 pyyaml
 requests
+scipy
+xgboost
