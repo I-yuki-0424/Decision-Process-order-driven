@@ -6,7 +6,7 @@
 
 Refits run in order and, per refit, for every arm: fit on the rollouts before the point, score the rollouts up to the next
 point, save <out-dir>/state__<arm>__s<seed>.json. A restart continues after the last saved refit. When all refits of an arm
-are there, <out-dir>/<arm>__s<seed>.json (result schema v2) is written. X1 is P5-pending: owner ruling needed.
+are there, <out-dir>/<arm>__s<seed>.json (result schema v2) is written. X1 is P5: admissible (owner ruling 2026-12-26).
 """
 import argparse
 import json

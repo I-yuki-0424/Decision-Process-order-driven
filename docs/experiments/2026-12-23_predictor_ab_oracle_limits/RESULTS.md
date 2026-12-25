@@ -2,7 +2,7 @@
 
 **Verdict: E3 is NO-GO.** By the pre-registered rule, learned-model imagination is closed for Phase 1 at this compute.
 
-1. **Which predictor?** W2, the small tokenised block-causal model. It meets every line, and so does X1, which needs an owner ruling. X0, W0 and W1 do not (2 seeds).
+1. **Which predictor?** W2, the small tokenised block-causal model. It meets every line, and so does X1 (P5: admissible (owner ruling 2026-12-26)). X0, W0 and W1 do not (2 seeds).
 2. **Is one imagined step enough if everything hard to predict is discarded?** No. The best gated oracle arm reaches 54.36 `reward_pct`; the line is 56.5 (4 seeds). Without the gate, horizon 1 stays below the line too (55.96).
 3. **How accurate must the predictor be?** Not answered. E4 was to run only after a GO. E5 does not show which half of the v2 model loses the gain (2 seeds).
 
@@ -38,7 +38,7 @@ Seed 7400 / 7401, then the mean. The owner's line is the first three metrics; th
 | W1 | 0.879 / 0.879, 0.879 | 0.438 / 0.425, 0.431 | 0.759 / 0.771, 0.765 | 0.815 / 0.822, 0.819 | no | no | **no** |
 | **W2** | 0.995 / 0.995, 0.995 | 0.251 / 0.247, 0.249 | 0.895 / 0.899, 0.897 | 0.993 / 0.993, 0.993 | yes | yes | **yes** |
 | X0 | 0.992 / 0.989, 0.991 | 0.381 / 0.376, 0.379 | 0.889 / 0.892, 0.890 | 0.989 / 0.985, 0.987 | no | yes | **no** |
-| X1 (P5-pending: owner ruling needed) | 0.992 / 0.992, 0.992 | 0.165 / 0.175, 0.170 | 0.891 / 0.895, 0.893 | 0.988 / 0.989, 0.988 | yes | yes | **yes** |
+| X1 [P5: admissible (owner ruling 2026-12-26)] | 0.992 / 0.992, 0.992 | 0.165 / 0.175, 0.170 | 0.891 / 0.895, 0.893 | 0.988 / 0.989, 0.988 | yes | yes | **yes** |
 
 * **The added condition changed no verdict.** Every arm that meets the owner's line also meets it.
 * No arm reaches the accuracy of 0.998 (information only).
@@ -180,6 +180,9 @@ GPU runs do not repeat exactly: the same recipe and seed 7401 gave 48.21 and 48.
 1. **G1.1:** does GRU-TP's pass on the second pre-registered block count?
 2. **P5, `rs0`:** is the rs0 reward coefficient admissible?
 3. **P5, E1 and E3 features:** are the relational features (X1), the map memory (E3 gate) and the latch memory (X1) admissible in a candidate? Not urgent after the NO-GO.
+   *Note 2026-12-26 (owner ruling):* the relational features of X1 (cell in front of the agent, per-class counts of cells in view, latch-style
+   episode memory) are admissible (P5: admissible (owner ruling 2026-12-26)), and X1 is the selected predictor for the later open-loop phases. The E1 reading above (W2 by the
+   registered order) is unchanged. Only the map memory (E3 gate) stays open; `rs0` (item 2) has no ruling. The E3 NO-GO stands.
 4. **Kaggle record:** the repository's `kaggle.json` was replaced on 2026-12-23 and the lane works. The broker record `kaggle/main` was not touched and is still refused until the owner replaces it.
 
 ## Records
