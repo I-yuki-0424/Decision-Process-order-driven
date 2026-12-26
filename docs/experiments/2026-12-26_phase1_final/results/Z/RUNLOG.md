@@ -40,3 +40,7 @@ The difference (7.32 h) also holds kernels of the other tasks that used the seco
 
 * Results and logs: here, and byte-identical in `output/phase1/final_t048/Z/` (LFS).
 * Parameters and `SHA256SUMS`: `output/phase1/final_t048/params/` (LFS, 197 MB); `SHA256SUMS` is also here.
+
+## MLflow
+
+Ingested on 2026-12-27 from the worktree into the store of the main checkout (`ingest --root output output/phase1/final_t048/Z`): 50 runs, 0 unregistered. The two "unsupported" files are `kernel_env_*.json`.
