@@ -57,14 +57,14 @@ Compilation and steady state are separated by the log of every collection and by
 
 Same for all levels: collection 0.31 s; refresh over the full buffer 1.31 s; compilation about 62 s for collection (it compiles twice) and 5-7 s for learning; 139-163 s after training for two evaluations (own and random) with their compilation.
 
-**Projection for one run at 999,424 steps:** 62 s + learning compilation + 244 x 0.31 s + 240 phases + 20 s of refreshes + evaluation. Lower value: one evaluation counted as half of the measured 165 s. Upper value: the full 165 s, plus 10 %.
+**Projection for one run at 999,424 steps:** 62 s + learning compilation + 244 x 0.31 s + 240 phases + 20 s of refreshes + evaluation. Lower value: one evaluation counted as half of the measured 163 s. Upper value: the full 163 s, plus 10 %. (Corrected 2026-12-26 by the audit: was 165 s; the projections do not change.)
 
 | configuration | U | projected min per 1M run | registered estimate |
 |---|---|---|---|
 | Q1, Q3, Q4 | 128 | 31-35 | 66 (46-92) |
 | Q2, Q6, Q7, Q8 | 32 | 11-13 | 20 (15-27) |
 | Q5 | 8 | 6-8 | 9 (8-10) |
-| C0 | - | 7-8 (measured in TASK-046: 430-437 s) | 7 |
+| C0 | - | 7-8 (measured in TASK-046: 400-437 s over four seeds) | 7 |
 
 Resets and the auxiliary were not timed apart. All timings include the auxiliary, so Q4, Q7 and Q8 should not be slower. A reset adds one refresh, about 1 s.
 

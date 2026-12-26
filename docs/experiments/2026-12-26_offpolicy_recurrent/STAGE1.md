@@ -17,6 +17,8 @@ Best configuration by mean `reward_pct` over seeds 7500-7501: **Q2** (`gru256+ln
 
 The control C0 (GRU-TP, same seeds and lane) has 49.467 / 20.582. No stage 2, no final block, no job files: later tasks of the plan record "not run".
 
+The score line 16.77 is `MFRL_best`, Dedieu et al. 2025, arXiv 2502.01591v3, Table 1. It uses the image observation, ours is symbolic.
+
 ## Every seed
 
 999,424 env steps per run, 256 evaluation episodes, test seed = train seed. Wall s is the run's own `wall_seconds`.
@@ -117,7 +119,7 @@ Suggested: the auxiliary helps (all six per-seed reward_pct differences are posi
 
 * Not "replay cannot reach G1.2": this covers this learner, these untuned settings and U <= 128.
 * Not "PPO is better than off-policy learning": learner, compute, batch size and target rule all differ. RQ had 8 to 128 trained transitions per real one against C0's 4.
-* Stage 2 did not run, so 2-seed means are all there is. The gap of the best configuration to the 54.0 line (17.6 reward_pct) is large against the single-run noise recorded in `STATE.yaml` (about 10-20 between seeds of one config in earlier lanes).
+* Stage 2 did not run, so 2-seed means are all there is. The gap of the best configuration to the 54.0 line is 17.6 reward_pct; the two seeds of a configuration differ by at most 1.85 here. (Corrected 2026-12-26 by the audit: the text called the gap large against the 10-20 between seeds that `STATE.yaml` records for older arms. 17.6 lies inside that range.)
 
 ## Left undone
 
