@@ -191,3 +191,78 @@ C0 on the same seeds. It uses the simulator as model: an upper-bound control, ne
 * All arms and parameters are already in `MODEL_REGISTRY.yaml` and `MLFLOW_PARAM_NAMES.yaml`.
 
 ## Amendments
+
+### Amendment 1 (2026-12-26, before any rerun): reruns of non-conforming secondary results
+
+Source: [RERUN_LIST.md](../../Latex/phase1_interim/evidence/RERUN_LIST.md). 38 runs of 1M steps in two GPU kernels, `t048-r1` and `t048-r2`. No rerun has started when this is written.
+
+**Why.** Every TASK-041 file fails the audit because its evaluator commit is `unknown`. `F_sim_modelv3` (TASK-044) passes on its own, but was compared with TASK-041 cells. The new files record the evaluator commit and the saved parameters, and all arms are on one lane.
+
+| kernel | arm | seeds | old files | old mean `reward_pct` / `score_pct` | why rerun | comparison it serves |
+|---|---|---|---|---|---|---|
+| r1 | C0, GRU-TP control | 7100-7103 | [S1](../2026-11-25_dyna_g12/results/S1) | 48.76 / 19.65 | evaluator commit unknown | control of every arm below; lane check (7100-7101) |
+| r1 | L1, learned model v1 | 7100-7103 | [S1](../2026-11-25_dyna_g12/results/S1) | 37.81 / 10.50 | same | L1 - C0: the learned model costs reward |
+| r1 | L2, learned model v2 | 7100-7103 | [S2](../2026-11-25_dyna_g12/results/S2) | 43.71 / 13.62 | same | L2 - C0: best learned arm |
+| r1 | L3, as L2, horizon 4 | 7100-7103 | [S3](../2026-11-25_dyna_g12/results/S3) | 43.68 / 13.90 | same | L3 - C0 and L3 - L2: does a shorter horizon repair it |
+| r1 | L4, as L2, reads the GRU state | 7100-7103 | [S4](../2026-11-25_dyna_g12/results/S4) | 41.80 / 13.17 | same | L4 - C0 and L4 - L2: does the agent's state repair it |
+| r2 | O1, simulator as model, 1:1 | 7100-7103 | [S1](../2026-11-25_dyna_g12/results/S1) | 56.90 / 23.99 | same | O1 - C0: upper bound of the update |
+| r2 | O2, simulator as model, 2:1 | 7100-7103 | [S2](../2026-11-25_dyna_g12/results/S2) | 60.53 / 28.35 | same | O2 - C0 and O2 - O1: upper bound with more imagined data |
+| r2 | F_sim_sim | 7100-7101 | [F](../2026-11-25_dyna_g12/results/F) | 55.53 / 22.86 | same | factorial; lane check of section 3 |
+| r2 | F_sim_model | 7100-7101 | [F](../2026-11-25_dyna_g12/results/F) | 41.57 / 12.77 | same | factorial: cost of the learned reward |
+| r2 | F_model_sim | 7100-7101 | [F](../2026-11-25_dyna_g12/results/F) | 49.83 / 18.24 | same | factorial: cost of the learned observation |
+| r2 | F_model_model | 7100-7101 | [F](../2026-11-25_dyna_g12/results/F) | 43.24 / 12.60 | same | factorial: both learned |
+| r2 | F_sim_modelv3 (TASK-044) | 7100-7101 | [reward_memory](../2026-12-22_reward_memory/results) | 46.93 / 13.93 | its comparison cells fail | against F_sim_model and F_sim_sim: does episode memory repair the reward model |
+
+These are all entries of RERUN_LIST.md except X0 and X1 on seeds 7400-7401, which section 2 already runs.
+
+**Rules for every arm**
+
+* **Same seed, role, protocol, config, `arm_kwargs`, `dyna_kwargs`, evaluation seed and seed convention as the old file of that arm and seed.** `make_jobs.py` reads them from that file, parses the command back and stops on any difference.
+* **Both old and new values are reported, seed by seed. The paper uses the new value**, whichever way it moves. If a new value no longer supports a claim, the claim is changed or dropped.
+* **All paired comparisons use the rerun C0** on the same seeds, never the C0 of TASK-041 or TASK-044. Arms with two seeds are paired with C0 on 7100-7101. Differences are descriptive; with 2 seeds they are suggestive only.
+* **Failure rule: section 5.** A crash before the evaluation is repeated once on the same seed and recorded. After a second crash there is no replacement seed: the arm is reported with the seeds it has, without the old value in the gap. A finished run is not repeated.
+* **No decision is reopened.** Role `tune`, no gate id. The qualification line 56.5 of TASK-041 is not applied again, no arm is selected, E3 stays NO-GO.
+* **O1, O2 and all F cells use the simulator.** They keep `oracle-upper-bound` and `oracle-diag-factorial`, and are never gate evidence. No `rs0` arm is rerun (`rew_small` is 1 in all 38 configs).
+
+**What differs from the old runs**
+
+| | old | rerun |
+|---|---|---|
+| GPU | RTX 3060 Ti (PC) | Tesla T4 (Kaggle) |
+| XLA flags | L2, L3, L4, all F cells and F_sim_modelv3: `--xla_gpu_autotune_level=0`. C0, L1, O1, O2: none | none, for all arms |
+| packages | craftax 1.7.0, jax 0.12.1, flax 0.12.12, optax 0.2.9, numpy 2.5.5 | same |
+
+* So an old-new difference mixes lane, XLA flags (for the arms named) and GPU nondeterminism. It is not a measurement of any one of them. The same C0 on the same PC gave 48.74 and 50.36 on seed 7100.
+* The reading of `F_sim_sim` for the lane question is the one of section 3, unchanged. Its old runs had the flag and the old C0 had not, so "the lanes differ" there includes the flag.
+
+**Code since the old commits.** `epa_harness.py`, `epa_policies.py` and `craftax_env_adapter.py` are unchanged since `b29e33a`, the oldest one. Changes that touch these arms are in `src/pipeline/epa_dyna.py` and the runner:
+
+| commit | change | effect on the arms |
+|---|---|---|
+| `95d2708` | held-out model diagnostics (`dyna_diag`) | L1 and O1 files get more fields; training unchanged |
+| `16ce374` | `im_mode`, default off | none |
+| `7798db8` | model v2 (`wm_version=2`) | none on L1, O1; defines L2, L3 (O2 also ran on it) |
+| `ad0744c` | `wm_cond`, default off | none on L2, L3; defines L4 |
+| `5aab350` | `--dyna hybrid` | none on L1-L4, O1, O2; defines the F cells |
+| `6f46625` | reward model v3 with memory | none on v1, v2; defines F_sim_modelv3 |
+| `972a6db` | `im_gate`, weighted imagined loss, default off | none |
+| `e1e53a8` | `simvec`, `simmap` observation sources | none on `sim`, `model` |
+| `c746d5a` | refactoring for the W2 runner | none |
+| `da89c6f`, `d1ef88d`, `b7b45ba`, `5b049cf` | runner: replay option, `schema_version`, `--gate-id`, `--save-params` also for Dyna | more fields and a parameter file; training unchanged |
+
+* Checked on the CPU on 2026-12-26 with a small network and batch: for each of the 11 Dyna arms, the module at the commit of the old run against today's. O2, L2-L4, all F cells and F_sim_modelv3 give **the same lowered XLA program**. L1 and O1 do not, because of the
+  added statistics, but their **policy parameters after 3 updates are bit-identical**. The bit-identity tests in `tests/test_epa_dyna.py` pass.
+
+**Compute.** Expected seconds per run: 450 for C0, 950 for the others.
+
+| kernel | runs | session hours on 2 x T4 |
+|---|---|---|
+| `t048-r1` | 20 | 2.4 |
+| `t048-r2` | 18 | 2.4 |
+
+* With 0.1 h setup this is 4.8 h. Section 4 already holds 0.4 h of it (lane rerun), so **the whole task is about 13.4 h** against about 27.5 h expected to be left. This is a projection: `SMOKE.md` was not merged when this was written. If its measured times are higher, the sum is made
+  again before the first push, and the quota rule of section 4 applies.
+* C0 and the arms of r2 run in different kernels, as the halves of block Z do. **Both kernels are built from the same pushed, clean commit.** At most two GPU kernels run at once.
+* Jobs are ordered by seed, so a kernel that is cut short leaves complete seeds first.
+
+**Files.** `jobs/t048-r1.json`, `jobs/t048-r2.json`, now also written by `make_jobs.py` without options. Results go to `results/RERUN/` under the names of the old files (`C0__s7100.json`, ...); the old files are not touched.
