@@ -123,4 +123,4 @@ Suggested: the auxiliary helps (all six per-seed reward_pct differences are posi
 
 ## Left undone
 
-* The results are not ingested into MLflow and have no LFS copies in `output/phase1/rq_t047/`.
+* The results are not ingested into MLflow and have no LFS copies in `output/phase1/rq_t047/`. (Update 2026-12-26, close-out: both are done. The six files of Q4, Q7 and Q8 had in fact been ingested already, under wrong source keys; see RESULTS.md, "Failures, amendments, deviations".)

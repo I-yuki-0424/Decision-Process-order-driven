@@ -81,7 +81,7 @@ in `ARM_BUILDERS`, but RQ has its own runner, and the recomputed hashes match.
 
 * **The control's runner was not "unchanged"** as README section 4 says. `b7b45ba` added the option `--gate-id` to `run_epa_mini.py` before any run, without an amendment. The diff only checks and records that option; it cannot affect training or evaluation.
 * **No quota amendment was needed**, but the order "project before looking at the scores" cannot be proved: projection and first scores are in one commit. Nothing was dropped, so it had no effect.
-* **MLflow and the LFS copies are missing**, as STAGE1.md says. The project rules ask for the ingest after every run.
+* **MLflow and the LFS copies are missing**, as STAGE1.md says. The project rules ask for the ingest after every run. (Update 2026-12-26, after the audit: both were done at close-out. Six files had already been ingested under wrong source keys, which this audit did not see; see RESULTS.md.)
 
 ## Numbers in the reports
 

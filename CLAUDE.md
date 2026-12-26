@@ -52,6 +52,7 @@ Local MLflow (SQLite `mlflow_local/`, gitignored) indexes result files; the file
 - **Pitfalls (a past mistake left Phase-1 results invisible):**
   - `mlflow_local/` is gitignored, so a store built in a worktree or another checkout does not exist elsewhere. After producing or pulling results, run the ingest **in the checkout being used** (`output/` must be smudged LFS, not pointers) and confirm with `mlflow_report.py summary`. A STATE.yaml "backfilled" note is not proof the store exists here.
   - Always pass the store explicitly: `mlflow ui --backend-store-uri sqlite:///mlflow_local/mlflow.db`. A bare `mlflow ...` or `sqlite:///mlflow.db` uses/creates an empty `./mlflow.db` at the repo root (gitignored) and looks like "nothing was recorded". Never ingest into it.
+  - Ingest result files from `output/` with `--root output` (`bash scripts/mlflow_env.sh ingest --root output output/phase1/<dir>`), not from `docs/experiments/*/results/`. Another root gives other source keys, so the same file is stored twice (TASK-20261226-047).
   - New result arms: register them in `MODEL_REGISTRY.yaml` (provisional) before ingesting; check `summary` shows no `UNREGISTERED` phase-1 rows. Registry edits need `rm -rf mlflow_local` + re-ingest.
   - In pandas aggregation code (`mlflow_report.py`), use `groupby(..., dropna=False)`: arms lack some param columns (e.g. ChunkPPO has no `train.rollout_length`), and the default silently drops those rows. After changing the report, check every arm in the registry appears (compare the run count per `model_id` with the table).
 - On the VPS the bare Python has no numpy/mlflow: use `bash scripts/mlflow_env.sh ingest|report|test ...` (runs the same scripts in a container against the main checkout's store). Never rebuild the store from scratch there: the `side-botsystem` runs have no source files on the VPS. Store contents as of 2026-12-23: `docs/experiments/2026-12-22_phase1_recovery/MLFLOW_STATE.md`.
@@ -84,6 +85,13 @@ python scripts/pre_commit_ban_check.py                                          
 python -m src.main                                   # synthetic DecisionProcessEnv train/eval demo
 python run_standalone.py                             # Craftax-Classic benchmark suite (writes output/)
 docker compose -f docker/compose.yaml up --build     # CUDA 12 + JAX container, runs run_standalone.py
+```
+
+Tests that need jax and craftax on the VPS run in the existing volume `dpod-cpu-venv` (865 MB, CPU only, the pins of the PC and Kaggle lanes; how to recreate it: message of commit `2d7cecc`). Tests only, no training:
+
+```bash
+docker run --rm --cpus 2 --memory 12g -e JAX_PLATFORMS=cpu -v dpod-cpu-venv:/venv:ro -v "$PWD":/w -w /w python:3.12-slim \
+  /venv/bin/python -m unittest tests.test_rq_math
 ```
 
 Dependencies (see `docker/Dockerfile`): `jax[cuda12]`, `flax`, `optax`, `gymnax`, `craftax`, `matplotlib`, `numpy`, `pandas`, and `kaggle`.
