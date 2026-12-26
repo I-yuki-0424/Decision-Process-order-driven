@@ -1,3 +1,103 @@
 % Numbers: numbers/01_question_rules.json (rules: numbers/README.md)
 \section{Question and rules}\label{sec:question}
-\emph{Stub.}
+
+\subsection{The question}
+Can an agent that chooses its actions one at a time surpass published pure reinforcement learning (RL) on Craftax-Classic after
+one million environment steps, without a larger model? This is the question of Phase~1 of our project. ``Pure RL'' means a policy
+trained from its own experience, without a learned world model. Later phases, on models that commit to several actions at once, are
+not part of this paper.
+
+Craftax-Classic \citep{matthews2024craftax} is a fast reimplementation of the survival game Crafter \citep{hafner2021crafter}.
+The agent gathers resources, makes tools, eats, drinks, sleeps and fights. An episode can unlock 22 achievements, such as
+\texttt{collect\_wood} or \texttt{make\_iron\_pickaxe}. The reward is $+1$ for each achievement unlocked for the first time
+in the episode, plus a small term for gained or lost health.
+
+\paragraph{The main caveat.} The published reference agents see an \emph{image} of $63\times63$ pixels. Our agents see the
+\emph{symbolic} observation of the same environment, a vector of 1345 numbers that states the content of each visible cell. The task and the number of steps are
+the same, but the input is not, and the symbolic input may be easier. A comparison with a reference value in this paper is
+therefore a comparison with a published number, not a controlled comparison of two methods. We chose the symbolic input because training on
+images was not feasible with our compute.
+
+\subsection{Metrics}
+Both metrics come from the achievements that the agent unlocks in evaluation episodes, not from the environment return. Let $E$ be
+the number of evaluation episodes, $n_e$ the number of distinct achievements unlocked in episode $e$, and $s_i$ the percentage (from 0 to 100) of
+episodes in which achievement $i$ was unlocked. Then
+\begin{align}
+\texttt{reward\_pct} &= \frac{100}{E}\sum_{e=1}^{E}\frac{n_e}{22} \;=\; \frac{1}{22}\sum_{i=1}^{22}s_i, \label{eq:reward}\\
+\texttt{score\_pct} &= \exp\Bigl(\frac{1}{22}\sum_{i=1}^{22}\ln(1+s_i)\Bigr)-1. \label{eq:score}
+\end{align}
+We call them \emph{reward} and \emph{score}. The score is the one defined for Crafter \citep{hafner2021crafter}. It is a geometric mean, so
+it gives rare achievements more weight than the reward does. Both definitions are those of the reference paper
+\citep{dedieu2025improving}. The health term of the environment reward enters neither.
+
+\subsection{Protocol EP-A}
+Only results under one protocol, EP-A, may be set against the references:
+\begin{itemize}
+\item \textbf{Environment:} Craftax-Classic with its default episode length, reward and dynamics.
+\item \textbf{Input:} one declared observation type. The policy may use only this observation and the agent's own past observations and actions.
+\item \textbf{Budget:} at most one million environment steps per training run. Every step in every copy of the environment counts, including steps
+  taken only to train an auxiliary model. Evaluation steps do not count and are never used for training or selection.
+\item \textbf{Seeds:} 10 independent training runs, all listed.
+\item \textbf{Evaluation:} the final parameters only, with actions sampled from the policy, on the first episode of at least 256 fresh environments per seed.
+\item \textbf{Tuning:} on seeds that are not used for evaluation, with the same tuning budget for the baseline and the proposed model. We did not
+  meet the second half of this rule (Section~\ref{sec:methods-stats}).
+\item \textbf{Parameters:} we report all trained parameters (\texttt{params\_total}) and those needed to choose actions
+  (\texttt{params\_deployed}). Gates use the total.
+\end{itemize}
+A second protocol, EP-B, with a reduced observation and shorter episodes, exists for internal screening only. Its numbers are never compared with
+published ones.
+
+\subsection{Gates and reference values}
+Phase~1 has three gates under EP-A. Their thresholds were fixed before the first gate run. The reference values are quoted from Table~1 of
+\citet{dedieu2025improving}: two pure-RL agents, trained for one million steps on the image observation, with mean and standard error over 10 seeds.
+Table~\ref{tab:references} lists them with the identifiers that we use throughout. Both were measured on Craftax-Classic itself, not on Crafter.
+\texttt{MFRL\_4M\_reimpl} is that paper's reimplementation of the baseline of \citet{moon2023achievement}; \texttt{MFRL\_best} is its best agent
+without a world model.
+
+\begin{table}[htbp]
+\centering
+\caption{Reference values, quoted from \citet{dedieu2025improving}, Table~1 (mean $\pm$ standard error, 10 seeds, image observation).}
+\label{tab:references}
+\begin{tabular}{lrrr}
+\toprule
+Source id & Reward (\%) & Score (\%) & Parameters \\
+\midrule
+\texttt{MFRL\_4M\_reimpl} & $\dpRefMfrlReimplReward \pm \dpRefMfrlReimplRewardSe$ & $\dpRefMfrlReimplScore \pm \dpRefMfrlReimplScoreSe$ & \dpRefMfrlReimplParams \\
+\texttt{MFRL\_best} & $\dpRefMfrlBestReward \pm \dpRefMfrlBestRewardSe$ & $\dpRefMfrlBestScore \pm \dpRefMfrlBestScoreSe$ & \dpRefMfrlBestParams \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To \emph{surpass} a reference means that our mean minus two standard errors (SE), over 10 seeds, is above the reference mean on both metrics.
+The SE of the reference itself does not enter this rule.
+\begin{description}
+\item[G1.0, calibration.] Our own pure-RL baseline reaches at least $\dpRulesCalibFactor$ times \texttt{MFRL\_4M\_reimpl}: a mean reward of at least
+  \dpGateCalibReward\,\% and a mean score of at least \dpGateCalibScore\,\%. If it does not, no comparison of Phase~1 is valid. The factor is our choice.
+\item[G1.1.] Surpass \texttt{MFRL\_4M\_reimpl} (\dpRefMfrlReimplReward\,\% reward, \dpRefMfrlReimplScore\,\% score) with at most
+  \dpRulesParamLimit{} trained parameters.
+\item[G1.2.] Surpass \texttt{MFRL\_best} (\dpRefMfrlBestReward\,\% reward, \dpRefMfrlBestScore\,\% score). The parameter count is reported but
+  not limited. Phase~1 closes only if this gate passes as well.
+\end{description}
+
+\subsection{What is not allowed}
+Twelve rules, P1 to P12, apply to every gate run. In short:
+\begin{description}
+\item[P1, P2] Every number comes from an executed run. Untrained weights are never presented as trained.
+\item[P3, P4] The agent has no access to the simulator when it acts. Auxiliary models learn only from transitions that the agent executed, never from
+  simulated alternatives. Arms that break this rule on purpose are called \emph{oracle} arms. They serve as upper bounds and never count toward a gate.
+\item[P5] No hand-written knowledge of the game: no achievement hierarchy, no table of recipes, no reward shaping.
+\item[P6, P7] No results from before a fix of the evaluator (it had credited achievements of the next episode), and no mixing of protocols.
+\item[P8] No training, tuning or selection on evaluation seeds. No best seed is picked.
+\item[P9] Equal tuning effort for baseline and proposed model.
+\item[P10, P11] All environment steps and all trained parameters are counted.
+\item[P12] Published numbers are quoted with their source and caveats.
+\end{description}
+Section~\ref{sec:deviations} lists where we fell short of these rules.
+
+\subsection{Pre-registration}
+For each final block of runs we wrote down the arms, seeds, metrics and decision rules before the block ran, and committed the text to the project's repository. Later changes are
+dated amendments; the original text stays. A negative or failed result is reported like any other, and no seed is replaced.
+
+This practice has limits. The only time stamp is the history of our own repository, not a public registry. Amendments could add arms after earlier results
+were known, and some did (Section~\ref{sec:arms}). The last block, called block~Z, is registered as a single use of ten seeds that no earlier run had used. Its registration also states what
+we expected: that G1.2 would fail. Block~Z is not the first attempt at G1.1: the same arm had run in eight earlier blocks of ten seeds.
