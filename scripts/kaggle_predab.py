@@ -1,25 +1,32 @@
 """TASK-046 (k1): run an explicit list of jobs (scripts/run_epa_mini.py command lines) on a private Kaggle 2 x T4 kernel
-with the PC lane's package versions. Standard library only (the VPS python has no numpy).
+(or, with --lane cpu, a CPU-only kernel) with the PC lane's package versions. Standard library only (the VPS python has no numpy).
 
   python3 scripts/kaggle_predab.py build --kernel t046-a --jobs FILE.json     # writes kaggle_kernel_t046/t046-a/
   #   build ... --kernel-source USER/SLUG (repeatable): mount that kernel's output under /kaggle/input
+  #   build ... --lane cpu: no GPU, JAX_PLATFORMS=cpu, xgboost-cpu installed, one job at a time (default --lane gpu)
   python3 scripts/kaggle_predab.py push --kernel t046-a
   python3 scripts/kaggle_predab.py wait --kernel t046-a [--limit-min 720]     # one status check per minute; exit 0 complete, 1 error, 2 time limit
   python3 scripts/kaggle_predab.py status --kernel t046-a
-  python3 scripts/kaggle_predab.py fetch --kernel t046-a DIR                  # result JSONs + logs -> DIR; lists missing ones (exit 1)
+  python3 scripts/kaggle_predab.py fetch --kernel t046-a DIR                  # results, logs, params -> DIR; lists missing ones (exit 1)
 
 FILE.json: a list of {"name", "cmd", "out", "sec", "env"}. cmd = ["python", "scripts/x.py", ..., "--out", "-"]; the --out value
-is replaced by `out` (relative path). sec = expected seconds (a job is skipped when 1.5 x sec would pass the 11 h limit).
+is replaced by `out` (relative path). A script that names its own files uses "--out-dir", "<relative dir>" in cmd and, instead of `out`,
+"outs": the list of files it must leave there, written like `out`, i.e. including the directory (["trees/X0__s7400.json", ...]). sec = expected seconds (a job is skipped when 1.5 x sec would pass the 11 h limit).
 env = extra variables (optional). One job per GPU at a time. The kernel embeds src/**/*.py and the scripts named by the jobs
-(plus sibling scripts they import) from the committed tree; uncommitted changes in src/ or scripts/ are refused.
+(plus sibling scripts they import) from the committed tree; uncommitted changes in src/ or scripts/ are refused, and so
+is a HEAD that no branch on origin contains.
+`--save-params <relative dir>` in cmd: fetch copies the saved parameters to DIR/params/ and writes DIR/params/SHA256SUMS over every file
+there. Every kernel records its Kaggle image, packages, GPU driver and CPU: fetch stores that as DIR/logs/kernel_env_<kernel>.json.
 
 The Kaggle CLI runs in Docker (volume dpod-kaggle-venv). The credential is kaggle.json of the MAIN checkout (worktrees have
 none), mounted read-only; it never enters a kernel. CLI 1.7.4.5 does not send `machine_shape`: the GPU is Kaggle's default,
-and the kernel aborts unless it got two T4.
+and a gpu kernel aborts unless it got two T4.
 """
 import argparse
 import ast
 import base64
+import glob
+import hashlib
 import json
 import os
 import re
@@ -36,6 +43,8 @@ RESULTS = "/tmp/results"   # inside the kernel; packed into one bundle so the CL
 PINS = {"jax": "0.12.1", "jaxlib": "0.12.1", "jax-cuda12-plugin": "0.12.1", "flax": "0.12.12", "optax": "0.2.9",
         "craftax": "1.7.0", "numpy": "2.5.5"}   # PC lane (scripts/pc/dpod_pc.sh); numpy 2.5.5 needs Python >= 3.12
 INSTALL = ["jax[cuda12]==" + PINS["jax"]] + [f"{p}=={PINS[p]}" for p in ("flax", "optax", "craftax", "numpy")]
+CPU_PINS = {**{p: v for p, v in PINS.items() if p != "jax-cuda12-plugin"}, "xgboost-cpu": "3.5.0"}   # --lane cpu
+CPU_INSTALL = [f"{p}=={v}" for p, v in CPU_PINS.items()]
 RESERVED_ENV = {"GIT_COMMIT", "GIT_DIRTY", "EVALUATOR_COMMIT", "KAGGLE_RUN", "CUDA_VISIBLE_DEVICES",
                 "XLA_PYTHON_CLIENT_PREALLOCATE", "PYTHONUNBUFFERED"}
 
@@ -44,6 +53,8 @@ import os, subprocess, sys
 print("kaggle python", sys.version.split()[0], flush=True)
 ENV = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME", "MPLBACKEND")}
 ENV.update(PYTHONUNBUFFERED="1", XLA_PYTHON_CLIENT_PREALLOCATE="false")
+if LANE == "cpu":
+    ENV["JAX_PLATFORMS"] = "cpu"
 VPY = "/tmp/venv/bin/python"
 def sh(*c, cwd=None):   # RuntimeError, not SystemExit: a failed cell must end the kernel with status "error"
     p = subprocess.Popen(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=ENV, cwd=cwd)
@@ -54,6 +65,45 @@ def sh(*c, cwd=None):   # RuntimeError, not SystemExit: a failed cell must end t
 sh(sys.executable, "-m", "pip", "install", "-q", "uv")
 sh(sys.executable, "-m", "uv", "venv", "--python", "3.12", "/tmp/venv")
 sh(sys.executable, "-m", "uv", "pip", "install", "--python", VPY, *INSTALL)
+FREEZE = [sys.executable, "-m", "uv", "pip", "freeze", "--python", VPY]
+'''
+
+# Kaggle's docker-python image sets BUILD_DATE and GIT_COMMIT and writes /etc/git_commit and /etc/build_date. Values are taken from a fixed
+# list only, because the environment also holds access tokens; of the other KAGGLE* variables only the names are kept.
+ENV_CELL = r'''
+import json, os, platform, re, subprocess
+def text(path):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return None
+def output(*c):
+    try:
+        return subprocess.run(c, capture_output=True, text=True, check=True, env=ENV).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+image_env = {k: os.environ[k] for k in ("KAGGLE_DOCKER_IMAGE", "BUILD_DATE", "GIT_COMMIT", "KAGGLE_KERNEL_RUN_TYPE") if os.environ.get(k)}
+image_files = {p: text(p) for p in ("/etc/git_commit", "/etc/build_date") if text(p)}
+sources = [("KAGGLE_DOCKER_IMAGE", image_env), ("/etc/git_commit", image_files), ("GIT_COMMIT", image_env)]
+source = next((k for k, d in sources if k in d), None)
+smi = output("nvidia-smi")
+gpus = [l.split(", ") for l in output("nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader").splitlines() if l]
+cuda = re.search(r"CUDA Version:\s*([0-9.]+)", smi)
+info = dict(kernel=KERNEL, lane=LANE, code_commit=COMMIT, image_id=next((d[source] for k, d in sources if k == source), None),
+            image_id_source=source, image_env=image_env, image_files=image_files,
+            kaggle_variable_names=sorted(k for k in os.environ if k.startswith("KAGGLE")), os_release=text("/etc/os-release"),
+            kaggle_python=platform.python_version(), python=output(VPY, "-c", "import platform; print(platform.python_version())").strip(),
+            pip_freeze=output(*FREEZE).splitlines(), gpu_names=[g[0] for g in gpus], nvidia_driver=gpus[0][1] if gpus else None,
+            cuda_version=cuda.group(1) if cuda else None,
+            cpu_model=next((l.split(":", 1)[1].strip() for l in (text("/proc/cpuinfo") or "").splitlines() if l.startswith("model name")), None),
+            cpu_count=os.cpu_count())
+os.makedirs(RESULTS, exist_ok=True)
+with open(RESULTS + "/kernel_env.json", "w") as f:
+    json.dump(info, f, indent=1)
+print("kernel_env", {k: v for k, v in info.items() if k not in ("pip_freeze", "os_release")}, flush=True)
+if not info["pip_freeze"]:
+    raise RuntimeError("no package list of the job venv")
 '''
 
 CHECK = r'''
@@ -67,7 +117,10 @@ print("venv python", platform.python_version(), "versions", got, "backend", jax.
 bad = {p: (want[p], got[p]) for p in want if want[p] != got[p]}
 if bad:
     sys.exit(f"abort: imported versions differ (wanted, got): {bad}")
-if jax.default_backend() != "gpu" or len(devs) != 2 or any("T4" not in d for d in devs):
+if sys.argv[2] == "cpu":
+    if jax.default_backend() != "cpu":
+        sys.exit(f"abort: need the cpu backend, got {jax.default_backend()} {devs}")
+elif jax.default_backend() != "gpu" or len(devs) != 2 or any("T4" not in d for d in devs):
     sys.exit(f"abort: need 2 x T4, got {jax.default_backend()} {devs}")
 '''
 
@@ -103,34 +156,80 @@ def from_source(path, name):
     die(f"{name} not found in {path}")
 
 
+def parents(path):
+    """Every directory above a relative path: a/b/c.json -> a/b, a."""
+    while path := os.path.dirname(path):
+        yield path
+
+
 def is_rel(path):
     return bool(path) and not os.path.isabs(path) and ".." not in path.split("/")
+
+
+def is_pushed():
+    """True if a branch that exists on origin now contains HEAD. All branches are fetched: this checkout may track only some."""
+    git("fetch", "--quiet", "origin", "+refs/heads/*:refs/remotes/origin/*")
+    live = {line.split("\trefs/heads/", 1)[1] for line in git("ls-remote", "--heads", "origin").decode().splitlines()}
+    have = git("branch", "-r", "--contains", "HEAD", "--format=%(refname)").decode().split()
+    return any(ref.removeprefix("refs/remotes/origin/") in live for ref in have if ref.startswith("refs/remotes/origin/"))
+
+
+def job_outs(job):
+    """Expected result files of a job, relative to the result root."""
+    return job["outs"] if "outs" in job else [job["out"]]
+
+
+def params_stem(out):
+    base = os.path.basename(out)
+    return base[:-5] if base.endswith(".json") else base
 
 
 def load_jobs(path):
     jobs = json.load(open(path, encoding="utf-8"))
     if not isinstance(jobs, list) or not jobs:
         die("the job file must be a non-empty list")
-    names, outs = set(), set()
+    names, outs, stems = set(), set(), set()
     for j in jobs:
         name = j.get("name", "")
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name) or name in names:
             die(f"job name {name!r}: unique, letters digits . _ -")
-        cmd, out, env = j.get("cmd"), j.get("out", ""), j.setdefault("env", {})
+        cmd, env = j.get("cmd"), j.setdefault("env", {})
         if not (isinstance(cmd, list) and all(isinstance(c, str) for c in cmd) and len(cmd) > 2 and cmd[0] == "python"
                 and cmd[1].startswith("scripts/") and is_rel(cmd[1])):
             die(f"{name}: cmd must be ['python', 'scripts/<x>.py', ...]")
-        if "--out" not in cmd[:-1]:
-            die(f"{name}: cmd needs '--out <placeholder>'")
-        if not is_rel(out) or out in outs:
-            die(f"{name}: out must be a unique relative path")
+        if ("--out" in cmd) == ("--out-dir" in cmd) or ("out" in j) == ("outs" in j) or ("--out-dir" in cmd) != ("outs" in j):
+            die(f"{name}: use either '--out <placeholder>' with out, or '--out-dir <relative dir>' with outs")
+        flag = "--out-dir" if "outs" in j else "--out"
+        if flag == cmd[-1] or cmd.count(flag) != 1:
+            die(f"{name}: cmd needs '{flag} <value>' once")
+        files = job_outs(j)
+        if not isinstance(files, list) or not files or not all(isinstance(f, str) for f in files):
+            die(f"{name}: outs must be a non-empty list of files")
+        for out in files:
+            if not is_rel(out) or os.path.normpath(out) in outs:
+                die(f"{name}: out must be a unique relative path ({out!r})")
+            outs.add(os.path.normpath(out))
+        if "outs" in j:
+            d = cmd[cmd.index("--out-dir") + 1]
+            if not is_rel(d):
+                die(f"{name}: --out-dir must be a relative directory")
+            for out in files:
+                if os.path.normpath(d) not in (".", *parents(os.path.normpath(out))):
+                    die(f"{name}: {out!r} in outs is not inside --out-dir {d!r} (outs include the directory)")
+        if "--save-params" in cmd:
+            i = cmd.index("--save-params") + 1
+            if i == len(cmd) or not is_rel(cmd[i]):
+                die(f"{name}: --save-params must be a relative directory")
+            for stem in map(params_stem, files):   # fetch puts all parameter files into one directory
+                if stem in stems:
+                    die(f"{name}: two jobs with --save-params have the result file name {stem!r}")
+                stems.add(stem)
         if not isinstance(j.get("sec"), (int, float)):
             die(f"{name}: sec (expected seconds) is missing")
         bad = [k for k, v in env.items() if k in RESERVED_ENV or k.startswith("KAGGLE") or not isinstance(v, str)]
         if bad:
             die(f"{name}: env keys {bad} are reserved or not strings")
         names.add(name)
-        outs.add(out)
     return jobs
 
 
@@ -152,17 +251,17 @@ def embedded_files(jobs):
     return files
 
 
-def build(kernel, jobs_file, kernel_sources=()):
+def build(kernel, jobs_file, kernel_sources=(), lane="gpu"):
     if git("status", "--porcelain", "--untracked-files=all", "--", "src", "scripts").strip():
         die("uncommitted changes in src/ or scripts/: commit first")
+    if not is_pushed():
+        die("HEAD is not contained in any branch on origin: push first, so that the recorded commit can be found again")
     prov = from_source("scripts/run_phase1_recipe_sweep.py", "host_provenance")()
     prov["GIT_DIRTY"] = "0"   # src/ and scripts/ are clean (checked above) and the files come from HEAD
     jobs = load_jobs(jobs_file)
     for j in jobs:
-        if "--save-params" in j["cmd"][:-1]:
+        if "--save-params" in j["cmd"]:
             i = j["cmd"].index("--save-params") + 1
-            if not is_rel(j["cmd"][i]):
-                die(f"{j['name']}: --save-params must be a relative directory")
             j["cmd"][i] = f"{RESULTS}/{j['cmd'][i]}"
         j["env"] = {**j["env"], **prov, "KAGGLE_RUN": kernel}
     files = embedded_files(jobs)
@@ -174,21 +273,25 @@ def build(kernel, jobs_file, kernel_sources=()):
     for f, data in sorted(files.items()):
         path = "/tmp/code/" + f
         write.append(f"os.makedirs({os.path.dirname(path)!r}, exist_ok=True); open({path!r}, 'wb').write(base64.b64decode({base64.b64encode(data).decode()!r}))")
-    cells = [f"INSTALL = {INSTALL!r}\nRESULTS = {RESULTS!r}" + SETUP_CELL,
-             f"sh(VPY, '-c', {CHECK!r}, {json.dumps(PINS)!r})",
+    pins, install = (CPU_PINS, CPU_INSTALL) if lane == "cpu" else (PINS, INSTALL)
+    head = dict(INSTALL=install, RESULTS=RESULTS, LANE=lane, KERNEL=kernel, COMMIT=prov["GIT_COMMIT"])
+    cells = ["\n".join(f"{k} = {v!r}" for k, v in head.items()) + SETUP_CELL,
+             ENV_CELL,
+             f"sh(VPY, '-c', {CHECK!r}, {json.dumps(pins)!r}, {lane!r})",
              "\n".join(write),
              RUN_CELL]
     nb = {"cells": [{"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": c.splitlines(True)} for c in cells],
           "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}}, "nbformat": 4, "nbformat_minor": 5}
     meta = {"id": f"{USER}/dpod-{kernel}", "title": f"DPOD {kernel}", "code_file": "run.ipynb", "language": "python",
-            "kernel_type": "notebook", "is_private": "true", "enable_gpu": "true", "enable_tpu": "false", "enable_internet": "true",
-            "machine_shape": "NvidiaTeslaT4", "dataset_sources": [], "competition_sources": [], "kernel_sources": list(kernel_sources)}
+            "kernel_type": "notebook", "is_private": "true", "enable_gpu": "true" if lane == "gpu" else "false",
+            "enable_tpu": "false", "enable_internet": "true", **({"machine_shape": "NvidiaTeslaT4"} if lane == "gpu" else {}),
+            "dataset_sources": [], "competition_sources": [], "kernel_sources": list(kernel_sources)}
     kdir = os.path.join(KROOT, kernel)
     os.makedirs(kdir, exist_ok=True)
     for fn, obj in (("run.ipynb", nb), ("kernel-metadata.json", meta), ("jobs.json", jobs)):
         with open(os.path.join(kdir, fn), "w") as f:
             json.dump(obj, f, indent=1)
-    print(f"built {kdir}: {len(jobs)} jobs, {len(files) - 2} source files, {os.path.getsize(os.path.join(kdir, 'run.ipynb'))} bytes, "
+    print(f"built {kdir} ({lane}): {len(jobs)} jobs, {len(files) - 2} source files, {os.path.getsize(os.path.join(kdir, 'run.ipynb'))} bytes, "
           f"commit {prov['GIT_COMMIT'][:8]}")
 
 
@@ -236,6 +339,16 @@ def wait(kernel, limit_min):
         time.sleep(60)
 
 
+def write_sums(directory):
+    """SHA256SUMS over every parameter file in the directory (several kernels may be fetched into one); check: sha256sum -c SHA256SUMS."""
+    lines = []
+    for name in sorted(n for n in os.listdir(directory) if n.endswith(".pkl")):
+        with open(os.path.join(directory, name), "rb") as f:
+            lines.append(f"{hashlib.file_digest(f, 'sha256').hexdigest()}  {name}\n")
+    with open(os.path.join(directory, "SHA256SUMS"), "w") as f:
+        f.writelines(lines)
+
+
 def fetch(kernel, dest):
     jobs = json.load(open(os.path.join(KROOT, kernel, "jobs.json")))
     raw = os.path.join(KROOT, kernel, "out")
@@ -260,12 +373,27 @@ def fetch(kernel, dest):
         return True
 
     copy(os.path.join(raw, f"dpod-{kernel}.log"), f"logs/kernel_{kernel}.log")
-    missing = []
+    if not copy(os.path.join(got, "kernel_env.json"), f"logs/kernel_env_{kernel}.json"):
+        print("no kernel_env.json in the bundle (kernel built before 2026-12-26, or it failed early)")
+    missing, n_out, n_par = [], 0, 0
     for j in jobs:
-        if not copy(os.path.join(got, j["out"]), j["out"]):
-            missing.append(j["out"])
+        for out in job_outs(j):
+            n_out += 1
+            if not copy(os.path.join(got, out), out):
+                missing.append(out)
+            if "--save-params" in j["cmd"]:
+                d = os.path.join(got, os.path.relpath(j["cmd"][j["cmd"].index("--save-params") + 1], RESULTS))
+                found = sorted(glob.glob(os.path.join(glob.escape(d), glob.escape(params_stem(out)) + "__*.pkl")))
+                for f in found:
+                    copy(f, "params/" + os.path.basename(f))
+                n_par += len(found)
+                if not found:
+                    missing.append(f"parameters of {out}")
         copy(os.path.join(got, "logs", j["name"] + ".log"), f"logs/{j['name']}.log")
-    print(f"fetched {len(jobs) - len(missing)}/{len(jobs)} result files -> {dest}")
+    if n_par:
+        write_sums(os.path.join(dest, "params"))
+    n_missing = sum(not m.startswith("parameters of ") for m in missing)
+    print(f"fetched {n_out - n_missing}/{n_out} result files and {n_par} parameter files -> {dest}")
     for m in missing:
         print("missing:", m)
     return 1 if missing else 0
@@ -280,6 +408,7 @@ def main():
         if name == "build":
             p.add_argument("--jobs", required=True)
             p.add_argument("--kernel-source", action="append", default=[], metavar="USER/SLUG")
+            p.add_argument("--lane", choices=["gpu", "cpu"], default="gpu")
         if name == "wait":
             p.add_argument("--limit-min", type=float, default=720)
         if name == "fetch":
@@ -291,7 +420,7 @@ def main():
     dest = os.path.abspath(a.dir) if a.cmd == "fetch" else None
     os.chdir(REPO)
     if a.cmd == "build":
-        build(a.kernel, jobs_file, a.kernel_source)
+        build(a.kernel, jobs_file, a.kernel_source, a.lane)
     elif a.cmd == "push":
         push(a.kernel)
     elif a.cmd == "wait":

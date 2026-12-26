@@ -27,6 +27,7 @@ from src.pipeline import predictor_scoring as ps  # noqa: E402
 from src.pipeline.epa_dyna import DynaTrainer, init_model, model_forward  # noqa: E402
 from src.pipeline.epa_harness import PPOConfig, run_provenance, write_json  # noqa: E402
 from src.pipeline.epa_translog import MANIFEST, TransLog  # noqa: E402
+from src.pipeline.saved_params import params_path, to_numpy, write_params  # noqa: E402
 
 # arm -> (buffer in rollouts, model steps per rollout). Everything else is equal (README.md, E1).
 ARMS = {"W0": (8, 16), "W1": (32, 128)}
@@ -86,6 +87,7 @@ def main():
     ap.add_argument("--log", required=True)
     ap.add_argument("--policy-record")
     ap.add_argument("--updates", type=int, default=0)
+    ap.add_argument("--save-params", default="", help="directory: also write the final predictor parameters to <--out basename>__params.pkl (src/pipeline/saved_params.py)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     prov = run_provenance(extra_files=[os.path.relpath(__file__)])
@@ -142,6 +144,11 @@ def main():
     else:
         rec = dict(code_check_only=True, updates=n_up, predictor=predictor, provenance=prov, pooled=ps.finalise(ps.pool(by_update.values())))
     write_json(a.out, rec)
+    if a.save_params:
+        write_params(params_path(a.save_params, a.out),
+                     dict(kind="predictor", arm=a.arm, seed=a.seed, updates=n_up, log_sha256=sha, provenance=prov, result_file=os.path.basename(a.out),
+                          model=dict(wm_c=tr.wm_c, wm_hidden=tr.wm_hidden, wm_version=tr.wm_version, cond_dim=tr.cond_dim, mem_dim=tr.mem_dim),
+                          params=to_numpy(wm)))
     print(f"DONE arm={a.arm} seed={a.seed} wall={wall:.0f}s first_update={first_s:.0f}s peak_bytes={predictor['peak_device_bytes']}")
 
 

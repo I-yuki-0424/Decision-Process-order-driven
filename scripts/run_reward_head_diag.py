@@ -19,6 +19,7 @@ import numpy as np  # noqa: E402
 from src.model.epa_policies import ARM_BUILDERS  # noqa: E402
 from src.pipeline.epa_dyna import EVENT_R, REW_BINS, DynaTrainer, init_model, model_forward  # noqa: E402
 from src.pipeline.epa_harness import PPOConfig, Trainer, curve_summary, diag_summary, make_record, run_provenance, write_json  # noqa: E402
+from src.pipeline.saved_params import params_path, to_numpy, write_params  # noqa: E402
 
 N_ACH, BINS = 22, 100
 # head -> (model version, conditioning width of the v2 input path, memory width, network that builds the memory, buffer key for h, for mem)
@@ -118,6 +119,7 @@ def main():
     ap.add_argument("--num-envs", type=int, default=64)
     ap.add_argument("--num-steps", type=int, default=64)
     ap.add_argument("--eval-envs", type=int, default=256)
+    ap.add_argument("--save-params", default="", help="directory: also write the final policy parameters and the model of every head to <--out basename>__params.pkl (src/pipeline/saved_params.py)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.seed < 1000:
@@ -141,6 +143,11 @@ def main():
             print(f"  update {u + 1}/{tr.n_updates} t={time.time() - t0:.0f}s " + " ".join(
                 f"{k}:{r['reward_on_events']:.2f}/{r['mse_ratio']:.2f}" for k in HEADS for r in [reduce_head([x[k] for x in logs[-20:]])]), flush=True)
     train_s, curve = time.time() - t0, np.stack(curve)
+    if a.save_params:
+        write_params(params_path(a.save_params, a.out),
+                     dict(kind="policy", arm_key="ppo_gru", arm_kwargs=kw, arm=arm.name, config=cfg._asdict(), seed=a.seed, test_seed=a.seed,
+                          role="diag", provenance=prov, result_file=os.path.basename(a.out), params=to_numpy(st["params"]),
+                          reward_heads={k: to_numpy(v[0]) for k, v in st["heads"].items()}))
     ev = tr.evaluate(st["params"], a.seed, a.eval_envs)
     tail = int(np.ceil(0.7 * len(logs)))
     bins = np.array_split(np.arange(len(logs)), min(10, len(logs)))
