@@ -1,11 +1,12 @@
 """Writes the Kaggle job files of TASK-20261226-048 (README.md here). Standard library only; format: scripts/kaggle_predab.py.
 
-  python3 docs/experiments/2026-12-26_phase1_final/make_jobs.py               # t048-smoke, t048-z-a, t048-z-b, t048-e1log
+  python3 docs/experiments/2026-12-26_phase1_final/make_jobs.py               # t048-smoke, t048-z-a, t048-z-b, t048-e1log, t048-r1, t048-r2
   python3 docs/experiments/2026-12-26_phase1_final/make_jobs.py --after-logs  # t048-e1w, t048-e1x-s<seed>; needs results/E1/translog__s740{2,3}.json
 
 Block Z: arm, arm_kwargs and config come from a stored result file (SOURCES), never from this text. Every command is parsed
 back with the flags, defaults and PPOConfig(...) call of scripts/run_epa_mini.py, and the result must equal the stored config.
 A config key that is missing in an old file must have the value that switches the later option off (OFF).
+Reruns (RERUNS, README amendment 1): everything of a command comes from the original result file of the same arm and seed.
 """
 import argparse
 import ast
@@ -32,6 +33,15 @@ SMOKE_SEED = 7600
 Z_KERNELS = {"t048-z-a": range(192, 197), "t048-z-b": range(197, 202)}
 E1_SEEDS = (7400, 7401, 7402, 7403)
 E1_NEW = (7402, 7403)
+T041 = "docs/experiments/2026-11-25_dyna_g12/results"
+T044 = "docs/experiments/2026-12-22_reward_memory/results"
+S4, S2 = (7100, 7101, 7102, 7103), (7100, 7101)
+RERUNS = {   # kernel: {arm: (directory of the original files, seeds)}
+    "t048-r1": {"C0": (f"{T041}/S1", S4), "L1": (f"{T041}/S1", S4), "L2": (f"{T041}/S2", S4), "L3": (f"{T041}/S3", S4), "L4": (f"{T041}/S4", S4)},
+    "t048-r2": {"O1": (f"{T041}/S1", S4), "O2": (f"{T041}/S2", S4), "F_sim_sim": (f"{T041}/F", S2), "F_sim_model": (f"{T041}/F", S2),
+                "F_model_sim": (f"{T041}/F", S2), "F_model_model": (f"{T041}/F", S2), "F_sim_modelv3": (T044, S2)},
+}
+DYNA_KEYS = ("dyna", "dyna_kwargs", "imagined_steps_total", "model_params")   # what the runner adds to the config of a --dyna run
 
 
 def load(path):
@@ -91,20 +101,26 @@ def check(cmd, src, steps):
     assert args["eval_envs"] == 256 == src["per_seed"][0]["eval_episodes"]
 
 
+def recipe_cmd(src, seed, cfg):
+    """Arm, arm_kwargs, seed and every PPOConfig value as flags."""
+    dest_flag = {dest: flag for flag, (dest, *_) in runner_flags(RUNNER).items()}
+    names = dict(total_steps="steps")
+    cmd = ["python", RUNNER, "--arm", src["arm_key"], "--arm-kwargs", json.dumps(src["arm_kwargs"]), "--seeds", str(seed)]
+    for key, value in cfg.items():
+        if key == "anneal_lr":   # no flag; the checks compare it with the PPOConfig default
+            continue
+        flag = dest_flag[names.get(key, key)]
+        cmd += ([flag] if value else []) if isinstance(value, bool) else [flag, str(value)]
+    return cmd
+
+
 # --- block Z and its smoke --------------------------------------------------------------------------------------------
 def z_job(arm, seed, smoke=False):
     path, gate, sec = SOURCES[arm]
     src = load(path)
     steps = 100_000 if smoke else src["config"]["total_steps"]
     cfg = {**OFF, **src["config"], "total_steps": steps}
-    dest_flag = {dest: flag for flag, (dest, *_) in runner_flags(RUNNER).items()}
-    names = dict(total_steps="steps")
-    cmd = ["python", RUNNER, "--arm", src["arm_key"], "--arm-kwargs", json.dumps(src["arm_kwargs"]), "--seeds", str(seed)]
-    for key, value in cfg.items():
-        if key == "anneal_lr":   # no flag; check() compares it with the PPOConfig default
-            continue
-        flag = dest_flag[names.get(key, key)]
-        cmd += ([flag] if value else []) if isinstance(value, bool) else [flag, str(value)]
+    cmd = recipe_cmd(src, seed, cfg)
     cmd += ["--role", "tune", "--protocol", "EP-A-mini"] if smoke else ["--role", "final", "--protocol", "EP-A"]
     if gate and not smoke:
         cmd += ["--gate-id", gate]
@@ -114,6 +130,41 @@ def z_job(arm, seed, smoke=False):
     check(cmd, src, steps)
     name = f"{arm}__s{seed}"
     return dict(name=name, cmd=cmd, out=f"{name}.json", sec=400 if smoke else sec, env={})
+
+
+# --- reruns of non-conforming secondary results (README amendment 1) ---------------------------------------------------
+def check_rerun(cmd, src, seed):
+    """The command repeats the original run: no OFF defaults here, every value is stored in the original file."""
+    args, stored = parse(cmd), src["config"]
+    dyna = {k: stored[k] for k in DYNA_KEYS if k in stored}
+    want = {k: v for k, v in stored.items() if k not in DYNA_KEYS}
+    cfg, row = config_of(cmd), src["per_seed"][0]
+    assert cfg == want, {k: (cfg.get(k), want.get(k)) for k in {**cfg, **want} if cfg.get(k) != want.get(k)}
+    assert args["arm"] == src["arm_key"] and json.loads(args["arm_kwargs"]) == src["arm_kwargs"]
+    assert args["dyna"] == dyna.get("dyna", "") and json.loads(args["dyna_kwargs"]) == dyna.get("dyna_kwargs", {})
+    assert [int(args["seeds"])] == src["seeds"] == [row["seed"]] == [seed] and len(src["per_seed"]) == 1
+    assert args["eval_envs"] == row["eval_episodes"] and seed + args["eval_seed_offset"] == row["test_seed"]
+    assert (args["role"], args["protocol"], args["seed_convention"]) == (src["role"], src["protocol"], src["seed_convention"])
+    assert src["role"] == "tune" and src["gate_id"] is None and args["gate_id"] is None   # never gate evidence
+    assert ("oracle" in args["protocol"]) == (args["dyna"] in ("oracle", "hybrid"))
+    assert cfg["rew_small"] == 1.0 and not args["replay_k"] and not args["eval_at"] and not args["allow_dirty"]
+
+
+def rerun_job(arm, folder, seed):
+    name = f"{arm}__s{seed}"
+    path = f"{folder}/{name}.json"
+    src = load(path)
+    cfg = {k: v for k, v in src["config"].items() if k not in DYNA_KEYS}
+    cmd = recipe_cmd(src, seed, cfg)
+    if "dyna" in src["config"]:
+        cmd += ["--dyna", src["config"]["dyna"], "--dyna-kwargs", json.dumps(src["config"]["dyna_kwargs"])]
+    row = src["per_seed"][0]
+    cmd += ["--role", src["role"], "--protocol", src["protocol"], "--eval-envs", str(row["eval_episodes"]),
+            "--eval-seed-offset", str(row["test_seed"] - seed), "--seed-convention", src["seed_convention"], "--save-params", "params",
+            "--tuning-budget", f"{src['tuning_budget']} | TASK-048: rerun of {path}, config unchanged, no new tuning",
+            "--log-every", "20", "--out", "-"]
+    check_rerun(cmd, src, seed)
+    return dict(name=name, cmd=cmd, out=f"{name}.json", sec=950 if "dyna" in src["config"] else 450, env={})
 
 
 # --- E1 extension -----------------------------------------------------------------------------------------------------
@@ -172,6 +223,8 @@ def main():
         for s in E1_SEEDS:
             write(f"t048-e1x-s{s}", [tree_job(arm, s) for arm in ("X0", "X1")])
         return
+    for kernel, arms in RERUNS.items():   # by seed first, so that a kernel cut short leaves complete seeds
+        write(kernel, [rerun_job(arm, folder, s) for s in S4 for arm, (folder, seeds) in arms.items() if s in seeds])
     write("t048-smoke", [z_job(arm, SMOKE_SEED, smoke=True) for arm in SOURCES])
     for kernel, seeds in Z_KERNELS.items():
         write(kernel, [z_job(arm, s) for s in seeds for arm in SOURCES])
