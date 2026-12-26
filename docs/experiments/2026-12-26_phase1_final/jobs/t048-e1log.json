@@ -1,0 +1,42 @@
+[
+ {
+  "name": "translog__s7402",
+  "cmd": [
+   "python",
+   "scripts/run_translog.py",
+   "--seed",
+   "7402",
+   "--log-dir",
+   "/kaggle/working/translog/s7402",
+   "--tar",
+   "/kaggle/working/translog_s7402.tar",
+   "--save-params",
+   "params",
+   "--out",
+   "-"
+  ],
+  "out": "translog__s7402.json",
+  "sec": 900,
+  "env": {}
+ },
+ {
+  "name": "translog__s7403",
+  "cmd": [
+   "python",
+   "scripts/run_translog.py",
+   "--seed",
+   "7403",
+   "--log-dir",
+   "/kaggle/working/translog/s7403",
+   "--tar",
+   "/kaggle/working/translog_s7403.tar",
+   "--save-params",
+   "params",
+   "--out",
+   "-"
+  ],
+  "out": "translog__s7403.json",
+  "sec": 900,
+  "env": {}
+ }
+]
