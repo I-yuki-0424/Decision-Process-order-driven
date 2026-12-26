@@ -1,0 +1,178 @@
+[{"stream_name":"stderr","time":10.317780062,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":10.317822075,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":11.719906781,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.719937177,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.719940772,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.71994331,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12.449297097,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.449324199,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.449329204,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.449332997,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":13.834481566000001,"data":"kaggle python 3.13.16\n"}
+,{"stream_name":"stdout","time":20.327071704,"data":"Using CPython 3.12.3 interpreter at: /usr/bin/python3.12\n"}
+,{"stream_name":"stdout","time":20.327962826,"data":"Creating virtual environment at: /tmp/venv\n"}
+,{"stream_name":"stdout","time":20.328670006,"data":"Activate with: source /tmp/venv/bin/activate\n"}
+,{"stream_name":"stdout","time":20.43127994,"data":"warning: The `UV_SYSTEM_PYTHON` environment variable is deprecated and will be removed in a future release. Use `UV_PIP_SYSTEM_PYTHON` instead.\n"}
+,{"stream_name":"stdout","time":20.486737449,"data":"Using Python 3.12.3 environment at: /tmp/venv\n"}
+,{"stream_name":"stdout","time":21.313803983,"data":"Resolved 85 packages in 825ms\n"}
+,{"stream_name":"stdout","time":21.347132284,"data":"Downloading nvidia-cublas-cu12 (554.3MiB)\n"}
+,{"stream_name":"stdout","time":21.447237821,"data":"Downloading numpy (15.0MiB)\n"}
+,{"stream_name":"stdout","time":21.453836439,"data":"Downloading scipy (33.7MiB)\n"}
+,{"stream_name":"stdout","time":21.454650357,"data":"Downloading pygments (1.2MiB)\n"}
+,{"stream_name":"stdout","time":21.456859441,"data":"Downloading nvidia-cuda-cupti-cu12 (10.3MiB)\n"}
+,{"stream_name":"stdout","time":21.460333326,"data":"Downloading grpcio (7.0MiB)\n"}
+,{"stream_name":"stdout","time":21.461461323,"data":"Downloading pillow (6.8MiB)\n"}
+,{"stream_name":"stdout","time":21.462518352,"data":"Downloading cryptography (4.7MiB)\n"}
+,{"stream_name":"stdout","time":21.463594129,"data":"Downloading nvidia-cuda-nvcc-cu12 (38.7MiB)\n"}
+,{"stream_name":"stdout","time":21.464618382,"data":"Downloading uvloop (4.3MiB)\n"}
+,{"stream_name":"stdout","time":21.466442113,"data":"Downloading aiohttp (1.8MiB)\n"}
+,{"stream_name":"stdout","time":21.504806403,"data":"Downloading jax (3.5MiB)\n"}
+,{"stream_name":"stdout","time":21.507467777,"data":"Downloading jaxlib (79.5MiB)\n"}
+,{"stream_name":"stdout","time":21.509801053,"data":"Downloading jax-cuda12-pjrt (181.3MiB)\n"}
+,{"stream_name":"stdout","time":21.512823335,"data":"Downloading nvidia-cusolver-cu12 (322.5MiB)\n"}
+,{"stream_name":"stdout","time":21.514087119,"data":"Downloading nvidia-cusparse-cu12 (349.5MiB)\n"}
+,{"stream_name":"stdout","time":21.515399068,"data":"Downloading jax-cuda12-plugin (11.3MiB)\n"}
+,{"stream_name":"stdout","time":21.519217261,"data":"Downloading tensorstore (20.9MiB)\n"}
+,{"stream_name":"stdout","time":21.520486518,"data":"Downloading pygame-ce (11.8MiB)\n"}
+,{"stream_name":"stdout","time":21.52466645,"data":"Downloading nvidia-cuda-nvrtc-cu12 (85.4MiB)\n"}
+,{"stream_name":"stdout","time":21.52734711,"data":"Downloading nvidia-cuda-runtime-cu12 (3.3MiB)\n"}
+,{"stream_name":"stdout","time":21.529711978999998,"data":"Downloading nvidia-cudnn-cu12 (688.9MiB)\n"}
+,{"stream_name":"stdout","time":21.535933178,"data":"Downloading nvidia-cufft-cu12 (191.6MiB)\n"}
+,{"stream_name":"stdout","time":21.537501345,"data":"Downloading nvidia-cuda-cccl-cu12 (3.0MiB)\n"}
+,{"stream_name":"stdout","time":21.54281523,"data":"Downloading nvidia-nccl-cu12 (321.0MiB)\n"}
+,{"stream_name":"stdout","time":21.551159808,"data":"Downloading orbax-checkpoint (1.4MiB)\n"}
+,{"stream_name":"stdout","time":21.552358797,"data":"Downloading nvidia-nvjitlink-cu12 (37.9MiB)\n"}
+,{"stream_name":"stdout","time":21.555155046,"data":"Downloading nvidia-nvshmem-cu12 (652.8MiB)\n"}
+,{"stream_name":"stdout","time":22.087839833,"data":" Downloaded pygments\n"}
+,{"stream_name":"stdout","time":22.16636341,"data":" Downloaded orbax-checkpoint\n"}
+,{"stream_name":"stdout","time":22.249502601,"data":" Downloaded aiohttp\n"}
+,{"stream_name":"stdout","time":22.608362142,"data":" Downloaded nvidia-cuda-cccl-cu12\n"}
+,{"stream_name":"stdout","time":22.705048893,"data":" Downloaded nvidia-cuda-runtime-cu12\n"}
+,{"stream_name":"stdout","time":22.727140072,"data":" Downloaded jax\n"}
+,{"stream_name":"stdout","time":22.929864532,"data":" Downloaded uvloop\n"}
+,{"stream_name":"stdout","time":22.962974449,"data":" Downloaded cryptography\n"}
+,{"stream_name":"stdout","time":23.446398117,"data":" Downloaded pillow\n"}
+,{"stream_name":"stdout","time":23.481301407,"data":" Downloaded grpcio\n"}
+,{"stream_name":"stdout","time":24.172804841,"data":" Downloaded nvidia-cuda-cupti-cu12\n"}
+,{"stream_name":"stdout","time":24.382266392,"data":" Downloaded jax-cuda12-plugin\n"}
+,{"stream_name":"stdout","time":24.484725763,"data":" Downloaded pygame-ce\n"}
+,{"stream_name":"stdout","time":24.992243452,"data":" Downloaded numpy\n"}
+,{"stream_name":"stdout","time":25.814044286,"data":" Downloaded tensorstore\n"}
+,{"stream_name":"stdout","time":27.567545783,"data":" Downloaded scipy\n"}
+,{"stream_name":"stdout","time":28.051777089,"data":" Downloaded nvidia-nvjitlink-cu12\n"}
+,{"stream_name":"stdout","time":28.16853825,"data":" Downloaded nvidia-cuda-nvcc-cu12\n"}
+,{"stream_name":"stdout","time":33.940331521,"data":" Downloaded jaxlib\n"}
+,{"stream_name":"stdout","time":35.884069358,"data":" Downloaded nvidia-cuda-nvrtc-cu12\n"}
+,{"stream_name":"stdout","time":48.615506322,"data":" Downloaded jax-cuda12-pjrt\n"}
+,{"stream_name":"stdout","time":49.34119592,"data":" Downloaded nvidia-cufft-cu12\n"}
+,{"stream_name":"stdout","time":63.552096345,"data":" Downloaded nvidia-cusolver-cu12\n"}
+,{"stream_name":"stdout","time":63.583452104,"data":" Downloaded nvidia-nccl-cu12\n"}
+,{"stream_name":"stdout","time":64.996374791,"data":" Downloaded nvidia-cusparse-cu12\n"}
+,{"stream_name":"stdout","time":75.195038637,"data":" Downloaded nvidia-cublas-cu12\n"}
+,{"stream_name":"stdout","time":80.642484226,"data":" Downloaded nvidia-nvshmem-cu12\n"}
+,{"stream_name":"stdout","time":81.783341631,"data":" Downloaded nvidia-cudnn-cu12\n"}
+,{"stream_name":"stdout","time":84.177813256,"data":"Prepared 85 packages in 1m 02s\n"}
+,{"stream_name":"stdout","time":84.297928706,"data":"Installed 85 packages in 121ms\n"}
+,{"stream_name":"stdout","time":84.298495073,"data":" + absl-py==2.5.1\n"}
+,{"stream_name":"stdout","time":84.299308071,"data":" + aiofiles==25.1.0\n"}
+,{"stream_name":"stdout","time":84.300216215,"data":" + aiohappyeyeballs==2.7.1\n"}
+,{"stream_name":"stdout","time":84.301142688,"data":" + aiohttp==3.14.5\n"}
+,{"stream_name":"stdout","time":84.302198654,"data":" + aiosignal==1.4.0\n"}
+,{"stream_name":"stdout","time":84.3032503,"data":" + attrs==26.1.0\n"}
+,{"stream_name":"stdout","time":84.304906355,"data":" + certifi==2026.11.20\n"}
+,{"stream_name":"stdout","time":84.306807895,"data":" + cffi==2.1.1\n"}
+,{"stream_name":"stdout","time":84.307193826,"data":" + charset-normalizer==3.5.3\n"}
+,{"stream_name":"stdout","time":84.308463602,"data":" + craftax==1.7.0\n"}
+,{"stream_name":"stdout","time":84.309660337,"data":" + cryptography==51.0.1\n"}
+,{"stream_name":"stdout","time":84.310484237,"data":" + decorator==5.3.2\n"}
+,{"stream_name":"stdout","time":84.311421675,"data":" + etils==1.15.0\n"}
+,{"stream_name":"stdout","time":84.312523978,"data":" + flax==0.12.12\n"}
+,{"stream_name":"stdout","time":84.31333199,"data":" + frozenlist==1.8.0\n"}
+,{"stream_name":"stdout","time":84.314146748,"data":" + fsspec==2026.9.0\n"}
+,{"stream_name":"stdout","time":84.315083854,"data":" + gcsfs==2026.12.0\n"}
+,{"stream_name":"stdout","time":84.31603553,"data":" + google-api-core==2.46.2\n"}
+,{"stream_name":"stdout","time":84.316997124,"data":" + google-auth==2.63.7\n"}
+,{"stream_name":"stdout","time":84.317974442,"data":" + google-auth-oauthlib==1.6.0\n"}
+,{"stream_name":"stdout","time":84.318950436,"data":" + google-cloud-core==2.9.2\n"}
+,{"stream_name":"stdout","time":84.319857542,"data":" + google-cloud-storage==3.18.2\n"}
+,{"stream_name":"stdout","time":84.320746734,"data":" + google-cloud-storage-control==1.17.0\n"}
+,{"stream_name":"stdout","time":84.321672024,"data":" + google-crc32c==1.9.1\n"}
+,{"stream_name":"stdout","time":84.322581329,"data":" + google-resumable-media==2.11.1\n"}
+,{"stream_name":"stdout","time":84.323512751,"data":" + googleapis-common-protos==1.76.0\n"}
+,{"stream_name":"stdout","time":84.324531205,"data":" + grpc-google-iam-v1==0.14.6\n"}
+,{"stream_name":"stdout","time":84.325360622,"data":" + grpcio==1.86.1\n"}
+,{"stream_name":"stdout","time":84.326230121,"data":" + grpcio-status==1.86.1\n"}
+,{"stream_name":"stdout","time":84.327169904,"data":" + humanize==4.17.0\n"}
+,{"stream_name":"stdout","time":84.328124472,"data":" + idna==3.22\n"}
+,{"stream_name":"stdout","time":84.329045396,"data":" + imageio==2.39.0\n"}
+,{"stream_name":"stdout","time":84.330039606,"data":" + jax==0.12.1\n"}
+,{"stream_name":"stdout","time":84.330966264,"data":" + jax-cuda12-pjrt==0.12.1\n"}
+,{"stream_name":"stdout","time":84.331866351,"data":" + jax-cuda12-plugin==0.12.1\n"}
+,{"stream_name":"stdout","time":84.332786193,"data":" + jaxlib==0.12.1\n"}
+,{"stream_name":"stdout","time":84.333707813,"data":" + markdown-it-py==4.4.0\n"}
+,{"stream_name":"stdout","time":84.334608296,"data":" + mdurl==0.1.2\n"}
+,{"stream_name":"stdout","time":84.335543967,"data":" + ml-dtypes==0.7.0\n"}
+,{"stream_name":"stdout","time":84.336585566,"data":" + msgpack==1.2.4\n"}
+,{"stream_name":"stdout","time":84.337601452,"data":" + multidict==7.3.0\n"}
+,{"stream_name":"stdout","time":84.338598926,"data":" + numpy==2.5.5\n"}
+,{"stream_name":"stdout","time":84.339550331,"data":" + nvidia-cublas-cu12==12.9.3.13\n"}
+,{"stream_name":"stdout","time":84.340418621,"data":" + nvidia-cuda-cccl-cu12==12.9.27\n"}
+,{"stream_name":"stdout","time":84.341333931,"data":" + nvidia-cuda-cupti-cu12==12.9.79\n"}
+,{"stream_name":"stdout","time":84.34227308,"data":" + nvidia-cuda-nvcc-cu12==12.9.86\n"}
+,{"stream_name":"stdout","time":84.343320292,"data":" + nvidia-cuda-nvrtc-cu12==12.9.86\n"}
+,{"stream_name":"stdout","time":84.344311517,"data":" + nvidia-cuda-runtime-cu12==12.9.79\n"}
+,{"stream_name":"stdout","time":84.345251911,"data":" + nvidia-cudnn-cu12==9.29.0.40\n"}
+,{"stream_name":"stdout","time":84.34614965,"data":" + nvidia-cufft-cu12==11.4.1.4\n"}
+,{"stream_name":"stdout","time":84.347051217,"data":" + nvidia-cusolver-cu12==11.7.5.82\n"}
+,{"stream_name":"stdout","time":84.347934539,"data":" + nvidia-cusparse-cu12==12.5.10.65\n"}
+,{"stream_name":"stdout","time":84.348687668,"data":" + nvidia-nccl-cu12==2.32.7\n"}
+,{"stream_name":"stdout","time":84.349775474,"data":" + nvidia-nvjitlink-cu12==12.9.86\n"}
+,{"stream_name":"stdout","time":84.35070513,"data":" + nvidia-nvshmem-cu12==3.9.1\n"}
+,{"stream_name":"stdout","time":84.351644624,"data":" + oauthlib==4.0.1\n"}
+,{"stream_name":"stdout","time":84.352601852,"data":" + opentelemetry-api==1.46.2\n"}
+,{"stream_name":"stdout","time":84.353370491,"data":" + opt-einsum==3.4.0\n"}
+,{"stream_name":"stdout","time":84.354173612,"data":" + optax==0.2.9\n"}
+,{"stream_name":"stdout","time":84.355017419,"data":" + orbax-checkpoint==0.12.13\n"}
+,{"stream_name":"stdout","time":84.355994038,"data":" + packaging==26.4\n"}
+,{"stream_name":"stdout","time":84.356928722,"data":" + pillow==13.0.0\n"}
+,{"stream_name":"stdout","time":84.358208682,"data":" + prometheus-client==0.27.0\n"}
+,{"stream_name":"stdout","time":84.359005553,"data":" + propcache==0.5.4\n"}
+,{"stream_name":"stdout","time":84.359735545,"data":" + proto-plus==1.29.0\n"}
+,{"stream_name":"stdout","time":84.360457524,"data":" + protobuf==7.37.1\n"}
+,{"stream_name":"stdout","time":84.361245588,"data":" + psutil==7.2.2\n"}
+,{"stream_name":"stdout","time":84.362085608,"data":" + pyasn1==0.6.5\n"}
+,{"stream_name":"stdout","time":84.362857961,"data":" + pyasn1-modules==0.4.2\n"}
+,{"stream_name":"stdout","time":84.363620725,"data":" + pycparser==3.12\n"}
+,{"stream_name":"stdout","time":84.364355865,"data":" + pygame-ce==2.5.9\n"}
+,{"stream_name":"stdout","time":84.365190828,"data":" + pygments==2.21.1\n"}
+,{"stream_name":"stdout","time":84.366003167,"data":" + pyyaml==6.0.5\n"}
+,{"stream_name":"stdout","time":84.36676804,"data":" + requests==2.34.2\n"}
+,{"stream_name":"stdout","time":84.367667474,"data":" + requests-oauthlib==2.0.0\n"}
+,{"stream_name":"stdout","time":84.368432752,"data":" + rich==15.0.0\n"}
+,{"stream_name":"stdout","time":84.369226168,"data":" + scipy==1.18.1\n"}
+,{"stream_name":"stdout","time":84.370053889,"data":" + simplejson==4.3.0\n"}
+,{"stream_name":"stdout","time":84.370741945,"data":" + tensorstore==0.1.87\n"}
+,{"stream_name":"stdout","time":84.371410405,"data":" + treescope==0.1.11\n"}
+,{"stream_name":"stdout","time":84.372151989,"data":" + typing-extensions==4.16.0\n"}
+,{"stream_name":"stdout","time":84.372856649,"data":" + urllib3==2.8.1\n"}
+,{"stream_name":"stdout","time":84.373516763,"data":" + uvloop==0.24.0\n"}
+,{"stream_name":"stdout","time":84.374248101,"data":" + yarl==1.25.1\n"}
+,{"stream_name":"stdout","time":84.375007909,"data":" + zipp==4.1.2\n"}
+,{"stream_name":"stdout","time":88.509465384,"data":"venv python 3.12.3 versions {'jax': '0.12.1', 'jaxlib': '0.12.1', 'jax-cuda12-plugin': '0.12.1', 'flax': '0.12.12', 'optax': '0.2.9', 'craftax': '1.7.0', 'numpy': '2.5.5'} backend gpu devices ['Tesla T4', 'Tesla T4']\n"}
+,{"stream_name":"stdout","time":89.349612463,"data":"GPUs: 2 jobs: 6\n"}
+,{"stream_name":"stdout","time":1768.628386564,"data":"gpu0 Q4__s7500: rc=0 1679s\n"}
+,{"stream_name":"stdout","time":1862.915641713,"data":"gpu1 Q4__s7501: rc=0 1754s\n"}
+,{"stream_name":"stdout","time":2362.102236483,"data":"gpu0 Q7__s7500: rc=0 593s\n"}
+,{"stream_name":"stdout","time":2470.669108951,"data":"gpu1 Q7__s7501: rc=0 608s\n"}
+,{"stream_name":"stdout","time":2948.562383335,"data":"gpu0 Q8__s7500: rc=0 586s\n"}
+,{"stream_name":"stdout","time":3053.262422643,"data":"gpu1 Q8__s7501: rc=0 583s\n"}
+,{"stream_name":"stdout","time":3053.263329383,"data":"ALL DONE 2963.93332529068\n"}
+,{"stream_name":"stderr","time":3056.15161703,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3056.151648444,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3056.386276444,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3056.386305455,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3057.340077018,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":3057.436259489,"data":"[NbConvertApp] Writing 764136 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":3059.943813728,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3060.515782589,"data":"[NbConvertApp] Writing 1072826 bytes to __results__.html\n"}
+]
