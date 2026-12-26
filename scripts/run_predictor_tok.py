@@ -29,6 +29,7 @@ from src.model import token_world_model as tw  # noqa: E402
 from src.pipeline import predictor_scoring as ps  # noqa: E402
 from src.pipeline.epa_harness import run_provenance, write_json  # noqa: E402
 from src.pipeline.epa_translog import MANIFEST, TransLog  # noqa: E402
+from src.pipeline.saved_params import params_path, to_numpy, write_params  # noqa: E402
 
 IMAGINATION = range(49, 73)   # rollouts between 200,704 and 299,008 transitions
 FIELDS = [(pre + k, src + k) for pre, src in (("", "obs_"), ("n_", "nobs_")) for k in tw.PARTS] + [(k, k) for k in ("act", "rew", "done")]
@@ -79,6 +80,7 @@ def main():
     ap.add_argument("--ckpt-every", type=int, default=20)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--stop-after", type=int, default=0, help="end cleanly after this many updates of this call (0 = run to the end)")
+    ap.add_argument("--save-params", default="", help="directory: also write the final predictor parameters to <--out basename>__params.pkl (src/pipeline/saved_params.py)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.seed < 1000:
@@ -180,6 +182,10 @@ def main():
                      score_seconds=st["score_s"], peak_gpu_bytes=stats.get("peak_bytes_in_use"), lane=lane, device=jax.devices()[0].device_kind,
                      loss_by_10_updates=[float(np.mean(st["losses"][i:i + 10])) for i in range(0, log.n_updates, 10)])
     write_json(a.out, ps.predictor_record("W2", policy, summary, predictor, prov))
+    if a.save_params:
+        write_params(params_path(a.save_params, a.out),
+                     dict(kind="predictor", arm="W2", seed=a.seed, updates=log.n_updates, log_sha256=ident["log"], provenance=prov,
+                          result_file=os.path.basename(a.out), model=settings, params=to_numpy(st["m"])))
     h = summary["headline"]
     print(f"DONE W2 s{a.seed} acc={h['success_accuracy']:.4f} mse={h['reward_mse_ratio']:.4f} exact={h['inv_intr_exact']:.4f} "
           f"recall={h['success_recall']:.4f} train={st['train_s']:.0f}s")

@@ -1,12 +1,15 @@
 """E1 tree arms X0 / X1, prequential on one transition log (docs/experiments/2026-12-23_predictor_ab_oracle_limits). CPU only.
 
   python scripts/run_predictor_trees.py --seed 7400 --arms X0,X1 --rounds N --threads 3 \
-      --policy-record /root/dpod/out/t046/policy_records/translog__s7400.json --out-dir /root/dpod/out/t046/trees
+      --policy-record /root/dpod/out/t046/policy_records/translog__s7400.json --out-dir /root/dpod/out/t046/trees [--save-params DIR]
   python scripts/run_predictor_trees.py --seed 7400 --arms X0,X1 --rounds N --threads 4 --time-fit 100000   # timing, no score
+  On Kaggle (`kaggle_predab.py build --lane cpu`, --kernel-source of the log kernel) without --log-dir / --policy-record: log and record are
+  found as in run_predictor_tok.py (translog_s<seed>.tar under /kaggle/input, env variable DPOD_POLICY_RECORD).
 
 Refits run in order and, per refit, for every arm: fit on the rollouts before the point, score the rollouts up to the next
 point, save <out-dir>/state__<arm>__s<seed>.json. A restart continues after the last saved refit. When all refits of an arm
-are there, <out-dir>/<arm>__s<seed>.json (result schema v2) is written. X1 is P5: admissible (owner ruling 2026-12-26).
+are there, <out-dir>/<arm>__s<seed>.json (result schema v2) is written.
+--save-params: the models of the last refit go to <arm>__s<seed>__params.pkl (each booster = zlib-compressed UBJSON). X1 is P5: admissible (owner ruling 2026-12-26).
 """
 import argparse
 import json
@@ -14,6 +17,7 @@ import os
 import resource
 import sys
 import time
+import zlib
 
 sys.path.insert(0, ".")
 import numpy as np  # noqa: E402
@@ -41,6 +45,24 @@ def sums_from_json(d):
     return {int(u): {k: np.asarray(v) if isinstance(v, list) else v for k, v in s.items()} for u, s in d.items()}
 
 
+def pack_models(models):
+    """{target: dict(classes, booster = zlib(UBJSON) | None)}; load a booster with xgboost.Booster().load_model(bytearray(zlib.decompress(b)))."""
+    return {k: dict(classes=models[k]["classes"],
+                    booster=None if models[k]["booster"] is None else zlib.compress(bytes(models[k]["booster"].save_raw("ubj")), 6))
+            for k in pt.TARGETS}
+
+
+def inputs(a):
+    """(log directory, policy record | None). The PC's log directory if it is there, else the attached Kaggle kernel output."""
+    pc = f"/root/dpod/out/t046/translog/s{a.seed}"
+    if not a.log_dir and os.path.isdir(pc):
+        a.log_dir = pc
+    if a.time_fit and a.log_dir:   # nothing is scored: no record needed
+        return a.log_dir, None
+    from run_predictor_tok import find_inputs
+    return find_inputs(a)
+
+
 def time_fit(x, y, rows, rounds, threads):
     for arm, m in x.items():
         t0 = time.time()
@@ -62,22 +84,22 @@ def main():
     ap.add_argument("--rounds", type=int, required=True)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--refit-at", default=",".join(map(str, pt.REFIT_AT)), help="real transitions of each refit")
-    ap.add_argument("--log-dir", default="", help="default /root/dpod/out/t046/translog/s<seed>")
-    ap.add_argument("--policy-record", default="", help="results/E1/translog__s<seed>.json")
+    ap.add_argument("--log-dir", default="", help="default /root/dpod/out/t046/translog/s<seed> if it exists, else /kaggle/input")
+    ap.add_argument("--policy-record", default="", help="results/E1/translog__s<seed>.json; default: the JSON text in DPOD_POLICY_RECORD")
     ap.add_argument("--out-dir", default="/root/dpod/out/t046/trees")
+    ap.add_argument("--save-params", default="", help="directory: also write the models of the last refit to <arm>__s<seed>__params.pkl")
     ap.add_argument("--time-fit", type=int, default=0, help="time one fit on this many first rows and exit (nothing is scored)")
     a = ap.parse_args()
     arms = a.arms.split(",")
     if not set(arms) <= set(pt.ARMS):
         raise SystemExit(f"arms must be among {sorted(pt.ARMS)}")
-    log_dir = a.log_dir or f"/root/dpod/out/t046/translog/s{a.seed}"
+    log_dir, policy = inputs(a)
 
     if not a.time_fit:
         from src.pipeline.epa_harness import run_provenance, write_json
+        from src.pipeline.saved_params import params_path, write_params
         import xgboost
         prov = run_provenance(extra_files=[os.path.relpath(__file__)])
-        with open(a.policy_record) as f:
-            policy = json.load(f)
         sha = _sha256(os.path.join(log_dir, MANIFEST))
         if policy["translog"]["manifest_sha256"] != sha or policy["seeds"] != [a.seed]:
             raise SystemExit("the log is not the one of the policy record")
@@ -109,7 +131,9 @@ def main():
     for r, hi in steps:
         for arm in arms:
             state = states[arm]
-            if str(r) in state["refits"]:
+            out = os.path.join(a.out_dir, f"{arm}__s{a.seed}.json")
+            keep = params_path(a.save_params, out) if a.save_params and r == steps[-1][0] else ""   # last refit only
+            if str(r) in state["refits"] and not (keep and not os.path.exists(keep)):   # models not saved yet: fit them again
                 log_line(f"{arm} refit at rollout {r}: already saved")
                 continue
             n = r * per
@@ -117,6 +141,9 @@ def main():
             models = pt.fit(x[arm][:n], {k: (v[:n], w[:n]) for k, (v, w) in y.items()}, a.rounds, PARAMS, a.threads)
             fit_s = time.time() - t0
             log_line(f"{arm} refit on rollouts [0, {r}) = {n} rows: {fit_s:.0f}s")
+            if keep:   # before the state file: a saved last refit implies saved models
+                write_params(keep, dict(kind="predictor_trees", arm=arm, seed=a.seed, settings=settings, refit_rollout=r, fit_rows=n,
+                                        xgboost=xgboost.__version__, provenance=prov, result_file=os.path.basename(out), models=pack_models(models)))
             t0 = time.time()
             scored = pt.score_rollouts(models, x[arm], truth, r, hi, per, a.threads)
             pred_s = time.time() - t0
@@ -140,7 +167,8 @@ def main():
         last = refits[-1]
         predictor = dict(
             settings, params=last["size"]["tree_values"], size_last_refit=last["size"], xgboost=xgboost.__version__,
-            lane="pc-cpu", threads=a.threads, tree_method="hist", columns=pt.ARMS[arm],
+            lane="kaggle-cpu:" + os.environ["KAGGLE_RUN"] if os.environ.get("KAGGLE_RUN") else "pc-cpu",
+            threads=a.threads, tree_method="hist", columns=pt.ARMS[arm],
             reward_target="one squared-error regressor", delta_targets="classifier of the change, most likely class",
             fit_seconds_total=sum(v["fit_seconds"] for v in refits), predict_seconds_total=sum(v["predict_seconds"] for v in refits),
             refits=refits)

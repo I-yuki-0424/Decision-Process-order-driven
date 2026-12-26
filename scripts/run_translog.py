@@ -24,6 +24,7 @@ from src.model.epa_policies import ARM_BUILDERS  # noqa: E402
 from src.pipeline.epa_dyna import DynaTrainer  # noqa: E402
 from src.pipeline.epa_harness import PPOConfig, Trainer, curve_summary, diag_summary, make_record, run_provenance, write_json  # noqa: E402
 from src.pipeline.epa_translog import MANIFEST, LogWriter  # noqa: E402
+from src.pipeline.saved_params import params_path, to_numpy, write_params  # noqa: E402
 
 
 class TranslogTrainer(Trainer):
@@ -60,6 +61,7 @@ def main():
     ap.add_argument("--eval-envs", type=int, default=256)
     ap.add_argument("--log-dir", default="", help="default /root/dpod/out/t046/translog/s<seed>")
     ap.add_argument("--tar", default="", help="pack the finished log into this tar file and remove --log-dir")
+    ap.add_argument("--save-params", default="", help="directory: also write the final policy parameters to <--out basename>__params.pkl (src/pipeline/saved_params.py)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.seed < 1000:
@@ -87,6 +89,10 @@ def main():
             tf.add(log_dir, arcname=f"s{a.seed}")
         shutil.rmtree(log_dir)
         log.update(path=os.path.abspath(a.tar), tar_member_dir=f"s{a.seed}")
+    if a.save_params:
+        write_params(params_path(a.save_params, a.out),
+                     dict(kind="policy", arm_key="ppo_gru", arm_kwargs=kw, arm=arm.name, config=cfg._asdict(), seed=a.seed, test_seed=a.seed,
+                          role="diag", provenance=prov, result_file=os.path.basename(a.out), params=to_numpy(st["params"])))
     ev = tr.evaluate(st["params"], a.seed, a.eval_envs)
     total, dep = arm.param_counts(st["params"])
     row = dict(seed=a.seed, test_seed=a.seed, reward_pct=ev["reward_pct"], score_pct=ev["score_pct"], eval_episodes=ev["eval_episodes"],

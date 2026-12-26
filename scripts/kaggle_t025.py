@@ -29,7 +29,8 @@ RUNNER = r'''
 import json, os, subprocess, sys, threading, time, queue
 T0 = time.time()
 jobs = json.load(open("jobs.json"))
-ngpu = len([l for l in subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.splitlines() if l.startswith("GPU")])
+CPU = os.environ.get("JAX_PLATFORMS") == "cpu"   # CPU kernel (kaggle_predab.py --lane cpu): no nvidia-smi, one job at a time
+ngpu = 0 if CPU else len([l for l in subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.splitlines() if l.startswith("GPU")])
 print("GPUs:", ngpu, "jobs:", len(jobs), flush=True)
 os.makedirs("/kaggle/working/logs", exist_ok=True)
 q = queue.Queue()
@@ -45,15 +46,20 @@ def worker(g):
         if time.time() - T0 + j["sec"] * 1.5 > LIMIT:
             print("time limit: skip", j["name"], flush=True)
             continue
-        out = "/kaggle/working/" + j["out"]
-        os.makedirs(os.path.dirname(out), exist_ok=True)
         cmd = list(j["cmd"])
-        cmd[cmd.index("--out") + 1] = out
-        env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(g), XLA_PYTHON_CLIENT_PREALLOCATE="false", PYTHONUNBUFFERED="1", **j["env"])
+        if "outs" in j:   # the script names its own files inside --out-dir (kaggle_predab.py)
+            i = cmd.index("--out-dir") + 1
+            cmd[i] = out = "/kaggle/working/" + cmd[i]
+            os.makedirs(out, exist_ok=True)
+        else:
+            out = "/kaggle/working/" + j["out"]
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            cmd[cmd.index("--out") + 1] = out
+        env = dict(os.environ, CUDA_VISIBLE_DEVICES="" if CPU else str(g), XLA_PYTHON_CLIENT_PREALLOCATE="false", PYTHONUNBUFFERED="1", **j["env"])
         t = time.time()
         with open("/kaggle/working/logs/" + j["name"] + ".log", "w") as lf:
             rc = subprocess.run([sys.executable if c == "python" else c for c in cmd], stdout=lf, stderr=subprocess.STDOUT, env=env).returncode
-        print(f"gpu{g} {j['name']}: rc={rc} {time.time() - t:.0f}s", flush=True)
+        print(f"{'cpu' if CPU else 'gpu'}{g} {j['name']}: rc={rc} {time.time() - t:.0f}s", flush=True)
 ths = [threading.Thread(target=worker, args=(g,)) for g in range(max(ngpu, 1))]
 for i, t in enumerate(ths):
     t.start()

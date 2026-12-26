@@ -14,7 +14,6 @@ refuse to start from a tree with uncommitted changes unless --allow-dirty (TASK-
 import argparse
 import json
 import os
-import pickle
 import subprocess
 import sys
 import time
@@ -27,6 +26,7 @@ from src.model.epa_policies import ARM_BUILDERS  # noqa: E402
 from src.pipeline.epa_harness import PPOConfig, Trainer, curve_summary, diag_summary, make_record, run_provenance, write_json  # noqa: E402
 from src.pipeline.epa_dyna import GATE_STATS, DynaTrainer  # noqa: E402
 from src.pipeline.epa_replay import ReplayTrainer  # noqa: E402
+from src.pipeline.saved_params import params_path, to_numpy, write_params  # noqa: E402
 
 
 def git_commit():
@@ -38,15 +38,28 @@ def git_commit():
         return "unknown"
 
 
-def save_params(directory, a, arm_name, cfg, seed, params, prov):
-    """Final parameters of one seed with everything needed to rebuild the policy (scripts/diagnose_phase1_deaths.py loads it)."""
-    os.makedirs(directory, exist_ok=True)
-    path = os.path.join(directory, f"{os.path.basename(a.out)[:-5]}__s{seed}.pkl")
-    with open(path, "wb") as f:
-        pickle.dump(dict(arm_key=a.arm, arm_kwargs=json.loads(a.arm_kwargs), arm=arm_name, config=cfg._asdict(), seed=seed,
-                         test_seed=seed + a.eval_seed_offset, role=a.role, provenance=prov,
-                         params=jax.tree_util.tree_map(np.asarray, params)), f)
-    print(f"saved params -> {path}", flush=True)
+def save_params(directory, a, arm_name, cfg, seed, params, prov, several_seeds=False, world_model=None):
+    """Final parameters of one seed with everything needed to rebuild the policy (scripts/eval_saved_params.py and
+    scripts/diagnose_phase1_deaths.py load it), plus the trained world model of a --dyna run."""
+    payload = dict(kind="policy", arm_key=a.arm, arm_kwargs=json.loads(a.arm_kwargs), arm=arm_name, config=cfg._asdict(), seed=seed,
+                   test_seed=seed + a.eval_seed_offset, role=a.role, provenance=prov, result_file=os.path.basename(a.out),
+                   params=to_numpy(params))
+    if world_model is not None:
+        payload.update(world_model=to_numpy(world_model), dyna=a.dyna, dyna_kwargs=json.loads(a.dyna_kwargs))
+    write_params(params_path(directory, a.out, seed if several_seeds else None), payload)
+
+
+def keep_world_model(tr):
+    """Trainer.train returns only the policy: keep a reference to the newest model parameters (the update itself is unchanged)."""
+    update, kept = tr.update, {}
+
+    def wrapped(st):
+        out = update(st)
+        kept["wm"] = out[0]["wm"]
+        return out
+
+    tr.update = wrapped
+    return kept
 
 
 def train_with_evals(tr, seed, eval_at, test_seed, n_envs):
@@ -108,7 +121,8 @@ def main():
                                                   "(same evaluator; never fed back into training; the final evaluation is unchanged)")
     ap.add_argument("--warmup", type=float, default=0.0, help="fraction of optimiser steps with linear lr ramp-up (0 = off)")
     ap.add_argument("--remat", action="store_true", help="recompute the per-step forward in the backward pass (recurrent arms): same maths, less VRAM")
-    ap.add_argument("--save-params", default="", help="directory: also write the final params of every seed (pickle of numpy arrays)")
+    ap.add_argument("--save-params", default="", help="directory: also write the final params (with --dyna also the world model) to "
+                    "<--out basename>__params.pkl, or <--out basename>__s<seed>__params.pkl per seed if --seeds lists several")
     ap.add_argument("--allow-dirty", action="store_true", help="let a final run start from a tree with uncommitted changes (recorded)")
     ap.add_argument("--eval-envs", type=int, default=256)
     ap.add_argument("--eval-seed-offset", type=int, default=0, help="evaluation uses seed+offset (MLflow convention: train 42+k -> test 424+k = offset 382)")
@@ -157,6 +171,7 @@ def main():
     print(f"arm={arm_name} backend={jax.default_backend()} updates={tr.n_updates} env_steps={tr.env_steps_total} cfg={cfg}")
     print(f"provenance: commit={prov['git_commit'][:8]} dirty={prov['git_dirty']} code={prov['code_sha256'][:12]} "
           f"packages={prov['packages']} xla_flags='{prov['xla_flags']}'", flush=True)
+    model_kept = keep_world_model(tr) if a.save_params and a.dyna and tr.learn else {}   # the oracle arm has no model
     per_seed = []
     for s in seeds:
         t0 = time.time()
@@ -192,7 +207,7 @@ def main():
               f"len={row['eval_mean_length']:.0f} censored={row['eval_censored']} train={train_s:.0f}s wall={row['wall_seconds']:.0f}s",
               flush=True)
         if a.save_params:
-            save_params(a.save_params, a, arm.name, cfg, s, params, prov)
+            save_params(a.save_params, a, arm.name, cfg, s, params, prov, several_seeds=len(seeds) > 1, world_model=model_kept.get("wm"))
         cfg_rec = dict(tr.cfg._asdict(), replay_k=a.replay_k, rho_bar=a.rho_bar) if a.replay_k else cfg._asdict()
         if a.dyna:
             cfg_rec = dict(cfg_rec, dyna=a.dyna, dyna_kwargs=json.loads(a.dyna_kwargs), imagined_steps_total=tr.im_steps_total,
