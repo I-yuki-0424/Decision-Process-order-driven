@@ -46,3 +46,8 @@ docs/Latex/*.synctex.gz
 
 # DPOD <-> BOTSYSTEM file-API run data (integrations/botsystem)
 exchange/
+
+# Interim paper: LaTeX by-products, figures (drawn from generated/figdata on every build), draft PDF
+docs/Latex/phase1_interim/build/
+docs/Latex/phase1_interim/figures/
+docs/Latex/phase1_interim/phase1_interim_draft.pdf

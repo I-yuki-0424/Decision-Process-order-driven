@@ -9,3 +9,5 @@ output/** filter=lfs diff=lfs merge=lfs -text
 .githooks/* text eol=lf
 *.sh text eol=lf
 requirements*.txt text eol=lf
+# compared byte for byte by scripts/paper/check_numbers.py
+docs/Latex/phase1_interim/generated/** text eol=lf

@@ -1,0 +1,17 @@
+{
+ "macros": [
+  {"name": "dpRefMfrlBestReward", "ref": "MFRL_best", "attr": "reward_pct"},
+  {"name": "dpRefMfrlBestRewardSe", "ref": "MFRL_best", "attr": "reward_se"},
+  {"name": "dpRefMfrlBestScore", "ref": "MFRL_best", "attr": "score_pct"},
+  {"name": "dpRefMfrlBestScoreSe", "ref": "MFRL_best", "attr": "score_se"},
+  {"name": "dpRefMfrlBestParams", "ref": "MFRL_best", "attr": "params"},
+  {"name": "dpRefMfrlReimplReward", "ref": "MFRL_4M_reimpl", "attr": "reward_pct"},
+  {"name": "dpRefMfrlReimplRewardSe", "ref": "MFRL_4M_reimpl", "attr": "reward_se"},
+  {"name": "dpRefMfrlReimplScore", "ref": "MFRL_4M_reimpl", "attr": "score_pct"},
+  {"name": "dpRefMfrlReimplScoreSe", "ref": "MFRL_4M_reimpl", "attr": "score_se"},
+  {"name": "dpRefMfrlReimplParams", "ref": "MFRL_4M_reimpl", "attr": "params"},
+  {"name": "dpGateCalibReward", "gate": "G1.0", "pattern": "reward_pct at least ([0-9.]+[0-9])"},
+  {"name": "dpGateCalibScore", "gate": "G1.0", "pattern": "score_pct at least ([0-9.]+[0-9])"},
+  {"name": "dpGateScreenReturn", "gate": "G1.S", "pattern": "return is at least ([0-9.]+[0-9])"}
+ ]
+}
