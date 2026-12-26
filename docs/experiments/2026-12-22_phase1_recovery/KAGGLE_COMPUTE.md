@@ -2,6 +2,9 @@ Lane status: WORKS
 
 # Kaggle compute (verified 2026-12-23, TASK-046 k1)
 
+**Update 2026-12-26 (TASK-047):** the lane still works. Four kernels, 24 jobs, no failure. Two kernels ran in parallel (`t047-s1b`, `t047-s1c`). 2.75 session hours in total; the quota read 29.35 h left after the
+first stage-1 kernel (0.65 h) and was not read again. Next refresh 2027-01-02 00:00 UTC. The broker record `kaggle/main` is still refused.
+
 The owner regenerated the Kaggle token (legacy `{username, key}` file, user `bfloat16`). It replaced the stale `kaggle.json`
 of the main checkout (`/mnt/data/projects/Decision-Process-order-driven/kaggle.json`, mode 600, gitignored). The API accepts
 it, and one smoke kernel built by `scripts/kaggle_predab.py` ran two jobs on 2 x T4 and returned both result files.

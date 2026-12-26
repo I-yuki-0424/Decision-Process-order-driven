@@ -1,5 +1,8 @@
 # MLflow store: state on 2026-12-22
 
+**Update 2026-12-26:** TASK-20261226-047 added 18 finished runs (`phase1/rq_t047`). Active runs now: 1697 (`phase-1` 1661: 1648 finished, 11 failed, 2 killed; `side-botsystem` 36). Six entries of the same files,
+ingested earlier without `--root output`, were soft-deleted. Always ingest from `output/` with `--root output`: another root gives other source keys, so the duplicate check does not see them.
+
 **Update 2026-12-25:** TASK-20261223-046 added 48 finished runs (`phase1/predab_t046`) and 2 failure records. Active runs now: 1679 (`phase-1` 1643: 1630
 finished, 11 failed, 2 killed; `side-botsystem` 36). The numbers below are the state of 2026-12-22.
 

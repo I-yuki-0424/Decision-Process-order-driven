@@ -7,6 +7,9 @@ MSE ratio 0.249, inventory+intrinsics exact 0.897); W1 does not (0.431, 0.765). 
 learned-model imagination for Phase 1. Kaggle works since 2026-12-23. See
 [RESULTS.md](../2026-12-23_predictor_ab_oracle_limits/RESULTS.md).
 
+**Update 2026-12-26 (the text below is unchanged):** design (c) was tested in TASK-20261226-047 as a baseline. NO-GO at stage 1: the best of eight configurations has
+36.43 / 7.94 against lines of 54.0 / 16.77 (2 seeds). See [RESULTS.md](../2026-12-26_offpolicy_recurrent/RESULTS.md).
+
 **Why this document and not the final block.** The block needed three conditions. Two failed: no arm is qualified
 (`../2026-12-22_reward_memory/RESULTS.md`, Tuning: "NOT QUALIFIED", acceptance test failed) and Kaggle does not work
 (`KAGGLE_COMPUTE.md`: `bad_token_format`). With no qualified arm, the audit condition has nothing to apply to. Seeds 192-201 / 574-583 are unused.

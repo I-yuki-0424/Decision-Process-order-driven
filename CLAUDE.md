@@ -134,4 +134,5 @@ JAX constraints: keep shapes static inside JIT (fixed beam width, KV cache pre-a
 - This checkout may track only some remote branches (`git config --get-all remote.origin.fetch`). If `origin/<branch>` does not resolve, fetch it explicitly: `git fetch origin '+refs/heads/<b>:refs/remotes/origin/<b>'`.
 - Phase-1 status, audit, deleted data and the redesign proposal (2026-12-22/23): `docs/experiments/2026-12-22_phase1_recovery/` (`STATUS.md` first).
 - Predictor A/B and oracle limits (TASK-20261223-046, 2026-12-25): `docs/experiments/2026-12-23_predictor_ab_oracle_limits/` (`RESULTS.md` first, then `RELIABILITY.md`). E3 is NO-GO, which closes learned-model imagination for Phase 1; no gate run, no gate claimed.
+- Off-policy recurrent Q-learner as a G1.2 baseline (TASK-20261226-047, 2026-12-26): `docs/experiments/2026-12-26_offpolicy_recurrent/RESULTS.md`. NO-GO at stage 1; no gate run, no gate claimed.
 - `kaggle.json` credentials are gitignored. Docker sets `KAGGLE_CONFIG_DIR=/workspace`.
