@@ -1731,6 +1731,25 @@ tasks:
       - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
       - "Kaggle: the broker record kaggle/main is still refused"
 
+  - id: "TASK-20261226-048-phase1-final-and-interim-paper"
+    created_at: "2026-12-26T00:00:00+09:00"
+    status: "in_progress"
+    description: >
+      Phase 1 close-out (owner decision of 2026-12-26, docs/DECISIONS/ADR-003_PHASE1_CLOSE_OUT.md): ADR-003, the final gate block Z on the
+      reserved seeds 192-201 / 574-583 (used once), the evidence package and the interim paper. The pursuit of G1.2 stops and G1.2 is recorded
+      as not reached; current_phase and every gate definition stay unchanged.
+    spec_ref: "docs/experiments/2026-12-26_phase1_final/README.md"
+    validation_commands:
+      - "python3 scripts/pre_commit_ban_check.py"
+      - "python3 -c \"import yaml; yaml.safe_load(open('docs/core/STATE.yaml'))\""
+    result: >
+      a1 (2026-12-26): ADR-003 written and this entry opened; no run, no gate claimed. TASK-20261125-041 has incomplete provenance (no evaluator
+      commit) and is being rerun in this task, so the paper may carry other values.
+    blockers:
+      - "Owner ruling: does GRU-TP's second-attempt pass close G1.1?"
+      - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
+      - "Owner action: the roadmap edit that follows ADR-003, after reading the interim report"
+
 hazards:
   - "<condition to watch for>: <what breaks if it's ignored>"  # Example
   - >

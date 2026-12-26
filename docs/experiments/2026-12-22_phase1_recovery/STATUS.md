@@ -1,5 +1,7 @@
 # Phase 1 status (2026-12-22, closed out 2026-12-23)
 
+**Update 2026-12-26:** the owner stopped the pursuit of G1.2 (not reached) and Phase 1 is being closed out with an interim report, see [ADR-003](../../DECISIONS/ADR-003_PHASE1_CLOSE_OUT.md) (TASK-20261226-048).
+
 **Update 2026-12-26:** the off-policy recurrent Q-learner was tried as a G1.2 baseline in TASK-20261226-047 and stopped at stage 1 (NO-GO, best 36.43 / 7.94, tuning seeds); see
 [RESULTS.md](../2026-12-26_offpolicy_recurrent/RESULTS.md). The gate table in section 8 is unchanged: G1.2 is not passed, G1.1 waits for the owner's ruling.
 
