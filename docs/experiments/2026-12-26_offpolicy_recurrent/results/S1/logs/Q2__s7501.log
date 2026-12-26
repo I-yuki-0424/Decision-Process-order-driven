@@ -1,0 +1,29 @@
+arm=gru256+ln+skip+rq_u32+reset+tp1 updates=244 env_steps=999424 opt_steps_per_phase=64 cfg=RQConfig(total_steps=1000000, num_envs=64, num_steps=64, seq_len=32, burn_in=16, seq_stride=16, nstep=5, gamma=0.97, value_transform='none', target_ema=0.005, weight_decay=0.1, adam_eps=1e-05, max_grad_norm=10.0, lr=0.0003, lr_final=3e-05, lr_decay_from=0.75, batch_seqs=64, learn_start=5, temp_start=0.05, temp_final=0.01, temp_frac=0.5, reset_shrink=0.5, tp_hidden=128, refresh_every=8, utd=32, reset_at=(49, 98, 147), tp_coef=1.0)
+backend=gpu provenance: commit=5872ea91 dirty=False code=030aa96b58a6 packages={'jax': '0.12.1', 'jaxlib': '0.12.1', 'jax-cuda12-plugin': '0.12.1', 'flax': '0.12.12', 'optax': '0.2.9', 'craftax': '1.7.0', 'numpy': '2.5.5'} xla_flags=''
+  collection 10/244 steps=40960 ep_return=2.79 episodes=26 ent=1.722 max_q=0.462 q_loss=0.0318 aux=0.416 gnorm=0.30 t=76s
+  collection 20/244 steps=81920 ep_return=2.52 episodes=19 ent=1.298 max_q=0.960 q_loss=0.0339 aux=0.392 gnorm=0.63 t=95s
+  collection 30/244 steps=122880 ep_return=2.89 episodes=34 ent=1.393 max_q=0.905 q_loss=0.0336 aux=0.364 gnorm=0.66 t=113s
+  collection 40/244 steps=163840 ep_return=3.51 episodes=27 ent=1.141 max_q=0.922 q_loss=0.0335 aux=0.364 gnorm=0.73 t=132s
+  collection 50/244 steps=204800 ep_return=3.31 episodes=29 ent=1.988 max_q=0.130 q_loss=0.0501 aux=0.455 gnorm=0.28 t=151s
+  collection 60/244 steps=245760 ep_return=3.56 episodes=13 ent=1.430 max_q=0.441 q_loss=0.0405 aux=0.415 gnorm=0.32 t=170s
+  collection 70/244 steps=286720 ep_return=4.15 episodes=19 ent=1.176 max_q=0.655 q_loss=0.0408 aux=0.404 gnorm=0.52 t=189s
+  collection 80/244 steps=327680 ep_return=4.10 episodes=26 ent=0.959 max_q=0.670 q_loss=0.0387 aux=0.391 gnorm=0.54 t=208s
+  collection 90/244 steps=368640 ep_return=3.60 episodes=20 ent=0.793 max_q=0.804 q_loss=0.0373 aux=0.376 gnorm=0.49 t=227s
+  collection 100/244 steps=409600 ep_return=3.10 episodes=17 ent=0.962 max_q=0.129 q_loss=0.0518 aux=0.469 gnorm=0.29 t=247s
+  collection 110/244 steps=450560 ep_return=3.39 episodes=17 ent=0.744 max_q=0.562 q_loss=0.0452 aux=0.418 gnorm=0.49 t=266s
+  collection 120/244 steps=491520 ep_return=4.16 episodes=35 ent=0.518 max_q=0.730 q_loss=0.0402 aux=0.412 gnorm=0.38 t=285s
+  collection 130/244 steps=532480 ep_return=4.62 episodes=23 ent=0.594 max_q=0.637 q_loss=0.0419 aux=0.397 gnorm=0.51 t=305s
+  collection 140/244 steps=573440 ep_return=5.23 episodes=24 ent=0.513 max_q=0.803 q_loss=0.0407 aux=0.375 gnorm=0.51 t=324s
+  collection 150/244 steps=614400 ep_return=3.55 episodes=20 ent=0.629 max_q=0.333 q_loss=0.0546 aux=0.473 gnorm=0.30 t=344s
+  collection 160/244 steps=655360 ep_return=3.92 episodes=17 ent=0.522 max_q=0.488 q_loss=0.0459 aux=0.436 gnorm=0.39 t=364s
+  collection 170/244 steps=696320 ep_return=4.77 episodes=27 ent=0.498 max_q=0.748 q_loss=0.0420 aux=0.415 gnorm=0.42 t=383s
+  collection 180/244 steps=737280 ep_return=5.05 episodes=21 ent=0.624 max_q=0.680 q_loss=0.0419 aux=0.392 gnorm=0.51 t=403s
+  collection 190/244 steps=778240 ep_return=5.16 episodes=17 ent=0.583 max_q=0.736 q_loss=0.0407 aux=0.383 gnorm=0.49 t=422s
+  collection 200/244 steps=819200 ep_return=6.15 episodes=22 ent=0.483 max_q=0.831 q_loss=0.0383 aux=0.379 gnorm=0.39 t=443s
+  collection 210/244 steps=860160 ep_return=6.30 episodes=20 ent=0.611 max_q=0.796 q_loss=0.0369 aux=0.377 gnorm=0.37 t=462s
+  collection 220/244 steps=901120 ep_return=6.33 episodes=13 ent=0.601 max_q=0.777 q_loss=0.0366 aux=0.371 gnorm=0.40 t=482s
+  collection 230/244 steps=942080 ep_return=6.56 episodes=24 ent=0.483 max_q=0.829 q_loss=0.0349 aux=0.365 gnorm=0.38 t=502s
+  collection 240/244 steps=983040 ep_return=7.81 episodes=7 ent=0.732 max_q=0.623 q_loss=0.0350 aux=0.379 gnorm=0.39 t=523s
+  collection 244/244 steps=999424 ep_return=7.30 episodes=15 ent=0.744 max_q=0.691 q_loss=0.0343 aux=0.371 gnorm=0.36 t=530s
+seed 7501: reward_pct=37.36 score_pct=7.80 len=247 censored=0 wall=625s
+DONE reward_pct=37.36 score_pct=7.80 params_total=1121237 deployed=879763
