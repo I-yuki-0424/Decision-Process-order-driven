@@ -1713,7 +1713,14 @@ tasks:
     validation_commands:
       - "python3 scripts/pre_commit_ban_check.py"
     result: >
-      Not started. Baseline gate attempt: the learner carries none of the architecture's own parts.
+      Stage 1 verdict (2026-12-26): NO-GO (STAGE1.md, TABLES_S1.md in docs/experiments/2026-12-26_offpolicy_recurrent/). Protocol EP-A-tuning, seeds 7500-7501,
+      999,424 env steps, no gate id; no gate claimed, G1.2 unchanged. Best configuration Q2 (gru256+ln+skip+rq_u32+reset+tp1): mean reward_pct 36.434662
+      (line >= 54.0), mean score_pct 7.944840 (line > 16.77); seeds 35.511/8.088 and 37.358/7.802; params_total 1,121,237, params_deployed 879,763.
+      Control C0 (GRU-TP, same seeds): 49.467 / 20.582; paired Q2 - C0 -13.033 +- 0.533 reward_pct, -12.637 +- 0.300 score_pct. Other means (reward_pct /
+      score_pct): Q1 32.928/7.776, Q3 21.848/3.797, Q4 26.980/5.557, Q5 26.926/5.337, Q6 26.953/5.257, Q7 34.038/7.276, Q8 22.807/4.078. No configuration
+      dropped, no failed run; 2.46 session hours for stage 1 against 2.53 projected. 2-seed contrasts are suggestive only (resets and the auxiliary help, U=128
+      no better than U=32). Stage 2 and the final block: not run; no job files written. Not ingested into MLflow. Baseline gate attempt: the learner carries
+      none of the architecture's own parts, so this says nothing about the proposed architecture.
     blockers:
       - "Owner ruling: does GRU-TP's second-attempt pass close G1.1? Phase 1 cannot close without it"
       - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
