@@ -1,0 +1,29 @@
+backend=gpu device=Tesla T4 params=971439 commit=f9158af4 updates=244
+TIMING {"steps": 256, "seconds_per_step": 0.349075136706233, "first_call_seconds": 56.70647406578064, "device": "Tesla T4", "lane": "kaggle:t048-e1w", "limit": 0.4} losses 12.321024894714355 6.190708160400391
+  update 10/244 train=467s score=22s loss=3.111 acc=0.9758 recall=0.3015 mse=1.867 exact=0.6801
+  update 20/244 train=937s score=41s loss=2.781 acc=0.9938 recall=0.9130 mse=0.487 exact=0.8880
+  update 30/244 train=1406s score=61s loss=2.788 acc=0.9878 recall=0.9241 mse=0.440 exact=0.8982
+  update 40/244 train=1877s score=81s loss=2.896 acc=0.9875 recall=0.9580 mse=0.399 exact=0.9028
+  update 50/244 train=2347s score=100s loss=2.807 acc=0.9822 recall=0.9302 mse=0.361 exact=0.9020
+  update 60/244 train=2821s score=120s loss=2.806 acc=0.9883 recall=0.9603 mse=0.349 exact=0.9105
+  update 70/244 train=3291s score=139s loss=2.815 acc=0.9917 recall=0.9747 mse=0.337 exact=0.9045
+  update 80/244 train=3759s score=159s loss=2.852 acc=0.9935 recall=0.9790 mse=0.311 exact=0.9059
+  update 90/244 train=4229s score=178s loss=2.801 acc=0.9962 recall=0.9876 mse=0.290 exact=0.9016
+  update 100/244 train=4701s score=198s loss=3.011 acc=0.9925 recall=0.9819 mse=0.280 exact=0.8993
+  update 110/244 train=5173s score=218s loss=3.076 acc=0.9937 recall=0.9864 mse=0.307 exact=0.8944
+  update 120/244 train=5646s score=237s loss=3.030 acc=0.9967 recall=0.9921 mse=0.295 exact=0.9019
+  update 130/244 train=6123s score=256s loss=3.045 acc=0.9960 recall=0.9920 mse=0.324 exact=0.8982
+  update 140/244 train=6599s score=276s loss=3.063 acc=0.9971 recall=0.9949 mse=0.307 exact=0.9046
+  update 150/244 train=7073s score=295s loss=3.036 acc=0.9978 recall=0.9943 mse=0.295 exact=0.8953
+  update 160/244 train=7545s score=315s loss=3.135 acc=0.9968 recall=0.9937 mse=0.298 exact=0.8979
+  update 170/244 train=8018s score=334s loss=3.215 acc=0.9957 recall=0.9941 mse=0.307 exact=0.8970
+  update 180/244 train=8492s score=354s loss=3.279 acc=0.9940 recall=0.9909 mse=0.268 exact=0.8977
+  update 190/244 train=8966s score=373s loss=3.414 acc=0.9964 recall=0.9938 mse=0.277 exact=0.9006
+  update 200/244 train=9438s score=393s loss=3.405 acc=0.9956 recall=0.9934 mse=0.268 exact=0.8991
+  update 210/244 train=9909s score=413s loss=3.521 acc=0.9963 recall=0.9951 mse=0.257 exact=0.8968
+  update 220/244 train=10376s score=432s loss=3.589 acc=0.9971 recall=0.9950 mse=0.288 exact=0.8948
+  update 230/244 train=10849s score=452s loss=3.534 acc=0.9960 recall=0.9943 mse=0.280 exact=0.8992
+  update 240/244 train=11323s score=472s loss=3.503 acc=0.9954 recall=0.9933 mse=0.273 exact=0.8951
+  update 244/244 train=11513s score=480s loss=3.557 acc=0.9942 recall=0.9932 mse=0.274 exact=0.8926
+saved params -> /tmp/results/params/W2__s7403__params.pkl
+DONE W2 s7403 acc=0.9955 mse=0.2748 exact=0.8973 recall=0.9934 train=11513s

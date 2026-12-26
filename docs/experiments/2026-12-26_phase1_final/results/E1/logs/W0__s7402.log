@@ -1,0 +1,17 @@
+arm=W0 seed=7402 backend=gpu updates=244 buf_k=8 wm_steps=16 params=1403132 log=b2f02490 commit=f9158af4
+  update 1/244 t=17s loss=209.346 mse_ratio=13.916 exact=0.000 acc=0.820 recall=0.125
+  update 20/244 t=25s loss=15.394 mse_ratio=1.429 exact=0.083 acc=0.932 recall=0.076
+  update 40/244 t=34s loss=12.863 mse_ratio=0.914 exact=0.212 acc=0.868 recall=0.115
+  update 60/244 t=44s loss=10.011 mse_ratio=0.825 exact=0.331 acc=0.790 recall=0.153
+  update 80/244 t=53s loss=10.667 mse_ratio=0.742 exact=0.401 acc=0.740 recall=0.152
+  update 100/244 t=62s loss=10.822 mse_ratio=0.677 exact=0.482 acc=0.744 recall=0.218
+  update 120/244 t=71s loss=11.598 mse_ratio=0.654 exact=0.536 acc=0.709 recall=0.331
+  update 140/244 t=80s loss=10.767 mse_ratio=0.586 exact=0.561 acc=0.647 recall=0.327
+  update 160/244 t=90s loss=11.143 mse_ratio=0.558 exact=0.577 acc=0.678 recall=0.460
+  update 180/244 t=99s loss=10.262 mse_ratio=0.543 exact=0.591 acc=0.710 recall=0.476
+  update 200/244 t=109s loss=10.757 mse_ratio=0.517 exact=0.623 acc=0.713 recall=0.528
+  update 220/244 t=118s loss=10.550 mse_ratio=0.511 exact=0.660 acc=0.695 recall=0.548
+  update 240/244 t=128s loss=10.056 mse_ratio=0.508 exact=0.649 acc=0.705 recall=0.601
+  update 244/244 t=129s loss=9.959 mse_ratio=0.526 exact=0.639 acc=0.698 recall=0.591
+saved params -> /tmp/results/params/W0__s7402__params.pkl
+DONE arm=W0 seed=7402 wall=129s first_update=17s peak_bytes=1198700288
