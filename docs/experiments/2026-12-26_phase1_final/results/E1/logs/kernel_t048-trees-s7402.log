@@ -1,0 +1,133 @@
+[{"stream_name":"stderr","time":8.785696504,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":8.785759137,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":10.117282675,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.117319012,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.117325303,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.117330155,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":10.950344383000001,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.950382819,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.950389688,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.950394071,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":12.353151836,"data":"kaggle python 3.13.18\n"}
+,{"stream_name":"stdout","time":18.595988429,"data":"Using CPython 3.12.3 interpreter at: /usr/bin/python3.12\n"}
+,{"stream_name":"stdout","time":18.597205252,"data":"Creating virtual environment at: /tmp/venv\n"}
+,{"stream_name":"stdout","time":18.598133809,"data":"Activate with: source /tmp/venv/bin/activate\n"}
+,{"stream_name":"stdout","time":18.725381306,"data":"warning: The `UV_SYSTEM_PYTHON` environment variable is deprecated and will be removed in a future release. Use `UV_PIP_SYSTEM_PYTHON` instead.\n"}
+,{"stream_name":"stdout","time":18.799693708,"data":"Using Python 3.12.3 environment at: /tmp/venv\n"}
+,{"stream_name":"stdout","time":19.66937358,"data":"Resolved 71 packages in 868ms\n"}
+,{"stream_name":"stdout","time":19.699001361,"data":"Downloading aiohttp (1.8MiB)\n"}
+,{"stream_name":"stdout","time":19.700163707,"data":"Downloading pygments (1.2MiB)\n"}
+,{"stream_name":"stdout","time":19.707788746,"data":"Downloading cryptography (4.7MiB)\n"}
+,{"stream_name":"stdout","time":19.720599069,"data":"Downloading jax (3.5MiB)\n"}
+,{"stream_name":"stdout","time":19.723132576,"data":"Downloading orbax-checkpoint (1.4MiB)\n"}
+,{"stream_name":"stdout","time":19.72450416,"data":"Downloading numpy (15.0MiB)\n"}
+,{"stream_name":"stdout","time":19.727922433,"data":"Downloading uvloop (4.3MiB)\n"}
+,{"stream_name":"stdout","time":19.729473485,"data":"Downloading scipy (33.7MiB)\n"}
+,{"stream_name":"stdout","time":19.730645661,"data":"Downloading pillow (6.8MiB)\n"}
+,{"stream_name":"stdout","time":19.733924158,"data":"Downloading pygame-ce (11.8MiB)\n"}
+,{"stream_name":"stdout","time":19.7352905,"data":"Downloading xgboost-cpu (6.0MiB)\n"}
+,{"stream_name":"stdout","time":19.737689819,"data":"Downloading tensorstore (20.9MiB)\n"}
+,{"stream_name":"stdout","time":19.738607362,"data":"Downloading jaxlib (79.5MiB)\n"}
+,{"stream_name":"stdout","time":19.774462273,"data":"Downloading grpcio (7.0MiB)\n"}
+,{"stream_name":"stdout","time":20.282763503,"data":" Downloaded aiohttp\n"}
+,{"stream_name":"stdout","time":20.284092249,"data":" Downloaded pygments\n"}
+,{"stream_name":"stdout","time":20.3381018,"data":" Downloaded orbax-checkpoint\n"}
+,{"stream_name":"stdout","time":20.510302893,"data":" Downloaded jax\n"}
+,{"stream_name":"stdout","time":20.613924065,"data":" Downloaded uvloop\n"}
+,{"stream_name":"stdout","time":20.64849127,"data":" Downloaded cryptography\n"}
+,{"stream_name":"stdout","time":20.819012723,"data":" Downloaded pillow\n"}
+,{"stream_name":"stdout","time":20.833759478,"data":" Downloaded grpcio\n"}
+,{"stream_name":"stdout","time":21.027405281,"data":" Downloaded xgboost-cpu\n"}
+,{"stream_name":"stdout","time":21.213130449,"data":" Downloaded pygame-ce\n"}
+,{"stream_name":"stdout","time":21.245435258,"data":" Downloaded numpy\n"}
+,{"stream_name":"stdout","time":21.478260233,"data":" Downloaded tensorstore\n"}
+,{"stream_name":"stdout","time":21.673499176,"data":" Downloaded scipy\n"}
+,{"stream_name":"stdout","time":22.703284346,"data":" Downloaded jaxlib\n"}
+,{"stream_name":"stdout","time":22.707214654,"data":"Prepared 71 packages in 3.02s\n"}
+,{"stream_name":"stdout","time":22.802949947,"data":"Installed 71 packages in 102ms\n"}
+,{"stream_name":"stdout","time":22.805014679,"data":" + absl-py==2.5.1\n"}
+,{"stream_name":"stdout","time":22.806482257,"data":" + aiofiles==25.1.0\n"}
+,{"stream_name":"stdout","time":22.809440867,"data":" + aiohappyeyeballs==2.7.1\n"}
+,{"stream_name":"stdout","time":22.81052407,"data":" + aiohttp==3.14.5\n"}
+,{"stream_name":"stdout","time":22.811608531,"data":" + aiosignal==1.4.0\n"}
+,{"stream_name":"stdout","time":22.812725909,"data":" + attrs==26.1.0\n"}
+,{"stream_name":"stdout","time":22.813781459,"data":" + certifi==2026.11.20\n"}
+,{"stream_name":"stdout","time":22.815027674,"data":" + cffi==2.1.1\n"}
+,{"stream_name":"stdout","time":22.816357986,"data":" + charset-normalizer==3.5.3\n"}
+,{"stream_name":"stdout","time":22.817340729,"data":" + craftax==1.7.0\n"}
+,{"stream_name":"stdout","time":22.818555782,"data":" + cryptography==51.0.1\n"}
+,{"stream_name":"stdout","time":22.820212432,"data":" + decorator==5.3.2\n"}
+,{"stream_name":"stdout","time":22.820975921,"data":" + etils==1.15.0\n"}
+,{"stream_name":"stdout","time":22.821941243,"data":" + flax==0.12.12\n"}
+,{"stream_name":"stdout","time":22.822867296,"data":" + frozenlist==1.8.0\n"}
+,{"stream_name":"stdout","time":22.823797351,"data":" + fsspec==2026.9.0\n"}
+,{"stream_name":"stdout","time":22.824797459,"data":" + gcsfs==2026.12.0\n"}
+,{"stream_name":"stdout","time":22.825635012,"data":" + google-api-core==2.46.2\n"}
+,{"stream_name":"stdout","time":22.826503654,"data":" + google-auth==2.63.7\n"}
+,{"stream_name":"stdout","time":22.827333878,"data":" + google-auth-oauthlib==1.6.0\n"}
+,{"stream_name":"stdout","time":22.828242404,"data":" + google-cloud-core==2.9.2\n"}
+,{"stream_name":"stdout","time":22.829212192,"data":" + google-cloud-storage==3.18.2\n"}
+,{"stream_name":"stdout","time":22.83042808,"data":" + google-cloud-storage-control==1.17.0\n"}
+,{"stream_name":"stdout","time":22.831435035,"data":" + google-crc32c==1.9.1\n"}
+,{"stream_name":"stdout","time":22.832635634,"data":" + google-resumable-media==2.11.1\n"}
+,{"stream_name":"stdout","time":22.83355241,"data":" + googleapis-common-protos==1.76.0\n"}
+,{"stream_name":"stdout","time":22.834690482,"data":" + grpc-google-iam-v1==0.14.6\n"}
+,{"stream_name":"stdout","time":22.835829081,"data":" + grpcio==1.86.1\n"}
+,{"stream_name":"stdout","time":22.836749667,"data":" + grpcio-status==1.86.1\n"}
+,{"stream_name":"stdout","time":22.837725787,"data":" + humanize==4.17.0\n"}
+,{"stream_name":"stdout","time":22.838630046,"data":" + idna==3.22\n"}
+,{"stream_name":"stdout","time":22.839660493,"data":" + imageio==2.39.0\n"}
+,{"stream_name":"stdout","time":22.840684738,"data":" + jax==0.12.1\n"}
+,{"stream_name":"stdout","time":22.841595486,"data":" + jaxlib==0.12.1\n"}
+,{"stream_name":"stdout","time":22.843000229,"data":" + markdown-it-py==4.4.0\n"}
+,{"stream_name":"stdout","time":22.844030833,"data":" + mdurl==0.1.2\n"}
+,{"stream_name":"stdout","time":22.845776082,"data":" + ml-dtypes==0.7.0\n"}
+,{"stream_name":"stdout","time":22.846358901,"data":" + msgpack==1.2.4\n"}
+,{"stream_name":"stdout","time":22.848445073,"data":" + multidict==7.3.0\n"}
+,{"stream_name":"stdout","time":22.850323018,"data":" + numpy==2.5.5\n"}
+,{"stream_name":"stdout","time":22.851628372,"data":" + oauthlib==4.0.1\n"}
+,{"stream_name":"stdout","time":22.852774103,"data":" + opentelemetry-api==1.46.2\n"}
+,{"stream_name":"stdout","time":22.853932361,"data":" + opt-einsum==3.4.0\n"}
+,{"stream_name":"stdout","time":22.855064233,"data":" + optax==0.2.9\n"}
+,{"stream_name":"stdout","time":22.856287539,"data":" + orbax-checkpoint==0.12.13\n"}
+,{"stream_name":"stdout","time":22.857308231,"data":" + packaging==26.4\n"}
+,{"stream_name":"stdout","time":22.858346439,"data":" + pillow==13.0.0\n"}
+,{"stream_name":"stdout","time":22.859408347,"data":" + prometheus-client==0.27.0\n"}
+,{"stream_name":"stdout","time":22.860431137,"data":" + propcache==0.5.4\n"}
+,{"stream_name":"stdout","time":22.861703309,"data":" + proto-plus==1.29.0\n"}
+,{"stream_name":"stdout","time":22.862638323,"data":" + protobuf==7.37.1\n"}
+,{"stream_name":"stdout","time":22.863583066,"data":" + psutil==7.2.2\n"}
+,{"stream_name":"stdout","time":22.864330047,"data":" + pyasn1==0.6.5\n"}
+,{"stream_name":"stdout","time":22.865270441,"data":" + pyasn1-modules==0.4.2\n"}
+,{"stream_name":"stdout","time":22.866174898,"data":" + pycparser==3.12\n"}
+,{"stream_name":"stdout","time":22.867074889,"data":" + pygame-ce==2.5.9\n"}
+,{"stream_name":"stdout","time":22.868315924,"data":" + pygments==2.21.1\n"}
+,{"stream_name":"stdout","time":22.86912371,"data":" + pyyaml==6.0.5\n"}
+,{"stream_name":"stdout","time":22.869952528,"data":" + requests==2.34.2\n"}
+,{"stream_name":"stdout","time":22.870799473,"data":" + requests-oauthlib==2.0.0\n"}
+,{"stream_name":"stdout","time":22.871503426,"data":" + rich==15.0.0\n"}
+,{"stream_name":"stdout","time":22.872273089,"data":" + scipy==1.18.1\n"}
+,{"stream_name":"stdout","time":22.873051579,"data":" + simplejson==4.3.0\n"}
+,{"stream_name":"stdout","time":22.873861479,"data":" + tensorstore==0.1.87\n"}
+,{"stream_name":"stdout","time":22.874555158,"data":" + treescope==0.1.11\n"}
+,{"stream_name":"stdout","time":22.875302961,"data":" + typing-extensions==4.16.0\n"}
+,{"stream_name":"stdout","time":22.876152196,"data":" + urllib3==2.8.1\n"}
+,{"stream_name":"stdout","time":22.87691336,"data":" + uvloop==0.24.0\n"}
+,{"stream_name":"stdout","time":22.877705156,"data":" + xgboost-cpu==3.5.0\n"}
+,{"stream_name":"stdout","time":22.878386403,"data":" + yarl==1.25.1\n"}
+,{"stream_name":"stdout","time":22.879144316,"data":" + zipp==4.1.2\n"}
+,{"stream_name":"stdout","time":23.087584477,"data":"kernel_env {'kernel': 't048-trees-s7402', 'lane': 'cpu', 'code_commit': '0138316522a15d6bc4e1ee45533926ed7025994c', 'image_id': 'gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66', 'image_id_source': 'KAGGLE_DOCKER_IMAGE', 'image_env': {'KAGGLE_DOCKER_IMAGE': 'gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66', 'BUILD_DATE': '20261117-122508', 'GIT_COMMIT': 'e1dbc17d22696985bdb211f21528cdaa04c319f5', 'KAGGLE_KERNEL_RUN_TYPE': 'Batch'}, 'image_files': {'/etc/git_commit': 'e1dbc17d22696985bdb211f21528cdaa04c319f5', '/etc/build_date': '20261117-122508'}, 'kaggle_variable_names': ['KAGGLE_API_V1_TOKEN', 'KAGGLE_CONTAINER_NAME', 'KAGGLE_DATA_PROXY_PROJECT', 'KAGGLE_DATA_PROXY_TOKEN', 'KAGGLE_DATA_PROXY_URL', 'KAGGLE_DOCKER_IMAGE', 'KAGGLE_GCP_ZONE', 'KAGGLE_GRPC_DATA_PROXY_URL', 'KAGGLE_KERNEL_INTEGRATIONS', 'KAGGLE_KERNEL_RUN_TYPE', 'KAGGLE_URL_BASE', 'KAGGLE_USER_SECRETS_TOKEN'], 'kaggle_python': '3.13.18', 'python': '3.12.3', 'gpu_names': [], 'nvidia_driver': None, 'cuda_version': None, 'cpu_model': 'Intel(R) Xeon(R) CPU @ 2.20GHz', 'cpu_count': 4}\n"}
+,{"stream_name":"stdout","time":26.873618989,"data":"venv python 3.12.3 versions {'jax': '0.12.1', 'jaxlib': '0.12.1', 'flax': '0.12.12', 'optax': '0.2.9', 'craftax': '1.7.0', 'numpy': '2.5.5', 'xgboost-cpu': '3.5.0'} backend cpu devices ['cpu']\n"}
+,{"stream_name":"stdout","time":28.783504516,"data":"GPUs: 0 jobs: 2\n"}
+,{"stream_name":"stdout","time":7256.265479205,"data":"cpu0 X0__s7402: rc=0 7227s\n"}
+,{"stream_name":"stdout","time":16094.432273294,"data":"cpu0 X1__s7402: rc=0 8838s\n"}
+,{"stream_name":"stdout","time":16094.435035649,"data":"ALL DONE 16065.58817601204\n"}
+,{"stream_name":"stderr","time":16100.324059854,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":16100.324107098,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":16100.584393717,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":16100.584429896,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":16101.641375913,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":16101.770117057,"data":"[NbConvertApp] Writing 799085 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":16105.251795538,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":16106.093994418,"data":"[NbConvertApp] Writing 1121549 bytes to __results__.html\n"}
+]

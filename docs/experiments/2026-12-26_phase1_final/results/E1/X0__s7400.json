@@ -1,0 +1,6727 @@
+{
+ "phase": 1,
+ "gate_id": null,
+ "protocol": "diag-predictor-ab",
+ "role": "diag",
+ "arm": "gru256+ln+skip+tp1+predab_X0_diag",
+ "arm_key": "ppo_gru",
+ "arm_kwargs": {
+  "ln": true,
+  "skip": true,
+  "tp_coef": 1.0
+ },
+ "config": {
+  "total_steps": 999424,
+  "num_envs": 64,
+  "num_steps": 64,
+  "epochs": 4,
+  "minibatches": 8,
+  "lr": 0.001,
+  "anneal_lr": true,
+  "gamma": 0.97,
+  "lam": 0.625,
+  "clip": 0.2,
+  "ent": 0.01,
+  "vf": 1.0,
+  "max_grad_norm": 0.5,
+  "value_norm": 0.99,
+  "adv_norm": "batch",
+  "warmup": 0.05,
+  "remat": false,
+  "ent_final": -1.0,
+  "lr_sched": "linear",
+  "lr_knee": 0.25,
+  "lr_knee_frac": 0.3,
+  "rew_small": 1.0
+ },
+ "git_commit": "0138316522a15d6bc4e1ee45533926ed7025994c",
+ "evaluator": "masked_achievements (post 2026-09-29 auto-reset fix)",
+ "observation": "symbolic_1345",
+ "episode_limit": 10000,
+ "env_steps_total": 999424,
+ "env_steps_auxiliary": 0,
+ "seeds": [
+  7400
+ ],
+ "per_seed": [
+  {
+   "seed": 7400,
+   "test_seed": 7400,
+   "reward_pct": 48.703834533691406,
+   "score_pct": 20.36070661275781,
+   "eval_episodes": 256,
+   "eval_censored": 0,
+   "eval_mean_length": 253.47265625,
+   "achievement_rates_pct": [
+    100.0,
+    97.65625,
+    59.375,
+    89.0625,
+    71.875,
+    83.59375,
+    68.75,
+    88.671875,
+    21.875,
+    78.515625,
+    68.75,
+    0.0,
+    1.171875,
+    31.25,
+    27.34375,
+    81.25,
+    69.921875,
+    31.640625,
+    0.78125,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "train_curve_return": [
+    2.8658227920532227,
+    3.9897396564483643,
+    4.767208099365234,
+    5.731488227844238,
+    6.94658088684082,
+    7.197804927825928,
+    7.986266136169434,
+    8.696106910705566,
+    9.249871253967285,
+    9.7881441116333
+   ],
+   "train_diag": {
+    "entropy": [
+     2.3843815326690674,
+     1.8069041967391968,
+     1.7451876401901245,
+     1.635129690170288,
+     1.425402045249939,
+     1.381921410560608,
+     1.2346335649490356,
+     1.1047918796539307,
+     0.9137905240058899,
+     0.8974170684814453
+    ],
+    "value_loss": [
+     0.15655754506587982,
+     0.12169590592384338,
+     0.0671132430434227,
+     0.06698256731033325,
+     0.05982905626296997,
+     0.047587621957063675,
+     0.041944652795791626,
+     0.037513550370931625,
+     0.03745853900909424,
+     0.03745770826935768
+    ],
+    "approx_kl": [
+     0.02369183488190174,
+     0.047828588634729385,
+     0.05955393612384796,
+     0.056281205266714096,
+     0.05742160603404045,
+     0.05428962782025337,
+     0.04531492665410042,
+     0.0320768840610981,
+     0.01878288947045803,
+     0.0052948095835745335
+    ],
+    "clip_frac": [
+     0.29471680521965027,
+     0.3912060558795929,
+     0.41278076171875,
+     0.37333008646965027,
+     0.33355966210365295,
+     0.32682037353515625,
+     0.2759602963924408,
+     0.22368113696575165,
+     0.15447998046875,
+     0.05610402300953865
+    ],
+    "grad_norm": [
+     2.813173532485962,
+     1.9432162046432495,
+     1.402337670326233,
+     1.3012765645980835,
+     1.2516361474990845,
+     1.1483474969863892,
+     1.1545366048812866,
+     1.1260825395584106,
+     1.1490588188171387,
+     1.249146580696106
+    ]
+   },
+   "train_seconds": 410.6469917297363,
+   "reward_pct_is": "logging policy, not the predictor",
+   "predictor_score": {
+    "headline": {
+     "success_accuracy": 0.9920001126744694,
+     "reward_mse_ratio": 0.38136537837742235,
+     "inv_intr_exact": 0.8889761955131111,
+     "success_recall": 0.9889302460482429,
+     "success_precision": 0.9973187734607322,
+     "failure_recall": 0.9962871704863807,
+     "balanced_accuracy": 0.9926087082673118,
+     "reward_on_events": 0.5968850927769259,
+     "reward_events": 12235,
+     "inv_exact": 0.9905540948485734,
+     "intr_exact": 0.8976564887290506,
+     "front_accuracy": 0.9988045708375728,
+     "front_accuracy_changed": 0.9989972012799359,
+     "steps": 299008,
+     "episode_end_steps": 1207,
+     "pooled": {
+      "n": 71001,
+      "successes": 41374,
+      "success_rate": 0.5827241869832819,
+      "accuracy": 0.9920001126744694,
+      "success_recall": 0.9889302460482429,
+      "success_precision": 0.9973187734607322,
+      "failure_recall": 0.9962871704863807,
+      "balanced_accuracy": 0.9926087082673118,
+      "always_fails": 0.41727581301671807,
+      "majority": 0.5827241869832819,
+      "majority_per_type": 0.7655666821594062
+     },
+     "pooled_types_that_vary": {
+      "n": 52463,
+      "successes": 24276,
+      "success_rate": 0.46272611173589007,
+      "accuracy": 0.9891733221508492,
+      "success_recall": 0.9811336299225573,
+      "success_precision": 0.9954028752925443,
+      "failure_recall": 0.9960974917515166,
+      "balanced_accuracy": 0.9886155608370369,
+      "always_fails": 0.5372738882641099,
+      "majority": 0.5372738882641099
+     },
+     "per_type": {
+      "make_wood_pickaxe": {
+       "n": 7056,
+       "successes": 2545,
+       "success_rate": 0.3606859410430839,
+       "accuracy": 1.0,
+       "success_recall": 1.0,
+       "success_precision": 1.0,
+       "failure_recall": 1.0,
+       "balanced_accuracy": 1.0,
+       "always_fails": 0.6393140589569161,
+       "majority": 0.6393140589569161,
+       "excluded_episode_end": 18,
+       "excluded_asleep": 2001,
+       "excluded_cap": 0
+      },
+      "make_stone_pickaxe": {
+       "n": 4639,
+       "successes": 341,
+       "success_rate": 0.07350722138391895,
+       "accuracy": 0.9433067471437809,
+       "success_recall": 0.2287390029325513,
+       "success_precision": 1.0,
+       "failure_recall": 1.0,
+       "balanced_accuracy": 0.6143695014662757,
+       "always_fails": 0.926492778616081,
+       "majority": 0.926492778616081,
+       "excluded_episode_end": 22,
+       "excluded_asleep": 1749,
+       "excluded_cap": 0
+      },
+      "make_iron_pickaxe": {
+       "n": 903,
+       "successes": 0,
+       "success_rate": 0.0,
+       "accuracy": 1.0,
+       "success_recall": NaN,
+       "success_precision": NaN,
+       "failure_recall": 1.0,
+       "balanced_accuracy": NaN,
+       "always_fails": 1.0,
+       "majority": 1.0,
+       "excluded_episode_end": 7,
+       "excluded_asleep": 494,
+       "excluded_cap": 0
+      },
+      "make_wood_sword": {
+       "n": 4085,
+       "successes": 1916,
+       "success_rate": 0.4690330477356181,
+       "accuracy": 1.0,
+       "success_recall": 1.0,
+       "success_precision": 1.0,
+       "failure_recall": 1.0,
+       "balanced_accuracy": 1.0,
+       "always_fails": 0.5309669522643818,
+       "majority": 0.5309669522643818,
+       "excluded_episode_end": 3,
+       "excluded_asleep": 697,
+       "excluded_cap": 0
+      },
+      "make_stone_sword": {
+       "n": 4045,
+       "successes": 276,
+       "success_rate": 0.06823238566131026,
+       "accuracy": 0.9619283065512979,
+       "success_recall": 0.4420289855072464,
+       "success_precision": 1.0,
+       "failure_recall": 1.0,
+       "balanced_accuracy": 0.7210144927536232,
+       "always_fails": 0.9317676143386897,
+       "majority": 0.9317676143386897,
+       "excluded_episode_end": 44,
+       "excluded_asleep": 2266,
+       "excluded_cap": 0
+      },
+      "make_iron_sword": {
+       "n": 456,
+       "successes": 0,
+       "success_rate": 0.0,
+       "accuracy": 1.0,
+       "success_recall": NaN,
+       "success_precision": NaN,
+       "failure_recall": 1.0,
+       "balanced_accuracy": NaN,
+       "always_fails": 1.0,
+       "majority": 1.0,
+       "excluded_episode_end": 4,
+       "excluded_asleep": 507,
+       "excluded_cap": 0
+      },
+      "place_stone": {
+       "n": 6962,
+       "successes": 3247,
+       "success_rate": 0.46638896868715884,
+       "accuracy": 0.9958345303073829,
+       "success_recall": 0.9996920234062211,
+       "success_precision": 0.9914477703115455,
+       "failure_recall": 0.9924629878869449,
+       "balanced_accuracy": 0.9960775056465829,
+       "always_fails": 0.5336110313128412,
+       "majority": 0.5336110313128412,
+       "excluded_episode_end": 38,
+       "excluded_asleep": 952,
+       "excluded_cap": 0
+      },
+      "place_table": {
+       "n": 4939,
+       "successes": 3748,
+       "success_rate": 0.7588580684349059,
+       "accuracy": 0.9977728285077951,
+       "success_recall": 1.0,
+       "success_precision": 0.99707368981112,
+       "failure_recall": 0.9907640638119227,
+       "balanced_accuracy": 0.9953820319059614,
+       "always_fails": 0.24114193156509414,
+       "majority": 0.7588580684349059,
+       "excluded_episode_end": 13,
+       "excluded_asleep": 428,
+       "excluded_cap": 0
+      },
+      "place_furnace": {
+       "n": 4264,
+       "successes": 1839,
+       "success_rate": 0.4312851782363977,
+       "accuracy": 0.9924953095684803,
+       "success_recall": 0.9994562262098967,
+       "success_precision": 0.9834135901551632,
+       "failure_recall": 0.9872164948453608,
+       "balanced_accuracy": 0.9933363605276287,
+       "always_fails": 0.5687148217636022,
+       "majority": 0.5687148217636022,
+       "excluded_episode_end": 12,
+       "excluded_asleep": 145,
+       "excluded_cap": 0
+      },
+      "place_plant": {
+       "n": 4358,
+       "successes": 2009,
+       "success_rate": 0.46099128040385495,
+       "accuracy": 0.9997705369435521,
+       "success_recall": 1.0,
+       "success_precision": 0.9995024875621891,
+       "failure_recall": 0.9995742869306088,
+       "balanced_accuracy": 0.9997871434653044,
+       "always_fails": 0.539008719596145,
+       "majority": 0.539008719596145,
+       "excluded_episode_end": 9,
+       "excluded_asleep": 937,
+       "excluded_cap": 0
+      },
+      "collect_wood": {
+       "n": 14745,
+       "successes": 14745,
+       "success_rate": 1.0,
+       "accuracy": 1.0,
+       "success_recall": 1.0,
+       "success_precision": 1.0,
+       "failure_recall": NaN,
+       "balanced_accuracy": NaN,
+       "always_fails": 0.0,
+       "majority": 1.0,
+       "excluded_episode_end": 46,
+       "excluded_asleep": 13,
+       "excluded_cap": 0
+      },
+      "collect_stone": {
+       "n": 10848,
+       "successes": 7961,
+       "success_rate": 0.733867994100295,
+       "accuracy": 1.0,
+       "success_recall": 1.0,
+       "success_precision": 1.0,
+       "failure_recall": 1.0,
+       "balanced_accuracy": 1.0,
+       "always_fails": 0.26613200589970504,
+       "majority": 0.733867994100295,
+       "excluded_episode_end": 106,
+       "excluded_asleep": 33,
+       "excluded_cap": 0
+      },
+      "collect_coal": {
+       "n": 864,
+       "successes": 377,
+       "success_rate": 0.4363425925925926,
+       "accuracy": 0.9293981481481481,
+       "success_recall": 0.9416445623342176,
+       "success_precision": 0.9010152284263959,
+       "failure_recall": 0.919917864476386,
+       "balanced_accuracy": 0.9307812134053017,
+       "always_fails": 0.5636574074074074,
+       "majority": 0.5636574074074074,
+       "excluded_episode_end": 13,
+       "excluded_asleep": 1,
+       "excluded_cap": 0
+      },
+      "collect_iron": {
+       "n": 403,
+       "successes": 17,
+       "success_rate": 0.04218362282878412,
+       "accuracy": 0.9578163771712159,
+       "success_recall": 0.0,
+       "success_precision": NaN,
+       "failure_recall": 1.0,
+       "balanced_accuracy": 0.5,
+       "always_fails": 0.9578163771712159,
+       "majority": 0.9578163771712159,
+       "excluded_episode_end": 6,
+       "excluded_asleep": 0,
+       "excluded_cap": 0
+      },
+      "collect_diamond": {
+       "n": 81,
+       "successes": 0,
+       "success_rate": 0.0,
+       "accuracy": 1.0,
+       "success_recall": NaN,
+       "success_precision": NaN,
+       "failure_recall": 1.0,
+       "balanced_accuracy": NaN,
+       "always_fails": 1.0,
+       "majority": 1.0,
+       "excluded_episode_end": 2,
+       "excluded_asleep": 0,
+       "excluded_cap": 0
+      },
+      "drink_water": {
+       "n": 2353,
+       "successes": 2353,
+       "success_rate": 1.0,
+       "accuracy": 1.0,
+       "success_recall": 1.0,
+       "success_precision": 1.0,
+       "failure_recall": NaN,
+       "balanced_accuracy": NaN,
+       "always_fails": 0.0,
+       "majority": 1.0,
+       "excluded_episode_end": 31,
+       "excluded_asleep": 22,
+       "excluded_cap": 920
+      },
+      "eat_ripe_plant": {
+       "n": 0,
+       "successes": 0,
+       "success_rate": NaN,
+       "accuracy": NaN,
+       "success_recall": NaN,
+       "success_precision": NaN,
+       "failure_recall": NaN,
+       "balanced_accuracy": NaN,
+       "always_fails": NaN,
+       "majority": NaN,
+       "excluded_episode_end": 0,
+       "excluded_asleep": 0,
+       "excluded_cap": 0
+      }
+     },
+     "flags": {
+      "n_seeds": 1,
+      "mean": {
+       "success_accuracy": 0.9920001126744694,
+       "reward_mse_ratio": 0.38136537837742235,
+       "inv_intr_exact": 0.8889761955131111,
+       "success_recall": 0.9889302460482429
+      },
+      "owner_line_met": false,
+      "validity_condition_met": true,
+      "sufficient": false,
+      "accuracy_0998_reached": false
+     }
+    },
+    "curve": [
+     {
+      "transitions": 49152,
+      "score": {
+       "success_accuracy": 0.9884320660182729,
+       "reward_mse_ratio": 0.6892917994645448,
+       "inv_intr_exact": 0.8767897050516957,
+       "success_recall": 0.9303557910673732,
+       "success_precision": 0.9497681607418856,
+       "failure_recall": 0.9946943106685169,
+       "balanced_accuracy": 0.962525050867945,
+       "reward_on_events": 0.5366335707329818,
+       "reward_events": 1061,
+       "inv_exact": 0.980623296249908,
+       "intr_exact": 0.8946928952086249,
+       "front_accuracy": 0.9805987376900218,
+       "front_accuracy_changed": 0.9389597644749754,
+       "steps": 40960,
+       "episode_end_steps": 241,
+       "pooled": {
+        "n": 13572,
+        "successes": 1321,
+        "success_rate": 0.09733274388446803,
+        "accuracy": 0.9884320660182729,
+        "success_recall": 0.9303557910673732,
+        "success_precision": 0.9497681607418856,
+        "failure_recall": 0.9946943106685169,
+        "balanced_accuracy": 0.962525050867945,
+        "always_fails": 0.902667256115532,
+        "majority": 0.902667256115532,
+        "majority_per_type": 0.9528440907751252
+       },
+       "pooled_types_that_vary": {
+        "n": 10257,
+        "successes": 640,
+        "success_rate": 0.06239641220629814,
+        "accuracy": 0.9862532904357999,
+        "success_recall": 0.88125,
+        "success_precision": 0.8966613672496025,
+        "failure_recall": 0.9932411354892378,
+        "balanced_accuracy": 0.9372455677446189,
+        "always_fails": 0.9376035877937019,
+        "majority": 0.9376035877937019
+       }
+      }
+     },
+     {
+      "transitions": 98304,
+      "score": {
+       "success_accuracy": 0.9885895676046671,
+       "reward_mse_ratio": 0.5023021848952479,
+       "inv_intr_exact": 0.8816937406306062,
+       "success_recall": 0.9379027533684827,
+       "success_precision": 0.9834152334152334,
+       "failure_recall": 0.9972861594130064,
+       "balanced_accuracy": 0.9675944563907446,
+       "reward_on_events": 0.5894175552636421,
+       "reward_events": 1253,
+       "inv_exact": 0.981175198446831,
+       "intr_exact": 0.8992406183185471,
+       "front_accuracy": 0.9942247671475265,
+       "front_accuracy_changed": 0.980502915451895,
+       "steps": 40960,
+       "episode_end_steps": 269,
+       "pooled": {
+        "n": 11656,
+        "successes": 1707,
+        "success_rate": 0.14644818119423472,
+        "accuracy": 0.9885895676046671,
+        "success_recall": 0.9379027533684827,
+        "success_precision": 0.9834152334152334,
+        "failure_recall": 0.9972861594130064,
+        "balanced_accuracy": 0.9675944563907446,
+        "always_fails": 0.8535518188057652,
+        "majority": 0.8535518188057652,
+        "majority_per_type": 0.9323953328757721
+       },
+       "pooled_types_that_vary": {
+        "n": 9064,
+        "successes": 788,
+        "success_rate": 0.08693733451015004,
+        "accuracy": 0.9858781994704324,
+        "success_recall": 0.8718274111675127,
+        "success_precision": 0.9621848739495799,
+        "failure_recall": 0.9967375543740937,
+        "balanced_accuracy": 0.9342824827708032,
+        "always_fails": 0.9130626654898499,
+        "majority": 0.9130626654898499
+       }
+      }
+     },
+     {
+      "transitions": 200704,
+      "score": {
+       "success_accuracy": 0.991252107925801,
+       "reward_mse_ratio": 0.48474712574791146,
+       "inv_intr_exact": 0.8905156107985949,
+       "success_recall": 0.9747029513223457,
+       "success_precision": 0.993359375,
+       "failure_recall": 0.9975287105683965,
+       "balanced_accuracy": 0.9861158309453711,
+       "reward_on_events": 0.6195516171580002,
+       "reward_events": 1288,
+       "inv_exact": 0.9909847945171829,
+       "intr_exact": 0.8990149598368911,
+       "front_accuracy": 0.9928271389619003,
+       "front_accuracy_changed": 0.9884845693228926,
+       "steps": 40960,
+       "episode_end_steps": 251,
+       "pooled": {
+        "n": 9488,
+        "successes": 2609,
+        "success_rate": 0.2749789207419899,
+        "accuracy": 0.991252107925801,
+        "success_recall": 0.9747029513223457,
+        "success_precision": 0.993359375,
+        "failure_recall": 0.9975287105683965,
+        "balanced_accuracy": 0.9861158309453711,
+        "always_fails": 0.7250210792580101,
+        "majority": 0.7250210792580101,
+        "majority_per_type": 0.8962900505902193
+       },
+       "pooled_types_that_vary": {
+        "n": 7253,
+        "successes": 984,
+        "success_rate": 0.13566799944850408,
+        "accuracy": 0.99117606507652,
+        "success_recall": 0.9522357723577236,
+        "success_precision": 0.9821802935010482,
+        "failure_recall": 0.9972882437390334,
+        "balanced_accuracy": 0.9747620080483785,
+        "always_fails": 0.864332000551496,
+        "majority": 0.864332000551496
+       }
+      }
+     },
+     {
+      "transitions": 401408,
+      "score": {
+       "success_accuracy": 0.9941594470943249,
+       "reward_mse_ratio": 0.3803255309958149,
+       "inv_intr_exact": 0.8896091141229621,
+       "success_recall": 0.9908071748878924,
+       "success_precision": 0.9957187922487607,
+       "failure_recall": 0.9967314639600895,
+       "balanced_accuracy": 0.9937693194239909,
+       "reward_on_events": 0.6256809421372586,
+       "reward_events": 1681,
+       "inv_exact": 0.9900068748772344,
+       "intr_exact": 0.8986937733254763,
+       "front_accuracy": 0.9964152425849538,
+       "front_accuracy_changed": 0.995077590522276,
+       "steps": 40960,
+       "episode_end_steps": 232,
+       "pooled": {
+        "n": 10273,
+        "successes": 4460,
+        "success_rate": 0.43414776598851357,
+        "accuracy": 0.9941594470943249,
+        "success_recall": 0.9908071748878924,
+        "success_precision": 0.9957187922487607,
+        "failure_recall": 0.9967314639600895,
+        "balanced_accuracy": 0.9937693194239909,
+        "always_fails": 0.5658522340114864,
+        "majority": 0.5658522340114864,
+        "majority_per_type": 0.805704273337876
+       },
+       "pooled_types_that_vary": {
+        "n": 7727,
+        "successes": 2287,
+        "success_rate": 0.2959751520641905,
+        "accuracy": 0.9922350200595315,
+        "success_recall": 0.9820725841714036,
+        "success_precision": 0.9916114790286976,
+        "failure_recall": 0.9965073529411764,
+        "balanced_accuracy": 0.98928996855629,
+        "always_fails": 0.7040248479358096,
+        "majority": 0.7040248479358096
+       }
+      }
+     },
+     {
+      "transitions": 700416,
+      "score": {
+       "success_accuracy": 0.9971111732364178,
+       "reward_mse_ratio": 0.3828454336337737,
+       "inv_intr_exact": 0.888485680659082,
+       "success_recall": 0.9974217311233886,
+       "success_precision": 0.9968709736793668,
+       "failure_recall": 0.9967930579136012,
+       "balanced_accuracy": 0.997107394518495,
+       "reward_on_events": 0.5940393435657492,
+       "reward_events": 1636,
+       "inv_exact": 0.9904374264417418,
+       "intr_exact": 0.8973126716359356,
+       "front_accuracy": 0.998847587289133,
+       "front_accuracy_changed": 0.9989300235394821,
+       "steps": 40960,
+       "episode_end_steps": 176,
+       "pooled": {
+        "n": 10731,
+        "successes": 5430,
+        "success_rate": 0.5060106234274532,
+        "accuracy": 0.9971111732364178,
+        "success_recall": 0.9974217311233886,
+        "success_precision": 0.9968709736793668,
+        "failure_recall": 0.9967930579136012,
+        "balanced_accuracy": 0.997107394518495,
+        "always_fails": 0.4939893765725468,
+        "majority": 0.5060106234274532,
+        "majority_per_type": 0.7517472742521666
+       },
+       "pooled_types_that_vary": {
+        "n": 7954,
+        "successes": 3123,
+        "success_rate": 0.39263263766658285,
+        "accuracy": 0.9961025898918783,
+        "success_recall": 0.9955171309638169,
+        "success_precision": 0.9945617402431222,
+        "failure_recall": 0.996481059821983,
+        "balanced_accuracy": 0.9959990953928999,
+        "always_fails": 0.6073673623334171,
+        "majority": 0.6073673623334171
+       }
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "reward_pct_mean": 48.703834533691406,
+ "reward_pct_se": NaN,
+ "score_pct_mean": 20.36070661275781,
+ "score_pct_se": NaN,
+ "params_total": 2453586,
+ "params_deployed": 879763,
+ "tuning_budget": "none: one fixed setting, no tuning",
+ "policy": "sampled, first episode of each eval env, final params",
+ "evaluator_commit": "733a08606a8ef8ecf46e9396a2222e13a5d423da",
+ "provenance": {
+  "git_commit": "0138316522a15d6bc4e1ee45533926ed7025994c",
+  "git_dirty": false,
+  "evaluator_commit": "733a08606a8ef8ecf46e9396a2222e13a5d423da",
+  "code_sha256": "6a3c4353a0003d079eb88ef32fa1115ca06636ac9f6a91de2567d6ae5c097f90",
+  "python": "3.12.3",
+  "packages": {
+   "jax": "0.12.1",
+   "jaxlib": "0.12.1",
+   "flax": "0.12.12",
+   "optax": "0.2.9",
+   "craftax": "1.7.0",
+   "numpy": "2.5.5"
+  },
+  "backend": "cpu",
+  "device": "cpu",
+  "xla_flags": ""
+ },
+ "schema_version": 2,
+ "seed_convention": "legacy",
+ "gate_eligible": false,
+ "reward_pct_is": "logging policy, not the predictor",
+ "predictor": {
+  "max_depth": 8,
+  "eta": 0.2,
+  "max_bin": 256,
+  "seed": 0,
+  "rounds": 200,
+  "refit_rollouts": [
+   12,
+   24,
+   49,
+   73,
+   98,
+   122,
+   146,
+   171,
+   195,
+   220
+  ],
+  "log_sha256": "9d69b0c41f22ca1474e347dad45735a473d7dfc1ca9cd013e2246da17f55a196",
+  "params": 1199228,
+  "size_last_refit": {
+   "trees": 11000,
+   "splits": 396076,
+   "leaves": 407076,
+   "nodes": 803152,
+   "tree_values": 1199228
+  },
+  "xgboost": "3.5.0",
+  "lane": "kaggle-cpu:t048-trees-s7400",
+  "threads": 3,
+  "tree_method": "hist",
+  "columns": 1362,
+  "reward_target": "one squared-error regressor",
+  "delta_targets": "classifier of the change, most likely class",
+  "fit_seconds_total": 7128.513868093491,
+  "predict_seconds_total": 167.19631242752075,
+  "refits": [
+   {
+    "fit_rows": 49152,
+    "scored_rollouts": [
+     12,
+     24
+    ],
+    "fit_seconds": 70.01788067817688,
+    "predict_seconds": 6.04497218132019,
+    "git_commit": "0138316522a15d6bc4e1ee45533926ed7025994c",
+    "seconds_by_target": {
+     "reward": 2.80843186378479,
+     "inv_wood": 4.884417295455933,
+     "inv_stone": 2.216085910797119,
+     "inv_coal": 0.0,
+     "inv_iron": 0.0,
+     "inv_diamond": 0.0,
+     "inv_sapling": 5.700001239776611,
+     "inv_wood_pickaxe": 1.1130084991455078,
+     "inv_stone_pickaxe": 0.0,
+     "inv_iron_pickaxe": 0.0,
+     "inv_wood_sword": 1.0252840518951416,
+     "inv_stone_sword": 0.0,
+     "inv_iron_sword": 0.0,
+     "intr_health": 12.730588674545288,
+     "intr_food": 7.5734264850616455,
+     "intr_drink": 6.03147029876709,
+     "intr_energy": 6.612252235412598,
+     "front": 19.02476739883423
+    },
+    "classes": {
+     "reward": null,
+     "inv_wood": [
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "inv_stone": [
+      -1,
+      0,
+      1
+     ],
+     "inv_coal": [
+      0
+     ],
+     "inv_iron": [
+      0
+     ],
+     "inv_diamond": [
+      0
+     ],
+     "inv_sapling": [
+      -1,
+      0,
+      1
+     ],
+     "inv_wood_pickaxe": [
+      0,
+      1
+     ],
+     "inv_stone_pickaxe": [
+      0
+     ],
+     "inv_iron_pickaxe": [
+      0
+     ],
+     "inv_wood_sword": [
+      0,
+      1
+     ],
+     "inv_stone_sword": [
+      0
+     ],
+     "inv_iron_sword": [
+      0
+     ],
+     "intr_health": [
+      -7,
+      -6,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "intr_food": [
+      -1,
+      0,
+      1,
+      3,
+      4,
+      6
+     ],
+     "intr_drink": [
+      -1,
+      0,
+      1
+     ],
+     "intr_energy": [
+      -1,
+      0,
+      1
+     ],
+     "front": [
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15
+     ]
+    },
+    "size": {
+     "trees": 9000,
+     "splits": 149622,
+     "leaves": 158622,
+     "nodes": 308244,
+     "tree_values": 457866
+    },
+    "importance": {
+     "reward": [
+      [
+       "intr:energy",
+       0.12696354429026468
+      ],
+      [
+       "light",
+       0.12625683993744524
+      ],
+      [
+       "inv:sapling",
+       0.06491760935729562
+      ],
+      [
+       "inv:wood",
+       0.06325667869046558
+      ],
+      [
+       "action:place_table",
+       0.059742357608462145
+      ],
+      [
+       "sleeping",
+       0.049376603643679885
+      ],
+      [
+       "action:do",
+       0.04295886021943599
+      ],
+      [
+       "intr:food",
+       0.039505237143203094
+      ]
+     ],
+     "inv_wood": [
+      [
+       "action:do",
+       0.3948933625677341
+      ],
+      [
+       "inv:wood",
+       0.20941451856821938
+      ],
+      [
+       "dir:left",
+       0.062348810417280826
+      ],
+      [
+       "cell(3,5):tree",
+       0.04729911882665214
+      ],
+      [
+       "action:place_table",
+       0.03838545514483531
+      ],
+      [
+       "dir:up",
+       0.03765132185298337
+      ],
+      [
+       "sleeping",
+       0.03711249717299959
+      ],
+      [
+       "cell(4,4):tree",
+       0.022193352661031656
+      ]
+     ],
+     "inv_stone": [
+      [
+       "cell(1,2):mob_cow",
+       0.3389000854987672
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.13864333037536888
+      ],
+      [
+       "cell(4,1):path",
+       0.08317882730395207
+      ],
+      [
+       "inv:stone",
+       0.07922516205880846
+      ],
+      [
+       "light",
+       0.06957042776601559
+      ],
+      [
+       "cell(5,2):coal",
+       0.05950808145747974
+      ],
+      [
+       "cell(0,4):mob_cow",
+       0.04127075158871269
+      ],
+      [
+       "cell(4,0):coal",
+       0.03418130472982446
+      ]
+     ],
+     "inv_sapling": [
+      [
+       "action:place_plant",
+       0.2562634468833917
+      ],
+      [
+       "action:do",
+       0.25092559821257804
+      ],
+      [
+       "light",
+       0.06000073877054281
+      ],
+      [
+       "inv:sapling",
+       0.056786969778807365
+      ],
+      [
+       "dir:left",
+       0.020651769148540215
+      ],
+      [
+       "sleeping",
+       0.01727316945990202
+      ],
+      [
+       "dir:up",
+       0.015341444305016638
+      ],
+      [
+       "cell(3,3):grass",
+       0.0112540885101984
+      ]
+     ],
+     "inv_wood_pickaxe": [
+      [
+       "action:make_wood_pickaxe",
+       0.28605394423507796
+      ],
+      [
+       "inv:wood",
+       0.11071188086250551
+      ],
+      [
+       "light",
+       0.05619778230784039
+      ],
+      [
+       "cell(2,2):grass",
+       0.04406436970545536
+      ],
+      [
+       "cell(4,3):grass",
+       0.0297965430594207
+      ],
+      [
+       "cell(3,3):table",
+       0.0288054086674671
+      ],
+      [
+       "cell(3,0):grass",
+       0.02687997890568226
+      ],
+      [
+       "intr:drink",
+       0.025317822395044813
+      ]
+     ],
+     "inv_wood_sword": [
+      [
+       "action:make_wood_sword",
+       0.2703999343318338
+      ],
+      [
+       "inv:wood",
+       0.10635145691521748
+      ],
+      [
+       "light",
+       0.04908432461107607
+      ],
+      [
+       "cell(4,2):grass",
+       0.045002401923651694
+      ],
+      [
+       "cell(4,4):grass",
+       0.0410900601167205
+      ],
+      [
+       "cell(2,4):grass",
+       0.038957276701347104
+      ],
+      [
+       "cell(0,8):grass",
+       0.03727510464403902
+      ],
+      [
+       "intr:health",
+       0.0323939570258312
+      ]
+     ],
+     "intr_health": [
+      [
+       "intr:health",
+       0.21768551413970952
+      ],
+      [
+       "cell(3,3):mob_zombie",
+       0.0661192863679248
+      ],
+      [
+       "light",
+       0.06578160924649322
+      ],
+      [
+       "cell(2,4):mob_zombie",
+       0.06494638823664592
+      ],
+      [
+       "cell(3,5):mob_zombie",
+       0.0609609270686262
+      ],
+      [
+       "cell(4,4):mob_zombie",
+       0.05831534357227836
+      ],
+      [
+       "sleeping",
+       0.03809688551307731
+      ],
+      [
+       "intr:food",
+       0.021409548994435774
+      ]
+     ],
+     "intr_food": [
+      [
+       "light",
+       0.33063135663352544
+      ],
+      [
+       "intr:food",
+       0.2662769249909319
+      ],
+      [
+       "intr:drink",
+       0.06364715825365844
+      ],
+      [
+       "intr:energy",
+       0.058458082842023584
+      ],
+      [
+       "sleeping",
+       0.011119211638803077
+      ],
+      [
+       "cell(3,2):water",
+       0.009762353040443738
+      ],
+      [
+       "action:do",
+       0.006646657712043723
+      ],
+      [
+       "intr:health",
+       0.0036667291544807204
+      ]
+     ],
+     "intr_drink": [
+      [
+       "light",
+       0.2842608184254404
+      ],
+      [
+       "intr:drink",
+       0.1683923058253062
+      ],
+      [
+       "intr:food",
+       0.11984579391331526
+      ],
+      [
+       "action:do",
+       0.07437291193686979
+      ],
+      [
+       "intr:energy",
+       0.039420154397386706
+      ],
+      [
+       "cell(3,3):water",
+       0.02320507406452863
+      ],
+      [
+       "sleeping",
+       0.016754048452355563
+      ],
+      [
+       "cell(2,4):water",
+       0.0073952673358245
+      ]
+     ],
+     "intr_energy": [
+      [
+       "sleeping",
+       0.2010350009250481
+      ],
+      [
+       "light",
+       0.1873084399558025
+      ],
+      [
+       "intr:food",
+       0.10555101801372423
+      ],
+      [
+       "intr:energy",
+       0.0576579902102779
+      ],
+      [
+       "intr:drink",
+       0.02371594976393606
+      ],
+      [
+       "action:do",
+       0.0098166012477667
+      ],
+      [
+       "intr:health",
+       0.008885973833091181
+      ],
+      [
+       "action:place_table",
+       0.0067050362046743054
+      ]
+     ],
+     "front": [
+      [
+       "cell(3,3):grass",
+       0.11463010737103117
+      ],
+      [
+       "cell(3,3):water",
+       0.07959878196703395
+      ],
+      [
+       "cell(3,3):stone",
+       0.06386497955944248
+      ],
+      [
+       "cell(3,3):sand",
+       0.04205297756080084
+      ],
+      [
+       "cell(2,4):grass",
+       0.03530678544086685
+      ],
+      [
+       "action:left",
+       0.03419848899674555
+      ],
+      [
+       "cell(3,3):plant",
+       0.03217597864937052
+      ],
+      [
+       "cell(4,4):grass",
+       0.026498871099822213
+      ]
+     ]
+    }
+   },
+   {
+    "fit_rows": 98304,
+    "scored_rollouts": [
+     24,
+     49
+    ],
+    "fit_seconds": 141.09277367591858,
+    "predict_seconds": 14.01116394996643,
+    "git_commit": "0138316522a15d6bc4e1ee45533926ed7025994c",
+    "seconds_by_target": {
+     "reward": 4.086315631866455,
+     "inv_wood": 10.69243335723877,
+     "inv_stone": 5.751336097717285,
+     "inv_coal": 1.281907081604004,
+     "inv_iron": 0.0,
+     "inv_diamond": 0.0,
+     "inv_sapling": 10.164841175079346,
+     "inv_wood_pickaxe": 2.5874671936035156,
+     "inv_stone_pickaxe": 0.0,
+     "inv_iron_pickaxe": 0.0,
+     "inv_wood_sword": 2.40388560295105,
+     "inv_stone_sword": 0.0,
+     "inv_iron_sword": 0.0,
+     "intr_health": 23.81354832649231,
+     "intr_food": 19.754786491394043,
+     "intr_drink": 10.115758657455444,
+     "intr_energy": 10.439103841781616,
+     "front": 39.479382038116455
+    },
+    "classes": {
+     "reward": null,
+     "inv_wood": [
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "inv_stone": [
+      -1,
+      0,
+      1
+     ],
+     "inv_coal": [
+      0,
+      1
+     ],
+     "inv_iron": [
+      0
+     ],
+     "inv_diamond": [
+      0
+     ],
+     "inv_sapling": [
+      -1,
+      0,
+      1
+     ],
+     "inv_wood_pickaxe": [
+      0,
+      1
+     ],
+     "inv_stone_pickaxe": [
+      0
+     ],
+     "inv_iron_pickaxe": [
+      0
+     ],
+     "inv_wood_sword": [
+      0,
+      1
+     ],
+     "inv_stone_sword": [
+      0
+     ],
+     "inv_iron_sword": [
+      0
+     ],
+     "intr_health": [
+      -7,
+      -6,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "intr_food": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "intr_drink": [
+      -1,
+      0,
+      1
+     ],
+     "intr_energy": [
+      -1,
+      0,
+      1
+     ],
+     "front": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    },
+    "size": {
+     "trees": 10000,
+     "splits": 192312,
+     "leaves": 202312,
+     "nodes": 394624,
+     "tree_values": 586936
+    },
+    "importance": {
+     "reward": [
+      [
+       "intr:energy",
+       0.11179962562963286
+      ],
+      [
+       "inv:wood",
+       0.08545542188383956
+      ],
+      [
+       "inv:sapling",
+       0.07585470391258893
+      ],
+      [
+       "light",
+       0.07310463521042843
+      ],
+      [
+       "intr:food",
+       0.06994792349580957
+      ],
+      [
+       "sleeping",
+       0.06949954170691418
+      ],
+      [
+       "action:place_table",
+       0.048789608428150395
+      ],
+      [
+       "action:do",
+       0.03566315117832399
+      ]
+     ],
+     "inv_wood": [
+      [
+       "action:do",
+       0.3404896896481305
+      ],
+      [
+       "inv:wood",
+       0.20757309326977003
+      ],
+      [
+       "dir:left",
+       0.08439415806322834
+      ],
+      [
+       "cell(3,5):tree",
+       0.04992653625242219
+      ],
+      [
+       "action:place_table",
+       0.042749639505361293
+      ],
+      [
+       "sleeping",
+       0.036623877628166185
+      ],
+      [
+       "cell(3,3):tree",
+       0.03310794066976213
+      ],
+      [
+       "cell(4,4):tree",
+       0.03168801261892938
+      ]
+     ],
+     "inv_stone": [
+      [
+       "inv:wood_pickaxe",
+       0.3958046116377659
+      ],
+      [
+       "action:do",
+       0.12151429625594286
+      ],
+      [
+       "inv:stone",
+       0.07099547714519962
+      ],
+      [
+       "light",
+       0.05899290600038167
+      ],
+      [
+       "action:place_stone",
+       0.03306510356637813
+      ],
+      [
+       "cell(4,4):stone",
+       0.020489261297882685
+      ],
+      [
+       "cell(2,4):stone",
+       0.019209074221558684
+      ],
+      [
+       "sleeping",
+       0.016028866089757104
+      ]
+     ],
+     "inv_coal": [],
+     "inv_sapling": [
+      [
+       "action:place_plant",
+       0.30201883843772764
+      ],
+      [
+       "action:do",
+       0.26078520246136366
+      ],
+      [
+       "inv:sapling",
+       0.049356518078400004
+      ],
+      [
+       "light",
+       0.03874532172649776
+      ],
+      [
+       "dir:left",
+       0.021752474000001652
+      ],
+      [
+       "sleeping",
+       0.018852112738595484
+      ],
+      [
+       "cell(3,3):grass",
+       0.017616810718447905
+      ],
+      [
+       "dir:up",
+       0.012194640199575453
+      ]
+     ],
+     "inv_wood_pickaxe": [
+      [
+       "action:make_wood_pickaxe",
+       0.3091995469274111
+      ],
+      [
+       "inv:wood",
+       0.2665686755413137
+      ],
+      [
+       "cell(3,3):table",
+       0.07385386579663389
+      ],
+      [
+       "cell(4,4):table",
+       0.05610617779635451
+      ],
+      [
+       "cell(4,5):table",
+       0.05199775191983322
+      ],
+      [
+       "cell(2,4):table",
+       0.044806136130190286
+      ],
+      [
+       "cell(2,3):table",
+       0.018340673634146144
+      ],
+      [
+       "cell(4,3):table",
+       0.01548245716272463
+      ]
+     ],
+     "inv_wood_sword": [
+      [
+       "action:make_wood_sword",
+       0.3921985739118937
+      ],
+      [
+       "inv:wood",
+       0.09308507276490924
+      ],
+      [
+       "cell(4,4):table",
+       0.04716108000888786
+      ],
+      [
+       "light",
+       0.03536848364779407
+      ],
+      [
+       "cell(3,3):table",
+       0.032780771452119134
+      ],
+      [
+       "cell(4,3):table",
+       0.03254910260968434
+      ],
+      [
+       "cell(1,3):grass",
+       0.023149553284670138
+      ],
+      [
+       "sleeping",
+       0.01941937371319712
+      ]
+     ],
+     "intr_health": [
+      [
+       "intr:health",
+       0.22822220808130925
+      ],
+      [
+       "cell(3,3):mob_zombie",
+       0.06334296383805346
+      ],
+      [
+       "cell(2,4):mob_zombie",
+       0.06240747508953651
+      ],
+      [
+       "cell(3,5):mob_zombie",
+       0.06096220351277591
+      ],
+      [
+       "light",
+       0.05627672579466033
+      ],
+      [
+       "cell(4,4):mob_zombie",
+       0.050574864415983994
+      ],
+      [
+       "sleeping",
+       0.03564622812430269
+      ],
+      [
+       "intr:food",
+       0.0313469115643184
+      ]
+     ],
+     "intr_food": [
+      [
+       "light",
+       0.344326852552201
+      ],
+      [
+       "intr:food",
+       0.27673854109008617
+      ],
+      [
+       "intr:energy",
+       0.0794598391532128
+      ],
+      [
+       "intr:drink",
+       0.04915141905046951
+      ],
+      [
+       "sleeping",
+       0.015941079815488052
+      ],
+      [
+       "action:do",
+       0.007646998324478716
+      ],
+      [
+       "cell(3,2):water",
+       0.006825168391739089
+      ],
+      [
+       "cell(3,3):mob_cow",
+       0.004958156001272243
+      ]
+     ],
+     "intr_drink": [
+      [
+       "light",
+       0.2886534812721963
+      ],
+      [
+       "intr:drink",
+       0.21294140150903357
+      ],
+      [
+       "intr:food",
+       0.09837654994881988
+      ],
+      [
+       "action:do",
+       0.07963976869962178
+      ],
+      [
+       "intr:energy",
+       0.04253382663424724
+      ],
+      [
+       "cell(3,3):water",
+       0.03594057322096928
+      ],
+      [
+       "sleeping",
+       0.018316365192981746
+      ],
+      [
+       "cell(2,4):water",
+       0.007480215337870817
+      ]
+     ],
+     "intr_energy": [
+      [
+       "sleeping",
+       0.2478741674967536
+      ],
+      [
+       "light",
+       0.19719452356936681
+      ],
+      [
+       "intr:food",
+       0.12656269159056613
+      ],
+      [
+       "intr:energy",
+       0.06501548294264782
+      ],
+      [
+       "intr:drink",
+       0.02525339850655548
+      ],
+      [
+       "intr:health",
+       0.008453010227599405
+      ],
+      [
+       "action:do",
+       0.006898213448696155
+      ],
+      [
+       "action:place_table",
+       0.004809348935743671
+      ]
+     ],
+     "front": [
+      [
+       "cell(3,3):water",
+       0.10811203964691442
+      ],
+      [
+       "cell(3,3):grass",
+       0.10670617930968415
+      ],
+      [
+       "cell(3,3):stone",
+       0.06124403119267806
+      ],
+      [
+       "cell(3,3):sand",
+       0.04006680136927943
+      ],
+      [
+       "action:left",
+       0.036642414795409944
+      ],
+      [
+       "cell(3,3):plant",
+       0.03420614983249049
+      ],
+      [
+       "cell(4,4):grass",
+       0.0268322470322596
+      ],
+      [
+       "action:up",
+       0.02462385842875141
+      ]
+     ]
+    }
+   },
+   {
+    "fit_rows": 200704,
+    "scored_rollouts": [
+     49,
+     73
+    ],
+    "fit_seconds": 281.87171745300293,
+    "predict_seconds": 14.694108247756958,
+    "git_commit": "0138316522a15d6bc4e1ee45533926ed7025994c",
+    "seconds_by_target": {
+     "reward": 6.794063568115234,
+     "inv_wood": 21.706584930419922,
+     "inv_stone": 13.166783809661865,
+     "inv_coal": 2.7894089221954346,
+     "inv_iron": 0.0,
+     "inv_diamond": 0.0,
+     "inv_sapling": 18.60614252090454,
+     "inv_wood_pickaxe": 5.217246055603027,
+     "inv_stone_pickaxe": 0.0,
+     "inv_iron_pickaxe": 0.0,
+     "inv_wood_sword": 5.00098729133606,
+     "inv_stone_sword": 0.0,
+     "inv_iron_sword": 0.0,
+     "intr_health": 46.454867124557495,
+     "intr_food": 42.31791877746582,
+     "intr_drink": 19.380454778671265,
+     "intr_energy": 18.554919481277466,
+     "front": 80.76363897323608
+    },
+    "classes": {
+     "reward": null,
+     "inv_wood": [
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "inv_stone": [
+      -1,
+      0,
+      1
+     ],
+     "inv_coal": [
+      0,
+      1
+     ],
+     "inv_iron": [
+      0
+     ],
+     "inv_diamond": [
+      0
+     ],
+     "inv_sapling": [
+      -1,
+      0,
+      1
+     ],
+     "inv_wood_pickaxe": [
+      0,
+      1
+     ],
+     "inv_stone_pickaxe": [
+      0
+     ],
+     "inv_iron_pickaxe": [
+      0
+     ],
+     "inv_wood_sword": [
+      0,
+      1
+     ],
+     "inv_stone_sword": [
+      0
+     ],
+     "inv_iron_sword": [
+      0
+     ],
+     "intr_health": [
+      -7,
+      -6,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "intr_food": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "intr_drink": [
+      -1,
+      0,
+      1
+     ],
+     "intr_energy": [
+      -1,
+      0,
+      1
+     ],
+     "front": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    },
+    "size": {
+     "trees": 10000,
+     "splits": 235554,
+     "leaves": 245554,
+     "nodes": 481108,
+     "tree_values": 716662
+    },
+    "importance": {
+     "reward": [
+      [
+       "intr:energy",
+       0.13200580160623343
+      ],
+      [
+       "sleeping",
+       0.10222934367169365
+      ],
+      [
+       "inv:sapling",
+       0.091886742396038
+      ],
+      [
+       "inv:wood",
+       0.08399181909805015
+      ],
+      [
+       "action:place_table",
+       0.05894247143858296
+      ],
+      [
+       "light",
+       0.05535737001456086
+      ],
+      [
+       "intr:food",
+       0.05373477207925999
+      ],
+      [
+       "action:do",
+       0.044966994899013096
+      ]
+     ],
+     "inv_wood": [
+      [
+       "action:do",
+       0.3153516070110346
+      ],
+      [
+       "inv:wood",
+       0.1872916960091244
+      ],
+      [
+       "dir:left",
+       0.08939751347462548
+      ],
+      [
+       "action:place_table",
+       0.07772058770442421
+      ],
+      [
+       "sleeping",
+       0.04841894319651588
+      ],
+      [
+       "action:make_wood_pickaxe",
+       0.03651297078208983
+      ],
+      [
+       "cell(3,3):tree",
+       0.033607221701097235
+      ],
+      [
+       "cell(4,4):tree",
+       0.03021780980726695
+      ]
+     ],
+     "inv_stone": [
+      [
+       "inv:wood_pickaxe",
+       0.4519516505800417
+      ],
+      [
+       "action:do",
+       0.10365920505860116
+      ],
+      [
+       "inv:stone",
+       0.08601485920812725
+      ],
+      [
+       "action:place_stone",
+       0.05801964668073945
+      ],
+      [
+       "dir:left",
+       0.03133880834603292
+      ],
+      [
+       "cell(2,4):stone",
+       0.02887733263898002
+      ],
+      [
+       "cell(4,4):stone",
+       0.025387029218883018
+      ],
+      [
+       "sleeping",
+       0.023947940893747046
+      ]
+     ],
+     "inv_coal": [
+      [
+       "light",
+       0.23840094282912708
+      ],
+      [
+       "intr:drink",
+       0.13233842344090152
+      ],
+      [
+       "cell(0,8):grass",
+       0.10111443720605565
+      ],
+      [
+       "cell(1,5):grass",
+       0.09180298154930554
+      ],
+      [
+       "cell(1,4):grass",
+       0.0621907091285413
+      ],
+      [
+       "cell(4,5):grass",
+       0.047792903254466834
+      ],
+      [
+       "cell(3,5):grass",
+       0.04719951332856672
+      ],
+      [
+       "cell(5,5):grass",
+       0.04383364420669091
+      ]
+     ],
+     "inv_sapling": [
+      [
+       "action:place_plant",
+       0.3539629126973523
+      ],
+      [
+       "action:do",
+       0.27805214860054084
+      ],
+      [
+       "inv:sapling",
+       0.049522149591445436
+      ],
+      [
+       "sleeping",
+       0.030286559904919214
+      ],
+      [
+       "light",
+       0.02602890551128388
+      ],
+      [
+       "dir:left",
+       0.01783204230361508
+      ],
+      [
+       "dir:up",
+       0.011236663322959736
+      ],
+      [
+       "cell(3,3):water",
+       0.010747784424658544
+      ]
+     ],
+     "inv_wood_pickaxe": [
+      [
+       "action:make_wood_pickaxe",
+       0.40299748126630147
+      ],
+      [
+       "inv:wood",
+       0.24349506334218377
+      ],
+      [
+       "sleeping",
+       0.08956587305714352
+      ],
+      [
+       "cell(1,0):water",
+       0.06590392904587512
+      ],
+      [
+       "cell(3,3):table",
+       0.03588939422728219
+      ],
+      [
+       "cell(4,4):table",
+       0.03330173967549861
+      ],
+      [
+       "cell(4,5):table",
+       0.03213816904226
+      ],
+      [
+       "cell(4,3):table",
+       0.026444681618389827
+      ]
+     ],
+     "inv_wood_sword": [
+      [
+       "action:make_wood_sword",
+       0.4215552633771489
+      ],
+      [
+       "inv:wood",
+       0.30615375864038485
+      ],
+      [
+       "cell(4,4):table",
+       0.055788609183271554
+      ],
+      [
+       "cell(4,3):table",
+       0.035859875965181386
+      ],
+      [
+       "cell(3,3):table",
+       0.03459206610218328
+      ],
+      [
+       "sleeping",
+       0.029114396420397867
+      ],
+      [
+       "cell(4,5):table",
+       0.021834806753976473
+      ],
+      [
+       "cell(3,5):table",
+       0.020268757140208257
+      ]
+     ],
+     "intr_health": [
+      [
+       "intr:health",
+       0.23458814851064955
+      ],
+      [
+       "cell(3,3):mob_zombie",
+       0.07082333642467362
+      ],
+      [
+       "cell(3,5):mob_zombie",
+       0.06917452724638518
+      ],
+      [
+       "cell(2,4):mob_zombie",
+       0.0634450302040254
+      ],
+      [
+       "light",
+       0.055630191990403574
+      ],
+      [
+       "cell(4,4):mob_zombie",
+       0.05512709021488295
+      ],
+      [
+       "sleeping",
+       0.03940883359510488
+      ],
+      [
+       "intr:food",
+       0.03550219421877543
+      ]
+     ],
+     "intr_food": [
+      [
+       "light",
+       0.363038344776209
+      ],
+      [
+       "intr:food",
+       0.3148040506894671
+      ],
+      [
+       "intr:energy",
+       0.06797986427649129
+      ],
+      [
+       "intr:drink",
+       0.05398871068470062
+      ],
+      [
+       "sleeping",
+       0.014484280619414473
+      ],
+      [
+       "cell(3,2):water",
+       0.0075045800885652925
+      ],
+      [
+       "action:do",
+       0.005887325599396502
+      ],
+      [
+       "intr:health",
+       0.005180513469970616
+      ]
+     ],
+     "intr_drink": [
+      [
+       "light",
+       0.31821030637989056
+      ],
+      [
+       "intr:drink",
+       0.187178468106262
+      ],
+      [
+       "intr:food",
+       0.11014802362204802
+      ],
+      [
+       "action:do",
+       0.08750742609581558
+      ],
+      [
+       "cell(3,3):water",
+       0.03984349398605786
+      ],
+      [
+       "intr:energy",
+       0.038449436235811374
+      ],
+      [
+       "sleeping",
+       0.018779058038671283
+      ],
+      [
+       "cell(3,3):grass",
+       0.007187788512408756
+      ]
+     ],
+     "intr_energy": [
+      [
+       "sleeping",
+       0.27968769396531135
+      ],
+      [
+       "light",
+       0.2165896889497502
+      ],
+      [
+       "intr:food",
+       0.13458152949930904
+      ],
+      [
+       "intr:energy",
+       0.07119285104012833
+      ],
+      [
+       "intr:drink",
+       0.023510229986912375
+      ],
+      [
+       "intr:health",
+       0.0076263482089245
+      ],
+      [
+       "action:do",
+       0.005154841358919885
+      ],
+      [
+       "action:sleep",
+       0.004182314676284392
+      ]
+     ],
+     "front": [
+      [
+       "cell(3,3):water",
+       0.11762585646324102
+      ],
+      [
+       "cell(3,3):grass",
+       0.09301069135837195
+      ],
+      [
+       "cell(3,3):stone",
+       0.04720095308584268
+      ],
+      [
+       "action:left",
+       0.04071016832572056
+      ],
+      [
+       "cell(3,3):sand",
+       0.027121546821021462
+      ],
+      [
+       "dir:left",
+       0.02635912155724846
+      ],
+      [
+       "sleeping",
+       0.026099764135763315
+      ],
+      [
+       "action:up",
+       0.025873912804375097
+      ]
+     ]
+    }
+   },
+   {
+    "fit_rows": 299008,
+    "scored_rollouts": [
+     73,
+     98
+    ],
+    "fit_seconds": 436.3501994609833,
+    "predict_seconds": 17.17865538597107,
+    "git_commit": "0138316522a15d6bc4e1ee45533926ed7025994c",
+    "seconds_by_target": {
+     "reward": 9.691985845565796,
+     "inv_wood": 32.09021592140198,
+     "inv_stone": 23.885244131088257,
+     "inv_coal": 5.779897689819336,
+     "inv_iron": 0.0,
+     "inv_diamond": 0.0,
+     "inv_sapling": 26.809605360031128,
+     "inv_wood_pickaxe": 8.010218620300293,
+     "inv_stone_pickaxe": 0.0,
+     "inv_iron_pickaxe": 0.0,
+     "inv_wood_sword": 8.205197095870972,
+     "inv_stone_sword": 4.431065082550049,
+     "inv_iron_sword": 0.0,
+     "intr_health": 73.75546264648438,
+     "intr_food": 64.07591438293457,
+     "intr_drink": 26.768887519836426,
+     "intr_energy": 25.966816902160645,
+     "front": 125.22930884361267
+    },
+    "classes": {
+     "reward": null,
+     "inv_wood": [
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "inv_stone": [
+      -1,
+      0,
+      1
+     ],
+     "inv_coal": [
+      0,
+      1
+     ],
+     "inv_iron": [
+      0
+     ],
+     "inv_diamond": [
+      0
+     ],
+     "inv_sapling": [
+      -1,
+      0,
+      1
+     ],
+     "inv_wood_pickaxe": [
+      0,
+      1
+     ],
+     "inv_stone_pickaxe": [
+      0
+     ],
+     "inv_iron_pickaxe": [
+      0
+     ],
+     "inv_wood_sword": [
+      0,
+      1
+     ],
+     "inv_stone_sword": [
+      0,
+      1
+     ],
+     "inv_iron_sword": [
+      0
+     ],
+     "intr_health": [
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "intr_food": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "intr_drink": [
+      -1,
+      0,
+      1
+     ],
+     "intr_energy": [
+      -1,
+      0,
+      1
+     ],
+     "front": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    },
+    "size": {
+     "trees": 10400,
+     "splits": 278305,
+     "leaves": 288705,
+     "nodes": 567010,
+     "tree_values": 845315
+    },
+    "importance": {
+     "reward": [
+      [
+       "sleeping",
+       0.16397702715894952
+      ],
+      [
+       "inv:sapling",
+       0.10058179113086556
+      ],
+      [
+       "inv:wood",
+       0.09950473662130446
+      ],
+      [
+       "action:place_table",
+       0.058242036188465525
+      ],
+      [
+       "light",
+       0.050054403862417926
+      ],
+      [
+       "dir:left",
+       0.047375175532449375
+      ],
+      [
+       "intr:energy",
+       0.047264868775687
+      ],
+      [
+       "intr:food",
+       0.04031427709881003
+      ]
+     ],
+     "inv_wood": [
+      [
+       "action:do",
+       0.31543778241805975
+      ],
+      [
+       "inv:wood",
+       0.13451687225620293
+      ],
+      [
+       "action:place_table",
+       0.1292925274435533
+      ],
+      [
+       "dir:left",
+       0.0750335566834122
+      ],
+      [
+       "sleeping",
+       0.05189817598304786
+      ],
+      [
+       "action:make_wood_sword",
+       0.03890060543542334
+      ],
+      [
+       "action:make_wood_pickaxe",
+       0.034831798304872486
+      ],
+      [
+       "cell(3,5):tree",
+       0.032210362021018055
+      ]
+     ],
+     "inv_stone": [
+      [
+       "inv:wood_pickaxe",
+       0.41065865578997257
+      ],
+      [
+       "inv:stone",
+       0.15953059330717434
+      ],
+      [
+       "action:do",
+       0.1263815923755571
+      ],
+      [
+       "cell(4,4):stone",
+       0.03251288441393574
+      ],
+      [
+       "dir:left",
+       0.026677246750800177
+      ],
+      [
+       "cell(3,5):stone",
+       0.018184359984068605
+      ],
+      [
+       "dir:up",
+       0.01781700545727992
+      ],
+      [
+       "action:place_furnace",
+       0.017563098979271115
+      ]
+     ],
+     "inv_coal": [
+      [
+       "cell(2,4):coal",
+       0.16223746189190225
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.16210513196685603
+      ],
+      [
+       "action:do",
+       0.1159359357267958
+      ],
+      [
+       "cell(2,5):stone",
+       0.06932071587884744
+      ],
+      [
+       "cell(2,4):grass",
+       0.05703751231009906
+      ],
+      [
+       "cell(1,5):stone",
+       0.04984832171529772
+      ],
+      [
+       "light",
+       0.030699499536902517
+      ],
+      [
+       "cell(5,5):stone",
+       0.027005563162519914
+      ]
+     ],
+     "inv_sapling": [
+      [
+       "action:place_plant",
+       0.3653618645106381
+      ],
+      [
+       "action:do",
+       0.2916172999028937
+      ],
+      [
+       "inv:sapling",
+       0.04256559027140447
+      ],
+      [
+       "sleeping",
+       0.030646972820709727
+      ],
+      [
+       "light",
+       0.02178540006853898
+      ],
+      [
+       "dir:left",
+       0.018442453849139756
+      ],
+      [
+       "dir:up",
+       0.014153151617223664
+      ],
+      [
+       "dir:down",
+       0.009212891308375413
+      ]
+     ],
+     "inv_wood_pickaxe": [
+      [
+       "cell(5,3):grass",
+       0.4064861484340849
+      ],
+      [
+       "inv:wood",
+       0.20238455683502501
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.17228973824327584
+      ],
+      [
+       "action:make_wood_pickaxe",
+       0.08309403973968131
+      ],
+      [
+       "cell(5,3):tree",
+       0.013988743619896453
+      ],
+      [
+       "cell(6,3):grass",
+       0.01242606487135706
+      ],
+      [
+       "sleeping",
+       0.008625136518819894
+      ],
+      [
+       "cell(5,3):plant",
+       0.007227165934856597
+      ]
+     ],
+     "inv_wood_sword": [
+      [
+       "cell(6,3):grass",
+       0.40565124759740745
+      ],
+      [
+       "cell(6,4):tree",
+       0.14754912868972533
+      ],
+      [
+       "sleeping",
+       0.11189969387165526
+      ],
+      [
+       "cell(5,2):grass",
+       0.09986403531749588
+      ],
+      [
+       "inv:wood",
+       0.05218110559523261
+      ],
+      [
+       "action:make_wood_sword",
+       0.049088733212754566
+      ],
+      [
+       "cell(4,5):table",
+       0.049000716081863384
+      ],
+      [
+       "cell(3,3):table",
+       0.037597475942130525
+      ]
+     ],
+     "inv_stone_sword": [
+      [
+       "inv:stone",
+       0.09319037112541347
+      ],
+      [
+       "cell(2,6):grass",
+       0.06699722565081222
+      ],
+      [
+       "light",
+       0.06389487864770173
+      ],
+      [
+       "inv:wood",
+       0.05647094890130383
+      ],
+      [
+       "cell(1,6):stone",
+       0.0528992862024815
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.04963621408579213
+      ],
+      [
+       "intr:food",
+       0.04593937580094811
+      ],
+      [
+       "intr:drink",
+       0.04485507285133238
+      ]
+     ],
+     "intr_health": [
+      [
+       "intr:health",
+       0.24167700321261218
+      ],
+      [
+       "cell(3,3):mob_zombie",
+       0.0713384564054238
+      ],
+      [
+       "cell(4,4):mob_zombie",
+       0.06261068968290916
+      ],
+      [
+       "cell(3,5):mob_zombie",
+       0.0626051618820359
+      ],
+      [
+       "cell(2,4):mob_zombie",
+       0.06226282548625973
+      ],
+      [
+       "light",
+       0.05550333064078834
+      ],
+      [
+       "intr:food",
+       0.03937239569925237
+      ],
+      [
+       "sleeping",
+       0.03917987519934705
+      ]
+     ],
+     "intr_food": [
+      [
+       "light",
+       0.3660637155803611
+      ],
+      [
+       "intr:food",
+       0.33851248605758477
+      ],
+      [
+       "intr:energy",
+       0.07297006577640028
+      ],
+      [
+       "intr:drink",
+       0.055391947016732765
+      ],
+      [
+       "sleeping",
+       0.013390935615812314
+      ],
+      [
+       "action:do",
+       0.0056744421378958285
+      ],
+      [
+       "intr:health",
+       0.004310793401395717
+      ],
+      [
+       "cell(3,3):mob_cow",
+       0.0035371869090726447
+      ]
+     ],
+     "intr_drink": [
+      [
+       "light",
+       0.30421541106870975
+      ],
+      [
+       "intr:drink",
+       0.18735956410396012
+      ],
+      [
+       "intr:food",
+       0.11840979013584656
+      ],
+      [
+       "action:do",
+       0.10515488803279512
+      ],
+      [
+       "intr:energy",
+       0.03565490838358355
+      ],
+      [
+       "cell(3,3):water",
+       0.034425333200717785
+      ],
+      [
+       "sleeping",
+       0.021395071016133475
+      ],
+      [
+       "cell(2,4):water",
+       0.011201466662913682
+      ]
+     ],
+     "intr_energy": [
+      [
+       "sleeping",
+       0.30133971037994833
+      ],
+      [
+       "light",
+       0.21913188114844767
+      ],
+      [
+       "intr:food",
+       0.15035835858503974
+      ],
+      [
+       "intr:energy",
+       0.07435653976051468
+      ],
+      [
+       "intr:drink",
+       0.020698528351168227
+      ],
+      [
+       "intr:health",
+       0.007691025149998882
+      ],
+      [
+       "action:do",
+       0.004094195489944318
+      ],
+      [
+       "action:sleep",
+       0.0038683874977710657
+      ]
+     ],
+     "front": [
+      [
+       "cell(3,3):water",
+       0.0826264942719447
+      ],
+      [
+       "cell(3,3):grass",
+       0.07417484876221948
+      ],
+      [
+       "action:left",
+       0.04157939960671532
+      ],
+      [
+       "action:up",
+       0.03323108413256135
+      ],
+      [
+       "cell(3,3):stone",
+       0.03138538714246333
+      ],
+      [
+       "cell(1,4):water",
+       0.028794504063455736
+      ],
+      [
+       "sleeping",
+       0.02844144276309952
+      ],
+      [
+       "action:down",
+       0.024267447984554942
+      ]
+     ]
+    }
+   },
+   {
+    "fit_rows": 401408,
+    "scored_rollouts": [
+     98,
+     122
+    ],
+    "fit_seconds": 604.792017698288,
+    "predict_seconds": 17.437633752822876,
+    "git_commit": "0138316522a15d6bc4e1ee45533926ed7025994c",
+    "seconds_by_target": {
+     "reward": 12.098580598831177,
+     "inv_wood": 43.59128952026367,
+     "inv_stone": 34.06630730628967,
+     "inv_coal": 8.542287349700928,
+     "inv_iron": 5.1086671352386475,
+     "inv_diamond": 0.0,
+     "inv_sapling": 34.600212812423706,
+     "inv_wood_pickaxe": 10.587334156036377,
+     "inv_stone_pickaxe": 6.225096702575684,
+     "inv_iron_pickaxe": 0.0,
+     "inv_wood_sword": 11.263256549835205,
+     "inv_stone_sword": 6.336418867111206,
+     "inv_iron_sword": 0.0,
+     "intr_health": 98.41387271881104,
+     "intr_food": 90.44024109840393,
+     "intr_drink": 35.197481632232666,
+     "intr_energy": 34.60670781135559,
+     "front": 171.4832317829132
+    },
+    "classes": {
+     "reward": null,
+     "inv_wood": [
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "inv_stone": [
+      -1,
+      0,
+      1
+     ],
+     "inv_coal": [
+      0,
+      1
+     ],
+     "inv_iron": [
+      0,
+      1
+     ],
+     "inv_diamond": [
+      0
+     ],
+     "inv_sapling": [
+      -1,
+      0,
+      1
+     ],
+     "inv_wood_pickaxe": [
+      0,
+      1
+     ],
+     "inv_stone_pickaxe": [
+      0,
+      1
+     ],
+     "inv_iron_pickaxe": [
+      0
+     ],
+     "inv_wood_sword": [
+      0,
+      1
+     ],
+     "inv_stone_sword": [
+      0,
+      1
+     ],
+     "inv_iron_sword": [
+      0
+     ],
+     "intr_health": [
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "intr_food": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "intr_drink": [
+      -1,
+      0,
+      1
+     ],
+     "intr_energy": [
+      -1,
+      0,
+      1
+     ],
+     "front": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    },
+    "size": {
+     "trees": 10800,
+     "splits": 308062,
+     "leaves": 318862,
+     "nodes": 626924,
+     "tree_values": 934986
+    },
+    "importance": {
+     "reward": [
+      [
+       "sleeping",
+       0.13395812425526293
+      ],
+      [
+       "inv:wood",
+       0.09273376212357216
+      ],
+      [
+       "inv:sapling",
+       0.09224992130514018
+      ],
+      [
+       "action:place_table",
+       0.06477924564194532
+      ],
+      [
+       "intr:energy",
+       0.05897935495350964
+      ],
+      [
+       "light",
+       0.05714274495901104
+      ],
+      [
+       "intr:food",
+       0.04388679511774795
+      ],
+      [
+       "dir:left",
+       0.04159732504287778
+      ]
+     ],
+     "inv_wood": [
+      [
+       "action:do",
+       0.3109260377575933
+      ],
+      [
+       "action:place_table",
+       0.13217249733493155
+      ],
+      [
+       "inv:wood",
+       0.1273863684506283
+      ],
+      [
+       "dir:left",
+       0.06636743308941566
+      ],
+      [
+       "action:make_wood_sword",
+       0.043329632681649945
+      ],
+      [
+       "sleeping",
+       0.04289452414668672
+      ],
+      [
+       "cell(3,5):tree",
+       0.03447684604213872
+      ],
+      [
+       "cell(4,4):tree",
+       0.03100611780801719
+      ]
+     ],
+     "inv_stone": [
+      [
+       "inv:wood_pickaxe",
+       0.3575613831431539
+      ],
+      [
+       "inv:stone",
+       0.18661796882937665
+      ],
+      [
+       "action:do",
+       0.16158578433599033
+      ],
+      [
+       "dir:up",
+       0.02747713144352002
+      ],
+      [
+       "action:place_furnace",
+       0.018992491539797318
+      ],
+      [
+       "cell(3,5):stone",
+       0.017806772427601848
+      ],
+      [
+       "dir:left",
+       0.017742565100838045
+      ],
+      [
+       "cell(4,4):stone",
+       0.017665378348648685
+      ]
+     ],
+     "inv_coal": [
+      [
+       "cell(2,4):coal",
+       0.2522558373967276
+      ],
+      [
+       "action:do",
+       0.20980821133941444
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.11586625505187961
+      ],
+      [
+       "cell(1,4):stone",
+       0.08936010222389686
+      ],
+      [
+       "cell(3,3):coal",
+       0.06132350033674299
+      ],
+      [
+       "dir:up",
+       0.05975733807710457
+      ],
+      [
+       "dir:left",
+       0.01997775034860029
+      ],
+      [
+       "cell(2,4):stone",
+       0.01854986404319181
+      ]
+     ],
+     "inv_iron": [],
+     "inv_sapling": [
+      [
+       "action:place_plant",
+       0.38324693813455546
+      ],
+      [
+       "action:do",
+       0.2955146420716152
+      ],
+      [
+       "inv:sapling",
+       0.04426744147049944
+      ],
+      [
+       "sleeping",
+       0.026842770934089783
+      ],
+      [
+       "dir:left",
+       0.019827006060089775
+      ],
+      [
+       "light",
+       0.017079644366590218
+      ],
+      [
+       "dir:up",
+       0.01623828236303192
+      ],
+      [
+       "dir:down",
+       0.011846377421944986
+      ]
+     ],
+     "inv_wood_pickaxe": [
+      [
+       "cell(4,1):grass",
+       0.2907560379729625
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.2790063465444067
+      ],
+      [
+       "inv:wood",
+       0.2035539160539834
+      ],
+      [
+       "action:make_wood_pickaxe",
+       0.11990666635190467
+      ],
+      [
+       "cell(3,1):grass",
+       0.03579728421438104
+      ],
+      [
+       "cell(4,5):table",
+       0.02246371377542534
+      ],
+      [
+       "light",
+       0.01005105983318001
+      ],
+      [
+       "sleeping",
+       0.007508259592052573
+      ]
+     ],
+     "inv_stone_pickaxe": [
+      [
+       "inv:stone",
+       0.13135572296860565
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.12882904533149037
+      ],
+      [
+       "action:make_stone_pickaxe",
+       0.12415089135747925
+      ],
+      [
+       "inv:wood",
+       0.04898911349235709
+      ],
+      [
+       "cell(0,5):path",
+       0.04197654402660244
+      ],
+      [
+       "cell(3,5):grass",
+       0.04185641852041008
+      ],
+      [
+       "cell(3,4):grass",
+       0.040399020427386266
+      ],
+      [
+       "cell(1,5):grass",
+       0.036859031857055434
+      ]
+     ],
+     "inv_wood_sword": [
+      [
+       "cell(3,3):grass",
+       0.34114566954354897
+      ],
+      [
+       "cell(6,3):grass",
+       0.2167974638178892
+      ],
+      [
+       "inv:wood",
+       0.19924432424266156
+      ],
+      [
+       "cell(1,7):stone",
+       0.06086046682056518
+      ],
+      [
+       "action:make_wood_sword",
+       0.048372517186414415
+      ],
+      [
+       "cell(5,2):stone",
+       0.02686898988717924
+      ],
+      [
+       "cell(3,3):table",
+       0.02444692242430069
+      ],
+      [
+       "cell(6,3):tree",
+       0.01818166539642931
+      ]
+     ],
+     "inv_stone_sword": [
+      [
+       "inv:wood_pickaxe",
+       0.1308412663974558
+      ],
+      [
+       "inv:stone",
+       0.1042611968868238
+      ],
+      [
+       "light",
+       0.06456617585135907
+      ],
+      [
+       "cell(4,3):grass",
+       0.058056995778960986
+      ],
+      [
+       "cell(2,2):grass",
+       0.0566570210583062
+      ],
+      [
+       "cell(1,6):stone",
+       0.053265841379865606
+      ],
+      [
+       "inv:wood",
+       0.05165555984059499
+      ],
+      [
+       "cell(4,3):table",
+       0.03615732323619021
+      ]
+     ],
+     "intr_health": [
+      [
+       "intr:health",
+       0.24703575971809516
+      ],
+      [
+       "cell(3,3):mob_zombie",
+       0.06990890044166956
+      ],
+      [
+       "cell(4,4):mob_zombie",
+       0.06614012175433391
+      ],
+      [
+       "cell(3,5):mob_zombie",
+       0.06607466081412207
+      ],
+      [
+       "cell(2,4):mob_zombie",
+       0.06455265722631097
+      ],
+      [
+       "light",
+       0.05435063153931623
+      ],
+      [
+       "intr:food",
+       0.04451278535073016
+      ],
+      [
+       "sleeping",
+       0.038499603474430745
+      ]
+     ],
+     "intr_food": [
+      [
+       "light",
+       0.3676766145208759
+      ],
+      [
+       "intr:food",
+       0.3332425465221985
+      ],
+      [
+       "intr:energy",
+       0.0909945066485142
+      ],
+      [
+       "intr:drink",
+       0.04885526498357509
+      ],
+      [
+       "sleeping",
+       0.014119229172040443
+      ],
+      [
+       "action:do",
+       0.0067595827204563995
+      ],
+      [
+       "intr:health",
+       0.004025695431684347
+      ],
+      [
+       "cell(3,3):mob_cow",
+       0.003530040029843195
+      ]
+     ],
+     "intr_drink": [
+      [
+       "light",
+       0.284516216109206
+      ],
+      [
+       "intr:drink",
+       0.17502609234180203
+      ],
+      [
+       "intr:food",
+       0.1261129932795968
+      ],
+      [
+       "action:do",
+       0.11372187453996481
+      ],
+      [
+       "intr:energy",
+       0.04532594372372028
+      ],
+      [
+       "cell(2,4):water",
+       0.026945122667425787
+      ],
+      [
+       "cell(3,3):water",
+       0.024439162160645636
+      ],
+      [
+       "sleeping",
+       0.02203989827310453
+      ]
+     ],
+     "intr_energy": [
+      [
+       "sleeping",
+       0.31129329970135255
+      ],
+      [
+       "light",
+       0.22384899791272292
+      ],
+      [
+       "intr:food",
+       0.15152979717768794
+      ],
+      [
+       "intr:energy",
+       0.07349545818579178
+      ],
+      [
+       "intr:drink",
+       0.02220376380389326
+      ],
+      [
+       "intr:health",
+       0.007115648448803322
+      ],
+      [
+       "action:sleep",
+       0.003886674142514525
+      ],
+      [
+       "action:do",
+       0.003643288324810341
+      ]
+     ],
+     "front": [
+      [
+       "cell(3,3):grass",
+       0.06127252338349914
+      ],
+      [
+       "cell(3,3):water",
+       0.05893538261724608
+      ],
+      [
+       "action:left",
+       0.038309762750380554
+      ],
+      [
+       "action:up",
+       0.0378256454969667
+      ],
+      [
+       "cell(1,4):water",
+       0.03766676310931859
+      ],
+      [
+       "cell(2,4):stone",
+       0.03294994078354142
+      ],
+      [
+       "sleeping",
+       0.028747485346323407
+      ],
+      [
+       "action:down",
+       0.024648900837518438
+      ]
+     ]
+    }
+   },
+   {
+    "fit_rows": 499712,
+    "scored_rollouts": [
+     122,
+     146
+    ],
+    "fit_seconds": 747.9560029506683,
+    "predict_seconds": 17.660006523132324,
+    "git_commit": "0138316522a15d6bc4e1ee45533926ed7025994c",
+    "seconds_by_target": {
+     "reward": 14.897338151931763,
+     "inv_wood": 54.4442036151886,
+     "inv_stone": 41.88021445274353,
+     "inv_coal": 10.932329893112183,
+     "inv_iron": 6.3429646492004395,
+     "inv_diamond": 0.0,
+     "inv_sapling": 42.6168897151947,
+     "inv_wood_pickaxe": 9.415600299835205,
+     "inv_stone_pickaxe": 8.188566446304321,
+     "inv_iron_pickaxe": 0.0,
+     "inv_wood_sword": 13.131368637084961,
+     "inv_stone_sword": 9.137928009033203,
+     "inv_iron_sword": 0.0,
+     "intr_health": 120.54014253616333,
+     "intr_food": 117.40291786193848,
+     "intr_drink": 42.7767698764801,
+     "intr_energy": 41.14537858963013,
+     "front": 212.30078315734863
+    },
+    "classes": {
+     "reward": null,
+     "inv_wood": [
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "inv_stone": [
+      -1,
+      0,
+      1
+     ],
+     "inv_coal": [
+      0,
+      1
+     ],
+     "inv_iron": [
+      0,
+      1
+     ],
+     "inv_diamond": [
+      0
+     ],
+     "inv_sapling": [
+      -1,
+      0,
+      1
+     ],
+     "inv_wood_pickaxe": [
+      0,
+      1
+     ],
+     "inv_stone_pickaxe": [
+      0,
+      1
+     ],
+     "inv_iron_pickaxe": [
+      0
+     ],
+     "inv_wood_sword": [
+      0,
+      1
+     ],
+     "inv_stone_sword": [
+      0,
+      1
+     ],
+     "inv_iron_sword": [
+      0
+     ],
+     "intr_health": [
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "intr_food": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "intr_drink": [
+      -1,
+      0,
+      1
+     ],
+     "intr_energy": [
+      -1,
+      0,
+      1
+     ],
+     "front": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    },
+    "size": {
+     "trees": 10800,
+     "splits": 326843,
+     "leaves": 337643,
+     "nodes": 664486,
+     "tree_values": 991329
+    },
+    "importance": {
+     "reward": [
+      [
+       "sleeping",
+       0.1622026944792911
+      ],
+      [
+       "inv:wood",
+       0.1468500088261448
+      ],
+      [
+       "inv:sapling",
+       0.06472772945036909
+      ],
+      [
+       "light",
+       0.057543609959322985
+      ],
+      [
+       "intr:food",
+       0.04771403977116704
+      ],
+      [
+       "action:place_plant",
+       0.04409900853982468
+      ],
+      [
+       "action:do",
+       0.04169201234853859
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.040285031631278355
+      ]
+     ],
+     "inv_wood": [
+      [
+       "action:do",
+       0.31023200023669445
+      ],
+      [
+       "action:place_table",
+       0.12699633866167176
+      ],
+      [
+       "inv:wood",
+       0.12298932838366862
+      ],
+      [
+       "dir:left",
+       0.059595725623201895
+      ],
+      [
+       "action:make_wood_sword",
+       0.05255667918522168
+      ],
+      [
+       "sleeping",
+       0.04017494309702404
+      ],
+      [
+       "cell(4,4):tree",
+       0.0366159910847164
+      ],
+      [
+       "cell(3,5):tree",
+       0.03657902369112292
+      ]
+     ],
+     "inv_stone": [
+      [
+       "inv:wood_pickaxe",
+       0.29948878355605196
+      ],
+      [
+       "action:do",
+       0.20370627298868935
+      ],
+      [
+       "inv:stone",
+       0.20015495946259523
+      ],
+      [
+       "dir:up",
+       0.026145783256877744
+      ],
+      [
+       "action:place_furnace",
+       0.019107118326678035
+      ],
+      [
+       "dir:left",
+       0.018499746818280247
+      ],
+      [
+       "cell(2,4):grass",
+       0.01830493442766651
+      ],
+      [
+       "cell(4,4):stone",
+       0.016579089997501795
+      ]
+     ],
+     "inv_coal": [
+      [
+       "action:do",
+       0.21973714765765354
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.21679993133026831
+      ],
+      [
+       "cell(2,4):coal",
+       0.19414846834422966
+      ],
+      [
+       "cell(1,4):stone",
+       0.07930012393417021
+      ],
+      [
+       "dir:up",
+       0.0653018375816119
+      ],
+      [
+       "dir:left",
+       0.058662913770597076
+      ],
+      [
+       "cell(3,3):coal",
+       0.050596938682183394
+      ],
+      [
+       "cell(3,5):coal",
+       0.026050147077434034
+      ]
+     ],
+     "inv_iron": [],
+     "inv_sapling": [
+      [
+       "action:place_plant",
+       0.3947171212641931
+      ],
+      [
+       "action:do",
+       0.2976081525748683
+      ],
+      [
+       "inv:sapling",
+       0.04036254081378996
+      ],
+      [
+       "sleeping",
+       0.02411709204299739
+      ],
+      [
+       "dir:left",
+       0.022289870807028406
+      ],
+      [
+       "dir:up",
+       0.014560298277108197
+      ],
+      [
+       "light",
+       0.014180927331207023
+      ],
+      [
+       "cell(2,4):grass",
+       0.013562026375273655
+      ]
+     ],
+     "inv_wood_pickaxe": [
+      [
+       "action:make_wood_pickaxe",
+       0.18313866821731434
+      ],
+      [
+       "inv:wood",
+       0.16261244952435536
+      ],
+      [
+       "cell(3,3):table",
+       0.14055275899878403
+      ],
+      [
+       "cell(4,5):table",
+       0.13380018580287392
+      ],
+      [
+       "cell(2,4):table",
+       0.12744906239438505
+      ],
+      [
+       "cell(4,3):table",
+       0.12005216476034128
+      ],
+      [
+       "cell(4,4):table",
+       0.08777384414115737
+      ],
+      [
+       "cell(2,3):table",
+       0.012522026781188899
+      ]
+     ],
+     "inv_stone_pickaxe": [
+      [
+       "action:make_stone_pickaxe",
+       0.18723114308218866
+      ],
+      [
+       "inv:stone",
+       0.16018346525532734
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.0845523671928675
+      ],
+      [
+       "inv:wood",
+       0.06874128633976413
+      ],
+      [
+       "cell(3,4):grass",
+       0.05475055384732356
+      ],
+      [
+       "intr:health",
+       0.03675251755059751
+      ],
+      [
+       "cell(3,2):stone",
+       0.0305735726486908
+      ],
+      [
+       "cell(5,2):grass",
+       0.026437752404553552
+      ]
+     ],
+     "inv_wood_sword": [
+      [
+       "inv:wood",
+       0.3487322223844919
+      ],
+      [
+       "light",
+       0.160513203141125
+      ],
+      [
+       "cell(3,3):grass",
+       0.15368069823162434
+      ],
+      [
+       "cell(3,3):table",
+       0.12649227643790345
+      ],
+      [
+       "action:make_wood_sword",
+       0.0934595064047753
+      ],
+      [
+       "intr:food",
+       0.040696357325943074
+      ],
+      [
+       "sleeping",
+       0.021849791456146857
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.021484367266092656
+      ]
+     ],
+     "inv_stone_sword": [
+      [
+       "action:make_stone_sword",
+       0.2444095710204062
+      ],
+      [
+       "inv:stone",
+       0.19012405903445329
+      ],
+      [
+       "inv:wood",
+       0.06474561284356371
+      ],
+      [
+       "intr:health",
+       0.03601020536621965
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.03411234340553166
+      ],
+      [
+       "intr:food",
+       0.03402360898612744
+      ],
+      [
+       "cell(4,6):grass",
+       0.03360798509737306
+      ],
+      [
+       "light",
+       0.027347720140017788
+      ]
+     ],
+     "intr_health": [
+      [
+       "intr:health",
+       0.25215191018679617
+      ],
+      [
+       "cell(3,5):mob_zombie",
+       0.06833155574213347
+      ],
+      [
+       "cell(3,3):mob_zombie",
+       0.06581956821622266
+      ],
+      [
+       "cell(2,4):mob_zombie",
+       0.06573340370124398
+      ],
+      [
+       "cell(4,4):mob_zombie",
+       0.0625063602646385
+      ],
+      [
+       "light",
+       0.05392857783195851
+      ],
+      [
+       "intr:food",
+       0.04386647256724259
+      ],
+      [
+       "sleeping",
+       0.03992394415957976
+      ]
+     ],
+     "intr_food": [
+      [
+       "light",
+       0.3720344316632427
+      ],
+      [
+       "intr:food",
+       0.3306247421351292
+      ],
+      [
+       "intr:energy",
+       0.10265463370705165
+      ],
+      [
+       "intr:drink",
+       0.044744813705213236
+      ],
+      [
+       "sleeping",
+       0.014639232558582937
+      ],
+      [
+       "action:do",
+       0.008609667839056768
+      ],
+      [
+       "intr:health",
+       0.004134401630816447
+      ],
+      [
+       "cell(3,3):mob_cow",
+       0.0036743084477869866
+      ]
+     ],
+     "intr_drink": [
+      [
+       "light",
+       0.2807158005483076
+      ],
+      [
+       "intr:drink",
+       0.17898758189937639
+      ],
+      [
+       "action:do",
+       0.12207112044989997
+      ],
+      [
+       "intr:food",
+       0.1200835591796362
+      ],
+      [
+       "intr:energy",
+       0.045015454042478746
+      ],
+      [
+       "cell(2,4):water",
+       0.03137987387258157
+      ],
+      [
+       "cell(3,3):water",
+       0.023224048121041955
+      ],
+      [
+       "sleeping",
+       0.020382267083661178
+      ]
+     ],
+     "intr_energy": [
+      [
+       "sleeping",
+       0.32828774686027196
+      ],
+      [
+       "light",
+       0.2366506185767374
+      ],
+      [
+       "intr:food",
+       0.1462406618130025
+      ],
+      [
+       "intr:energy",
+       0.0752566091905271
+      ],
+      [
+       "intr:drink",
+       0.02492500075148493
+      ],
+      [
+       "intr:health",
+       0.006514786273088065
+      ],
+      [
+       "action:sleep",
+       0.0038865691581241647
+      ],
+      [
+       "action:do",
+       0.00295536824156478
+      ]
+     ],
+     "front": [
+      [
+       "cell(3,3):grass",
+       0.05444360345736937
+      ],
+      [
+       "cell(3,3):water",
+       0.04956428298166979
+      ],
+      [
+       "action:left",
+       0.042082350351611175
+      ],
+      [
+       "action:up",
+       0.03899296036768699
+      ],
+      [
+       "cell(1,4):water",
+       0.034712375639690894
+      ],
+      [
+       "sleeping",
+       0.02785735658035464
+      ],
+      [
+       "cell(2,4):stone",
+       0.027218888546313585
+      ],
+      [
+       "action:down",
+       0.02366644382299735
+      ]
+     ]
+    }
+   },
+   {
+    "fit_rows": 598016,
+    "scored_rollouts": [
+     146,
+     171
+    ],
+    "fit_seconds": 932.0869390964508,
+    "predict_seconds": 19.59566879272461,
+    "git_commit": "0138316522a15d6bc4e1ee45533926ed7025994c",
+    "seconds_by_target": {
+     "reward": 17.314810037612915,
+     "inv_wood": 65.44465732574463,
+     "inv_stone": 52.382636070251465,
+     "inv_coal": 12.388797760009766,
+     "inv_iron": 9.335062503814697,
+     "inv_diamond": 0.0,
+     "inv_sapling": 50.70229125022888,
+     "inv_wood_pickaxe": 10.831532955169678,
+     "inv_stone_pickaxe": 12.966259956359863,
+     "inv_iron_pickaxe": 0.0,
+     "inv_wood_sword": 15.902254343032837,
+     "inv_stone_sword": 11.938095092773438,
+     "inv_iron_sword": 0.0,
+     "intr_health": 156.92765378952026,
+     "intr_food": 146.7736918926239,
+     "intr_drink": 51.953118324279785,
+     "intr_energy": 50.14554142951965,
+     "front": 263.7835283279419
+    },
+    "classes": {
+     "reward": null,
+     "inv_wood": [
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "inv_stone": [
+      -1,
+      0,
+      1
+     ],
+     "inv_coal": [
+      0,
+      1
+     ],
+     "inv_iron": [
+      0,
+      1
+     ],
+     "inv_diamond": [
+      0
+     ],
+     "inv_sapling": [
+      -1,
+      0,
+      1
+     ],
+     "inv_wood_pickaxe": [
+      0,
+      1
+     ],
+     "inv_stone_pickaxe": [
+      0,
+      1
+     ],
+     "inv_iron_pickaxe": [
+      0
+     ],
+     "inv_wood_sword": [
+      0,
+      1
+     ],
+     "inv_stone_sword": [
+      0,
+      1
+     ],
+     "inv_iron_sword": [
+      0
+     ],
+     "intr_health": [
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "intr_food": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "intr_drink": [
+      -1,
+      0,
+      1
+     ],
+     "intr_energy": [
+      -1,
+      0,
+      1
+     ],
+     "front": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    },
+    "size": {
+     "trees": 10800,
+     "splits": 346115,
+     "leaves": 356915,
+     "nodes": 703030,
+     "tree_values": 1049145
+    },
+    "importance": {
+     "reward": [
+      [
+       "inv:wood",
+       0.14703175047132
+      ],
+      [
+       "sleeping",
+       0.13478404168697733
+      ],
+      [
+       "light",
+       0.05625121051692657
+      ],
+      [
+       "inv:sapling",
+       0.05343512764312484
+      ],
+      [
+       "intr:food",
+       0.05332745336350693
+      ],
+      [
+       "action:place_plant",
+       0.046270584272094566
+      ],
+      [
+       "action:do",
+       0.04118936448417508
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.03919977102137024
+      ]
+     ],
+     "inv_wood": [
+      [
+       "action:do",
+       0.3135489747260966
+      ],
+      [
+       "action:place_table",
+       0.13289543394087341
+      ],
+      [
+       "inv:wood",
+       0.1118778313856302
+      ],
+      [
+       "action:make_wood_sword",
+       0.05609177794866305
+      ],
+      [
+       "dir:left",
+       0.055795190690779047
+      ],
+      [
+       "cell(3,5):tree",
+       0.03732181238397786
+      ],
+      [
+       "cell(4,4):tree",
+       0.03698415527662786
+      ],
+      [
+       "sleeping",
+       0.03614508561352696
+      ]
+     ],
+     "inv_stone": [
+      [
+       "inv:wood_pickaxe",
+       0.275561618310255
+      ],
+      [
+       "action:do",
+       0.2124636553005282
+      ],
+      [
+       "inv:stone",
+       0.1998233121433813
+      ],
+      [
+       "dir:up",
+       0.02617743586716896
+      ],
+      [
+       "cell(2,4):grass",
+       0.02488168225842524
+      ],
+      [
+       "action:place_furnace",
+       0.01895261638383872
+      ],
+      [
+       "cell(3,5):stone",
+       0.01889718983197842
+      ],
+      [
+       "dir:left",
+       0.017102378883681293
+      ]
+     ],
+     "inv_coal": [
+      [
+       "action:do",
+       0.2536314865727249
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.17578462310120085
+      ],
+      [
+       "cell(2,4):coal",
+       0.17334558034233927
+      ],
+      [
+       "dir:up",
+       0.0899218055431941
+      ],
+      [
+       "cell(3,4):path",
+       0.0664516190780852
+      ],
+      [
+       "cell(3,3):coal",
+       0.058847289016364865
+      ],
+      [
+       "dir:left",
+       0.049689130531253914
+      ],
+      [
+       "cell(1,4):stone",
+       0.028416125940349677
+      ]
+     ],
+     "inv_iron": [
+      [
+       "inv:stone_pickaxe",
+       0.12499677485743442
+      ],
+      [
+       "action:do",
+       0.10718080073874076
+      ],
+      [
+       "light",
+       0.0768908834837889
+      ],
+      [
+       "cell(5,2):stone",
+       0.05620629018779322
+      ],
+      [
+       "cell(3,4):grass",
+       0.05618867093489204
+      ],
+      [
+       "inv:wood_sword",
+       0.0508489711151481
+      ],
+      [
+       "intr:drink",
+       0.045420331716229514
+      ],
+      [
+       "cell(1,6):stone",
+       0.04100092011165204
+      ]
+     ],
+     "inv_sapling": [
+      [
+       "action:place_plant",
+       0.4015519279951834
+      ],
+      [
+       "action:do",
+       0.3043003216675923
+      ],
+      [
+       "inv:sapling",
+       0.03694816940415335
+      ],
+      [
+       "dir:left",
+       0.02350355308042888
+      ],
+      [
+       "sleeping",
+       0.02126495357796657
+      ],
+      [
+       "dir:up",
+       0.01462906823459384
+      ],
+      [
+       "light",
+       0.01369074745816916
+      ],
+      [
+       "cell(2,4):grass",
+       0.01350352740808848
+      ]
+     ],
+     "inv_wood_pickaxe": [
+      [
+       "inv:wood",
+       0.1701705595436813
+      ],
+      [
+       "action:make_wood_pickaxe",
+       0.16181913404766396
+      ],
+      [
+       "cell(2,4):table",
+       0.1263905365727757
+      ],
+      [
+       "cell(3,3):table",
+       0.11935703337411971
+      ],
+      [
+       "cell(4,5):table",
+       0.11090230684809468
+      ],
+      [
+       "cell(4,3):table",
+       0.1003511526028875
+      ],
+      [
+       "cell(2,3):table",
+       0.08455597925969194
+      ],
+      [
+       "cell(4,4):table",
+       0.07682385219125598
+      ]
+     ],
+     "inv_stone_pickaxe": [
+      [
+       "action:make_stone_pickaxe",
+       0.300622787271679
+      ],
+      [
+       "inv:stone",
+       0.23757799487586342
+      ],
+      [
+       "inv:wood",
+       0.07367094770085905
+      ],
+      [
+       "intr:health",
+       0.024374662550983615
+      ],
+      [
+       "cell(3,3):table",
+       0.020262148490624035
+      ],
+      [
+       "action:up",
+       0.01834918303201068
+      ],
+      [
+       "light",
+       0.01578245262729925
+      ],
+      [
+       "cell(3,5):table",
+       0.013104564402906789
+      ]
+     ],
+     "inv_wood_sword": [
+      [
+       "intr:food",
+       0.5684213308225283
+      ],
+      [
+       "inv:wood",
+       0.0913846625286578
+      ],
+      [
+       "sleeping",
+       0.08991856503365052
+      ],
+      [
+       "light",
+       0.08786997112376861
+      ],
+      [
+       "action:make_wood_sword",
+       0.059462211579251356
+      ],
+      [
+       "cell(3,3):table",
+       0.041275711684749396
+      ],
+      [
+       "cell(3,3):grass",
+       0.03731317039719773
+      ],
+      [
+       "cell(4,5):table",
+       0.009180725037220984
+      ]
+     ],
+     "inv_stone_sword": [
+      [
+       "action:make_stone_sword",
+       0.29115683396928205
+      ],
+      [
+       "inv:stone",
+       0.22451820125514912
+      ],
+      [
+       "inv:wood",
+       0.07014906161862844
+      ],
+      [
+       "cell(3,3):table",
+       0.06573956661215283
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.03713227191741707
+      ],
+      [
+       "cell(2,4):table",
+       0.031888595850830696
+      ],
+      [
+       "cell(3,5):grass",
+       0.028960850028815686
+      ],
+      [
+       "cell(4,3):table",
+       0.027378413480752935
+      ]
+     ],
+     "intr_health": [
+      [
+       "intr:health",
+       0.2480317474687489
+      ],
+      [
+       "cell(3,5):mob_zombie",
+       0.06906978401927559
+      ],
+      [
+       "cell(3,3):mob_zombie",
+       0.06636188285165918
+      ],
+      [
+       "cell(4,4):mob_zombie",
+       0.06350308389482044
+      ],
+      [
+       "cell(2,4):mob_zombie",
+       0.06254707950634353
+      ],
+      [
+       "light",
+       0.05814871810726949
+      ],
+      [
+       "intr:food",
+       0.041739046786891394
+      ],
+      [
+       "sleeping",
+       0.03813872691144455
+      ]
+     ],
+     "intr_food": [
+      [
+       "light",
+       0.37358678617151675
+      ],
+      [
+       "intr:food",
+       0.321976206962943
+      ],
+      [
+       "intr:energy",
+       0.10973958446504087
+      ],
+      [
+       "intr:drink",
+       0.04510724438098329
+      ],
+      [
+       "sleeping",
+       0.013873296536063647
+      ],
+      [
+       "action:do",
+       0.010199042680005366
+      ],
+      [
+       "intr:health",
+       0.004470389149889885
+      ],
+      [
+       "cell(3,3):mob_cow",
+       0.004239708261272339
+      ]
+     ],
+     "intr_drink": [
+      [
+       "light",
+       0.2707907912609684
+      ],
+      [
+       "intr:drink",
+       0.18730419425064665
+      ],
+      [
+       "action:do",
+       0.13220726515069284
+      ],
+      [
+       "intr:food",
+       0.1170069414659777
+      ],
+      [
+       "intr:energy",
+       0.046517930202224715
+      ],
+      [
+       "cell(3,3):water",
+       0.02573821534127659
+      ],
+      [
+       "cell(2,4):water",
+       0.02427652575007967
+      ],
+      [
+       "cell(3,4):sand",
+       0.021592922145244824
+      ]
+     ],
+     "intr_energy": [
+      [
+       "sleeping",
+       0.325173606021133
+      ],
+      [
+       "light",
+       0.2410635430697606
+      ],
+      [
+       "intr:food",
+       0.14598721835187042
+      ],
+      [
+       "intr:energy",
+       0.08298971486758656
+      ],
+      [
+       "intr:drink",
+       0.028391214741289902
+      ],
+      [
+       "intr:health",
+       0.007121928692722671
+      ],
+      [
+       "action:sleep",
+       0.0034203886747634507
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.0030827189915495295
+      ]
+     ],
+     "front": [
+      [
+       "cell(3,3):grass",
+       0.050948565525708686
+      ],
+      [
+       "action:left",
+       0.04602788245045443
+      ],
+      [
+       "cell(3,3):water",
+       0.04407418748412251
+      ],
+      [
+       "action:up",
+       0.0401891473610359
+      ],
+      [
+       "cell(1,4):water",
+       0.031074591047173798
+      ],
+      [
+       "sleeping",
+       0.026207229637376463
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.0261953541807242
+      ],
+      [
+       "action:down",
+       0.025939496695356775
+      ]
+     ]
+    }
+   },
+   {
+    "fit_rows": 700416,
+    "scored_rollouts": [
+     171,
+     195
+    ],
+    "fit_seconds": 1092.6406180858612,
+    "predict_seconds": 19.202800512313843,
+    "git_commit": "0138316522a15d6bc4e1ee45533926ed7025994c",
+    "seconds_by_target": {
+     "reward": 20.51677393913269,
+     "inv_wood": 78.03834629058838,
+     "inv_stone": 63.32799935340881,
+     "inv_coal": 13.945341110229492,
+     "inv_iron": 11.189849853515625,
+     "inv_diamond": 0.0,
+     "inv_sapling": 59.96804141998291,
+     "inv_wood_pickaxe": 12.516684532165527,
+     "inv_stone_pickaxe": 15.756182670593262,
+     "inv_iron_pickaxe": 0.0,
+     "inv_wood_sword": 14.376696109771729,
+     "inv_stone_sword": 15.55926775932312,
+     "inv_iron_sword": 0.0,
+     "intr_health": 178.81767320632935,
+     "intr_food": 175.5878782272339,
+     "intr_drink": 60.87121319770813,
+     "intr_energy": 59.32542657852173,
+     "front": 308.81747341156006
+    },
+    "classes": {
+     "reward": null,
+     "inv_wood": [
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "inv_stone": [
+      -1,
+      0,
+      1
+     ],
+     "inv_coal": [
+      0,
+      1
+     ],
+     "inv_iron": [
+      0,
+      1
+     ],
+     "inv_diamond": [
+      0
+     ],
+     "inv_sapling": [
+      -1,
+      0,
+      1
+     ],
+     "inv_wood_pickaxe": [
+      0,
+      1
+     ],
+     "inv_stone_pickaxe": [
+      0,
+      1
+     ],
+     "inv_iron_pickaxe": [
+      0
+     ],
+     "inv_wood_sword": [
+      0,
+      1
+     ],
+     "inv_stone_sword": [
+      0,
+      1
+     ],
+     "inv_iron_sword": [
+      0
+     ],
+     "intr_health": [
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "intr_food": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "intr_drink": [
+      -1,
+      0,
+      1
+     ],
+     "intr_energy": [
+      -1,
+      0,
+      1
+     ],
+     "front": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    },
+    "size": {
+     "trees": 10800,
+     "splits": 363639,
+     "leaves": 374439,
+     "nodes": 738078,
+     "tree_values": 1101717
+    },
+    "importance": {
+     "reward": [
+      [
+       "inv:wood",
+       0.13852488850620773
+      ],
+      [
+       "sleeping",
+       0.13455450377753228
+      ],
+      [
+       "light",
+       0.0537709811457196
+      ],
+      [
+       "intr:food",
+       0.05123426507436951
+      ],
+      [
+       "inv:sapling",
+       0.05122083421279986
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.04573363078944269
+      ],
+      [
+       "action:place_plant",
+       0.045620761180101735
+      ],
+      [
+       "action:do",
+       0.03692535000707112
+      ]
+     ],
+     "inv_wood": [
+      [
+       "action:do",
+       0.31545938742911817
+      ],
+      [
+       "action:place_table",
+       0.13900416724731166
+      ],
+      [
+       "inv:wood",
+       0.09949478236820762
+      ],
+      [
+       "action:make_wood_sword",
+       0.0640691616098392
+      ],
+      [
+       "dir:left",
+       0.05151389768792243
+      ],
+      [
+       "action:make_wood_pickaxe",
+       0.04241116095752498
+      ],
+      [
+       "cell(3,5):tree",
+       0.03940798612005984
+      ],
+      [
+       "cell(4,4):tree",
+       0.03646109873017701
+      ]
+     ],
+     "inv_stone": [
+      [
+       "inv:wood_pickaxe",
+       0.26161217087676863
+      ],
+      [
+       "action:do",
+       0.21995539876426626
+      ],
+      [
+       "inv:stone",
+       0.2005730404788513
+      ],
+      [
+       "cell(2,4):grass",
+       0.027691991440036867
+      ],
+      [
+       "dir:up",
+       0.023871030627627167
+      ],
+      [
+       "action:place_furnace",
+       0.0205873743937347
+      ],
+      [
+       "action:up",
+       0.02032490186364044
+      ],
+      [
+       "cell(3,5):stone",
+       0.016932588645239895
+      ]
+     ],
+     "inv_coal": [
+      [
+       "action:do",
+       0.2830221897390378
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.1541779534449637
+      ],
+      [
+       "cell(2,4):coal",
+       0.10284739766613911
+      ],
+      [
+       "dir:up",
+       0.07083240432549248
+      ],
+      [
+       "dir:left",
+       0.06890483220040385
+      ],
+      [
+       "cell(2,4):stone",
+       0.0686435542070225
+      ],
+      [
+       "cell(3,4):path",
+       0.06152484555962885
+      ],
+      [
+       "cell(3,3):coal",
+       0.05238307182554115
+      ]
+     ],
+     "inv_iron": [
+      [
+       "inv:stone_pickaxe",
+       0.1218141941437602
+      ],
+      [
+       "action:do",
+       0.10765229409317059
+      ],
+      [
+       "light",
+       0.07087349954167228
+      ],
+      [
+       "cell(5,2):stone",
+       0.058584861195009656
+      ],
+      [
+       "cell(3,4):grass",
+       0.053252532246484005
+      ],
+      [
+       "intr:drink",
+       0.051394516477866026
+      ],
+      [
+       "cell(1,6):stone",
+       0.04095505149762482
+      ],
+      [
+       "inv:wood_sword",
+       0.04087455079664925
+      ]
+     ],
+     "inv_sapling": [
+      [
+       "action:place_plant",
+       0.4111461785855971
+      ],
+      [
+       "action:do",
+       0.30808834653501427
+      ],
+      [
+       "inv:sapling",
+       0.03450953981485092
+      ],
+      [
+       "dir:left",
+       0.023104477202585207
+      ],
+      [
+       "sleeping",
+       0.018292414933274884
+      ],
+      [
+       "dir:up",
+       0.016461532196881103
+      ],
+      [
+       "dir:down",
+       0.013551610145721706
+      ],
+      [
+       "cell(2,4):grass",
+       0.011607735052733124
+      ]
+     ],
+     "inv_wood_pickaxe": [
+      [
+       "inv:wood",
+       0.17969109523722115
+      ],
+      [
+       "action:make_wood_pickaxe",
+       0.16952330591162676
+      ],
+      [
+       "cell(3,3):table",
+       0.12436873981279332
+      ],
+      [
+       "cell(4,3):table",
+       0.10532162105238367
+      ],
+      [
+       "cell(2,3):table",
+       0.1014447359838534
+      ],
+      [
+       "cell(2,4):table",
+       0.09762359087176363
+      ],
+      [
+       "cell(4,5):table",
+       0.0945599236315696
+      ],
+      [
+       "cell(4,4):table",
+       0.06767597231333546
+      ]
+     ],
+     "inv_stone_pickaxe": [
+      [
+       "action:make_stone_pickaxe",
+       0.3739995546847225
+      ],
+      [
+       "inv:stone",
+       0.20697226212736425
+      ],
+      [
+       "inv:wood",
+       0.12903443199562153
+      ],
+      [
+       "cell(4,3):table",
+       0.035096548221689214
+      ],
+      [
+       "cell(4,4):table",
+       0.03242171346939999
+      ],
+      [
+       "cell(3,3):table",
+       0.031942666935802624
+      ],
+      [
+       "cell(2,5):table",
+       0.02660318306701015
+      ],
+      [
+       "cell(4,5):table",
+       0.024393214094736555
+      ]
+     ],
+     "inv_wood_sword": [
+      [
+       "cell(3,3):table",
+       0.23766470239355286
+      ],
+      [
+       "inv:wood",
+       0.22258554994552338
+      ],
+      [
+       "action:make_wood_sword",
+       0.2145899409643058
+      ],
+      [
+       "sleeping",
+       0.0749741688648948
+      ],
+      [
+       "cell(4,3):table",
+       0.06190445800244222
+      ],
+      [
+       "cell(2,3):table",
+       0.05778424794382052
+      ],
+      [
+       "cell(2,5):table",
+       0.055671335038671534
+      ],
+      [
+       "cell(4,5):table",
+       0.05543525480478425
+      ]
+     ],
+     "inv_stone_sword": [
+      [
+       "action:make_stone_sword",
+       0.4557998079259441
+      ],
+      [
+       "inv:stone",
+       0.18188126723076192
+      ],
+      [
+       "cell(3,3):table",
+       0.09986784410467932
+      ],
+      [
+       "inv:wood",
+       0.07737834637938475
+      ],
+      [
+       "cell(4,3):table",
+       0.01968823580572405
+      ],
+      [
+       "cell(2,4):table",
+       0.01902068869509159
+      ],
+      [
+       "cell(2,3):table",
+       0.015544753907347547
+      ],
+      [
+       "cell(2,5):table",
+       0.01425628900248398
+      ]
+     ],
+     "intr_health": [
+      [
+       "intr:health",
+       0.23780840185832894
+      ],
+      [
+       "cell(3,3):mob_zombie",
+       0.07063355964241698
+      ],
+      [
+       "cell(3,5):mob_zombie",
+       0.06863759655388241
+      ],
+      [
+       "cell(4,4):mob_zombie",
+       0.06668232500476695
+      ],
+      [
+       "light",
+       0.062011075880552685
+      ],
+      [
+       "cell(2,4):mob_zombie",
+       0.06081930237942306
+      ],
+      [
+       "intr:food",
+       0.04176194994040767
+      ],
+      [
+       "sleeping",
+       0.03651106995935794
+      ]
+     ],
+     "intr_food": [
+      [
+       "light",
+       0.38752431958898587
+      ],
+      [
+       "intr:food",
+       0.30270717906028605
+      ],
+      [
+       "intr:energy",
+       0.10940413136519461
+      ],
+      [
+       "intr:drink",
+       0.048107327195515845
+      ],
+      [
+       "action:do",
+       0.013840923901010495
+      ],
+      [
+       "sleeping",
+       0.012920859084700323
+      ],
+      [
+       "cell(3,3):mob_cow",
+       0.004974760499086335
+      ],
+      [
+       "intr:health",
+       0.0047895355418641206
+      ]
+     ],
+     "intr_drink": [
+      [
+       "light",
+       0.26956085613794645
+      ],
+      [
+       "intr:drink",
+       0.18187351555822454
+      ],
+      [
+       "action:do",
+       0.1397917230208535
+      ],
+      [
+       "intr:food",
+       0.11137629721446757
+      ],
+      [
+       "intr:energy",
+       0.05045740369801032
+      ],
+      [
+       "cell(3,3):water",
+       0.03195601208918728
+      ],
+      [
+       "cell(2,4):water",
+       0.02572261378498791
+      ],
+      [
+       "cell(3,4):sand",
+       0.022357706194189222
+      ]
+     ],
+     "intr_energy": [
+      [
+       "sleeping",
+       0.31943871009397573
+      ],
+      [
+       "light",
+       0.24692907691160346
+      ],
+      [
+       "intr:food",
+       0.1388350773537522
+      ],
+      [
+       "intr:energy",
+       0.08823854431952252
+      ],
+      [
+       "intr:drink",
+       0.031216729865950702
+      ],
+      [
+       "intr:health",
+       0.007326856089850633
+      ],
+      [
+       "action:sleep",
+       0.0031800529273422235
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.002743234272442859
+      ]
+     ],
+     "front": [
+      [
+       "cell(3,3):grass",
+       0.048078632419564296
+      ],
+      [
+       "action:left",
+       0.043768669606732535
+      ],
+      [
+       "cell(3,2):water",
+       0.039601084600573364
+      ],
+      [
+       "action:up",
+       0.03902673653472693
+      ],
+      [
+       "cell(1,4):water",
+       0.03035579561978291
+      ],
+      [
+       "action:down",
+       0.028813628514319928
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.02717938040674173
+      ],
+      [
+       "sleeping",
+       0.02647874284414283
+      ]
+     ]
+    }
+   },
+   {
+    "fit_rows": 798720,
+    "scored_rollouts": [
+     195,
+     220
+    ],
+    "fit_seconds": 1292.0284678936005,
+    "predict_seconds": 20.716877222061157,
+    "git_commit": "0138316522a15d6bc4e1ee45533926ed7025994c",
+    "seconds_by_target": {
+     "reward": 24.028260469436646,
+     "inv_wood": 90.32617902755737,
+     "inv_stone": 72.08757662773132,
+     "inv_coal": 18.8458034992218,
+     "inv_iron": 12.730780124664307,
+     "inv_diamond": 0.0,
+     "inv_sapling": 69.91264486312866,
+     "inv_wood_pickaxe": 15.556509256362915,
+     "inv_stone_pickaxe": 18.76315212249756,
+     "inv_iron_pickaxe": 0.0,
+     "inv_wood_sword": 16.845246076583862,
+     "inv_stone_sword": 18.80427837371826,
+     "inv_iron_sword": 0.0,
+     "intr_health": 212.62595343589783,
+     "intr_food": 210.68867468833923,
+     "intr_drink": 70.96895551681519,
+     "intr_energy": 68.69611167907715,
+     "front": 366.45049381256104
+    },
+    "classes": {
+     "reward": null,
+     "inv_wood": [
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "inv_stone": [
+      -1,
+      0,
+      1
+     ],
+     "inv_coal": [
+      0,
+      1
+     ],
+     "inv_iron": [
+      0,
+      1
+     ],
+     "inv_diamond": [
+      0
+     ],
+     "inv_sapling": [
+      -1,
+      0,
+      1
+     ],
+     "inv_wood_pickaxe": [
+      0,
+      1
+     ],
+     "inv_stone_pickaxe": [
+      0,
+      1
+     ],
+     "inv_iron_pickaxe": [
+      0
+     ],
+     "inv_wood_sword": [
+      0,
+      1
+     ],
+     "inv_stone_sword": [
+      0,
+      1
+     ],
+     "inv_iron_sword": [
+      0
+     ],
+     "intr_health": [
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "intr_food": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "intr_drink": [
+      -1,
+      0,
+      1
+     ],
+     "intr_energy": [
+      -1,
+      0,
+      1
+     ],
+     "front": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    },
+    "size": {
+     "trees": 10800,
+     "splits": 377699,
+     "leaves": 388499,
+     "nodes": 766198,
+     "tree_values": 1143897
+    },
+    "importance": {
+     "reward": [
+      [
+       "sleeping",
+       0.1365417151184175
+      ],
+      [
+       "inv:wood",
+       0.13402410000962728
+      ],
+      [
+       "light",
+       0.05594871022197223
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.05491850061524716
+      ],
+      [
+       "action:place_plant",
+       0.050681884283484156
+      ],
+      [
+       "intr:food",
+       0.04914434590205355
+      ],
+      [
+       "inv:sapling",
+       0.045166407245579854
+      ],
+      [
+       "action:do",
+       0.03754162866523423
+      ]
+     ],
+     "inv_wood": [
+      [
+       "action:do",
+       0.3127723290485699
+      ],
+      [
+       "action:place_table",
+       0.13219950533924266
+      ],
+      [
+       "inv:wood",
+       0.09953863954040125
+      ],
+      [
+       "action:make_wood_sword",
+       0.0630795658901088
+      ],
+      [
+       "dir:left",
+       0.04818187351208697
+      ],
+      [
+       "action:make_wood_pickaxe",
+       0.04050123381152169
+      ],
+      [
+       "cell(3,5):tree",
+       0.03843636832924422
+      ],
+      [
+       "cell(4,4):tree",
+       0.03813334987002575
+      ]
+     ],
+     "inv_stone": [
+      [
+       "inv:wood_pickaxe",
+       0.24481249903685853
+      ],
+      [
+       "action:do",
+       0.22489129992247828
+      ],
+      [
+       "inv:stone",
+       0.19863831497550055
+      ],
+      [
+       "action:up",
+       0.026320000771239076
+      ],
+      [
+       "dir:up",
+       0.023818288980474448
+      ],
+      [
+       "cell(2,4):grass",
+       0.023180100292858673
+      ],
+      [
+       "action:place_furnace",
+       0.022395372962331968
+      ],
+      [
+       "action:left",
+       0.01937906045859788
+      ]
+     ],
+     "inv_coal": [
+      [
+       "cell(2,4):path",
+       0.2166474094414145
+      ],
+      [
+       "cell(1,4):stone",
+       0.1807215890278074
+      ],
+      [
+       "cell(2,4):stone",
+       0.17108815982762487
+      ],
+      [
+       "cell(2,4):furnace",
+       0.12898016252653963
+      ],
+      [
+       "cell(2,4):grass",
+       0.06972063553758967
+      ],
+      [
+       "cell(2,4):coal",
+       0.06486173849998654
+      ],
+      [
+       "cell(3,3):stone",
+       0.03854752400616581
+      ],
+      [
+       "cell(0,5):iron",
+       0.023087278940209358
+      ]
+     ],
+     "inv_iron": [
+      [
+       "inv:stone_pickaxe",
+       0.18473632020349492
+      ],
+      [
+       "action:do",
+       0.1084279539452351
+      ],
+      [
+       "light",
+       0.07150203553351184
+      ],
+      [
+       "cell(3,4):grass",
+       0.07019673778092407
+      ],
+      [
+       "intr:drink",
+       0.05924562487001378
+      ],
+      [
+       "cell(4,4):iron",
+       0.037115240411947525
+      ],
+      [
+       "inv:wood",
+       0.033838237538332185
+      ],
+      [
+       "cell(3,4):path",
+       0.0316748936836943
+      ]
+     ],
+     "inv_sapling": [
+      [
+       "action:place_plant",
+       0.41482138750947306
+      ],
+      [
+       "action:do",
+       0.3103772823053618
+      ],
+      [
+       "inv:sapling",
+       0.031393998096731615
+      ],
+      [
+       "dir:left",
+       0.023651613620111887
+      ],
+      [
+       "sleeping",
+       0.01621687189549481
+      ],
+      [
+       "dir:up",
+       0.016201977677442234
+      ],
+      [
+       "dir:down",
+       0.014919367951907415
+      ],
+      [
+       "cell(2,4):grass",
+       0.01116339372984754
+      ]
+     ],
+     "inv_wood_pickaxe": [
+      [
+       "inv:wood",
+       0.19341834576190695
+      ],
+      [
+       "action:make_wood_pickaxe",
+       0.17868121563047093
+      ],
+      [
+       "cell(3,3):table",
+       0.122906974885259
+      ],
+      [
+       "cell(4,5):table",
+       0.10325464760998176
+      ],
+      [
+       "cell(4,3):table",
+       0.10041532621864373
+      ],
+      [
+       "cell(2,3):table",
+       0.09541081463013237
+      ],
+      [
+       "cell(2,4):table",
+       0.09083474483531352
+      ],
+      [
+       "cell(4,4):table",
+       0.06631734533973797
+      ]
+     ],
+     "inv_stone_pickaxe": [
+      [
+       "action:make_stone_pickaxe",
+       0.5812771821166564
+      ],
+      [
+       "inv:stone",
+       0.08769246437937224
+      ],
+      [
+       "inv:wood",
+       0.05914409276640662
+      ],
+      [
+       "cell(3,3):table",
+       0.04155389658840865
+      ],
+      [
+       "cell(4,3):table",
+       0.039735803253165315
+      ],
+      [
+       "cell(4,4):table",
+       0.03434684022013264
+      ],
+      [
+       "cell(3,5):table",
+       0.033186476769739744
+      ],
+      [
+       "cell(2,5):table",
+       0.023447138690408542
+      ]
+     ],
+     "inv_wood_sword": [
+      [
+       "inv:wood",
+       0.23222723076092217
+      ],
+      [
+       "action:make_wood_sword",
+       0.2192618252353819
+      ],
+      [
+       "cell(3,3):table",
+       0.1951851166685043
+      ],
+      [
+       "sleeping",
+       0.07849442324149916
+      ],
+      [
+       "cell(4,3):table",
+       0.06825262188497519
+      ],
+      [
+       "cell(2,5):table",
+       0.06493721630264425
+      ],
+      [
+       "cell(2,3):table",
+       0.062062036603509375
+      ],
+      [
+       "cell(4,5):table",
+       0.06008667608085028
+      ]
+     ],
+     "inv_stone_sword": [
+      [
+       "action:make_stone_sword",
+       0.7570005393810699
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.13831276132882092
+      ],
+      [
+       "inv:wood",
+       0.03594494527643998
+      ],
+      [
+       "cell(3,3):table",
+       0.015897955732698643
+      ],
+      [
+       "inv:stone",
+       0.011748167561178377
+      ],
+      [
+       "cell(2,5):table",
+       0.006350023698796659
+      ],
+      [
+       "cell(4,3):table",
+       0.005830655650058441
+      ],
+      [
+       "cell(2,3):table",
+       0.005599710444400339
+      ]
+     ],
+     "intr_health": [
+      [
+       "intr:health",
+       0.236168983484685
+      ],
+      [
+       "cell(3,3):mob_zombie",
+       0.06878173329876656
+      ],
+      [
+       "cell(4,4):mob_zombie",
+       0.0687482981850734
+      ],
+      [
+       "cell(3,5):mob_zombie",
+       0.06521918525651733
+      ],
+      [
+       "light",
+       0.06336140814326455
+      ],
+      [
+       "cell(2,4):mob_zombie",
+       0.060021159207097094
+      ],
+      [
+       "intr:food",
+       0.03996590159698429
+      ],
+      [
+       "sleeping",
+       0.03445438274801431
+      ]
+     ],
+     "intr_food": [
+      [
+       "light",
+       0.4135833381153653
+      ],
+      [
+       "intr:food",
+       0.2741815669786226
+      ],
+      [
+       "intr:energy",
+       0.1118056608482886
+      ],
+      [
+       "intr:drink",
+       0.048230614756428904
+      ],
+      [
+       "action:do",
+       0.018024003071255013
+      ],
+      [
+       "sleeping",
+       0.01118947113894089
+      ],
+      [
+       "cell(3,3):mob_cow",
+       0.006756532817524129
+      ],
+      [
+       "intr:health",
+       0.004475782801729821
+      ]
+     ],
+     "intr_drink": [
+      [
+       "light",
+       0.2668086790024502
+      ],
+      [
+       "intr:drink",
+       0.18058779278975717
+      ],
+      [
+       "action:do",
+       0.1470799648595403
+      ],
+      [
+       "intr:food",
+       0.1017778063990572
+      ],
+      [
+       "intr:energy",
+       0.06264943184721077
+      ],
+      [
+       "cell(3,4):sand",
+       0.03196043833303828
+      ],
+      [
+       "cell(3,3):water",
+       0.030264655574701003
+      ],
+      [
+       "cell(2,4):water",
+       0.023876946623756824
+      ]
+     ],
+     "intr_energy": [
+      [
+       "sleeping",
+       0.3189843334114515
+      ],
+      [
+       "light",
+       0.25554384445548456
+      ],
+      [
+       "intr:food",
+       0.12717364222843572
+      ],
+      [
+       "intr:energy",
+       0.10002312774351033
+      ],
+      [
+       "intr:drink",
+       0.03799636971503862
+      ],
+      [
+       "intr:health",
+       0.006441586500055275
+      ],
+      [
+       "action:sleep",
+       0.0028377227102935917
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.002637023553369086
+      ]
+     ],
+     "front": [
+      [
+       "cell(3,3):grass",
+       0.04644764200063616
+      ],
+      [
+       "action:left",
+       0.043863724741463085
+      ],
+      [
+       "action:up",
+       0.03727742418655316
+      ],
+      [
+       "cell(3,2):water",
+       0.036965797598413105
+      ],
+      [
+       "action:down",
+       0.029825970013337897
+      ],
+      [
+       "cell(1,4):water",
+       0.028374117938605087
+      ],
+      [
+       "sleeping",
+       0.026032272810982728
+      ],
+      [
+       "action:do",
+       0.02581514868239263
+      ]
+     ]
+    }
+   },
+   {
+    "fit_rows": 901120,
+    "scored_rollouts": [
+     220,
+     244
+    ],
+    "fit_seconds": 1529.6772511005402,
+    "predict_seconds": 20.654425859451294,
+    "git_commit": "0138316522a15d6bc4e1ee45533926ed7025994c",
+    "seconds_by_target": {
+     "reward": 27.067349433898926,
+     "inv_wood": 103.15048360824585,
+     "inv_stone": 83.2639811038971,
+     "inv_coal": 23.14172625541687,
+     "inv_iron": 15.84925365447998,
+     "inv_diamond": 0.0,
+     "inv_sapling": 81.0664210319519,
+     "inv_wood_pickaxe": 18.059255838394165,
+     "inv_stone_pickaxe": 26.559433460235596,
+     "inv_iron_pickaxe": 0.0,
+     "inv_wood_sword": 17.608789682388306,
+     "inv_stone_sword": 25.121585845947266,
+     "inv_iron_sword": 0.0,
+     "intr_health": 258.9997618198395,
+     "intr_food": 249.95107316970825,
+     "intr_drink": 80.60667300224304,
+     "intr_energy": 79.26948809623718,
+     "front": 434.5068600177765
+    },
+    "classes": {
+     "reward": null,
+     "inv_wood": [
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "inv_stone": [
+      -1,
+      0,
+      1
+     ],
+     "inv_coal": [
+      0,
+      1
+     ],
+     "inv_iron": [
+      0,
+      1
+     ],
+     "inv_diamond": [
+      0
+     ],
+     "inv_sapling": [
+      -1,
+      0,
+      1
+     ],
+     "inv_wood_pickaxe": [
+      0,
+      1
+     ],
+     "inv_stone_pickaxe": [
+      0,
+      1
+     ],
+     "inv_iron_pickaxe": [
+      0
+     ],
+     "inv_wood_sword": [
+      0,
+      1
+     ],
+     "inv_stone_sword": [
+      0,
+      1
+     ],
+     "inv_iron_sword": [
+      0
+     ],
+     "intr_health": [
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "intr_food": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "intr_drink": [
+      -1,
+      0,
+      1
+     ],
+     "intr_energy": [
+      -1,
+      0,
+      1
+     ],
+     "front": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+     ]
+    },
+    "size": {
+     "trees": 11000,
+     "splits": 396076,
+     "leaves": 407076,
+     "nodes": 803152,
+     "tree_values": 1199228
+    },
+    "importance": {
+     "reward": [
+      [
+       "inv:wood",
+       0.13508535550965634
+      ],
+      [
+       "sleeping",
+       0.1244553576996164
+      ],
+      [
+       "light",
+       0.055471272848739595
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.05213675850164445
+      ],
+      [
+       "action:place_plant",
+       0.04617520034936323
+      ],
+      [
+       "intr:food",
+       0.04546111428129054
+      ],
+      [
+       "inv:sapling",
+       0.04498538644148454
+      ],
+      [
+       "intr:drink",
+       0.04050811321667165
+      ]
+     ],
+     "inv_wood": [
+      [
+       "action:do",
+       0.3154723504285499
+      ],
+      [
+       "action:place_table",
+       0.13743716296568287
+      ],
+      [
+       "inv:wood",
+       0.08725765473019141
+      ],
+      [
+       "action:make_wood_sword",
+       0.06277717319797044
+      ],
+      [
+       "dir:left",
+       0.04510152686198562
+      ],
+      [
+       "action:make_wood_pickaxe",
+       0.04256352873058806
+      ],
+      [
+       "cell(4,4):tree",
+       0.03733044002989438
+      ],
+      [
+       "cell(3,5):tree",
+       0.03304450980931098
+      ]
+     ],
+     "inv_stone": [
+      [
+       "inv:wood_pickaxe",
+       0.22617548591037004
+      ],
+      [
+       "action:do",
+       0.2250262897379493
+      ],
+      [
+       "inv:stone",
+       0.19452371967333237
+      ],
+      [
+       "action:up",
+       0.02840957969378857
+      ],
+      [
+       "dir:up",
+       0.025592174790005615
+      ],
+      [
+       "cell(2,4):grass",
+       0.024135181985841997
+      ],
+      [
+       "action:left",
+       0.023634803827591918
+      ],
+      [
+       "action:down",
+       0.022171613843493306
+      ]
+     ],
+     "inv_coal": [
+      [
+       "cell(2,4):coal",
+       0.2438979501962064
+      ],
+      [
+       "dir:up",
+       0.20877082190472238
+      ],
+      [
+       "cell(1,4):stone",
+       0.15703000456058047
+      ],
+      [
+       "cell(3,3):stone",
+       0.12547773330994028
+      ],
+      [
+       "cell(0,5):iron",
+       0.08229471254992567
+      ],
+      [
+       "action:do",
+       0.06976007215235852
+      ],
+      [
+       "cell(3,3):path",
+       0.017842221599773434
+      ],
+      [
+       "cell(2,4):furnace",
+       0.016147577562999137
+      ]
+     ],
+     "inv_iron": [
+      [
+       "inv:stone_pickaxe",
+       0.22059365889743265
+      ],
+      [
+       "action:do",
+       0.10735030818584196
+      ],
+      [
+       "inv:stone",
+       0.08378703753537704
+      ],
+      [
+       "cell(4,4):iron",
+       0.07910540389554567
+      ],
+      [
+       "inv:wood_sword",
+       0.059006812893766414
+      ],
+      [
+       "cell(3,4):path",
+       0.03262154309924748
+      ],
+      [
+       "light",
+       0.03204142558540696
+      ],
+      [
+       "cell(2,4):stone",
+       0.02526350744518967
+      ]
+     ],
+     "inv_sapling": [
+      [
+       "action:place_plant",
+       0.4189712529857476
+      ],
+      [
+       "action:do",
+       0.3148007787982037
+      ],
+      [
+       "inv:sapling",
+       0.02948711045726398
+      ],
+      [
+       "dir:left",
+       0.024411584213844786
+      ],
+      [
+       "dir:up",
+       0.017726824490152147
+      ],
+      [
+       "dir:down",
+       0.015202622904365987
+      ],
+      [
+       "sleeping",
+       0.01439076841348451
+      ],
+      [
+       "cell(2,4):grass",
+       0.010380171682180205
+      ]
+     ],
+     "inv_wood_pickaxe": [
+      [
+       "inv:wood",
+       0.19938544075672146
+      ],
+      [
+       "action:make_wood_pickaxe",
+       0.18915485039280647
+      ],
+      [
+       "cell(3,3):table",
+       0.1272457724830013
+      ],
+      [
+       "cell(2,3):table",
+       0.10820481273179623
+      ],
+      [
+       "cell(4,5):table",
+       0.09249806874475551
+      ],
+      [
+       "cell(2,4):table",
+       0.08712761801316897
+      ],
+      [
+       "cell(4,3):table",
+       0.08640284947382473
+      ],
+      [
+       "cell(4,4):table",
+       0.06603998371055007
+      ]
+     ],
+     "inv_stone_pickaxe": [
+      [
+       "action:make_stone_pickaxe",
+       0.5320192394042526
+      ],
+      [
+       "inv:wood",
+       0.28461210104248214
+      ],
+      [
+       "action:sleep",
+       0.03646075992546779
+      ],
+      [
+       "action:right",
+       0.03158163045003864
+      ],
+      [
+       "action:make_wood_pickaxe",
+       0.030047041812631202
+      ],
+      [
+       "action:down",
+       0.027295725202925076
+      ],
+      [
+       "action:left",
+       0.019518877608681602
+      ],
+      [
+       "action:do",
+       0.018526307558448814
+      ]
+     ],
+     "inv_wood_sword": [
+      [
+       "inv:wood",
+       0.24153873635146716
+      ],
+      [
+       "action:make_wood_sword",
+       0.23002150614615013
+      ],
+      [
+       "cell(3,3):table",
+       0.18667081511336464
+      ],
+      [
+       "sleeping",
+       0.07859927269145696
+      ],
+      [
+       "cell(2,5):table",
+       0.07178883524286432
+      ],
+      [
+       "cell(4,3):table",
+       0.06613558955276189
+      ],
+      [
+       "cell(2,3):table",
+       0.059138968933461454
+      ],
+      [
+       "cell(4,5):table",
+       0.052688809794918516
+      ]
+     ],
+     "inv_stone_sword": [
+      [
+       "action:make_stone_sword",
+       0.6017374461202264
+      ],
+      [
+       "inv:wood",
+       0.39323604626140923
+      ],
+      [
+       "dir:left",
+       0.0007836818289675
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.0003999721010541163
+      ],
+      [
+       "action:do",
+       0.0003303417525403019
+      ],
+      [
+       "inv:stone",
+       0.0003142624560716164
+      ],
+      [
+       "action:left",
+       0.00030628405223627307
+      ],
+      [
+       "action:down",
+       0.00026583970799721736
+      ]
+     ],
+     "intr_health": [
+      [
+       "intr:health",
+       0.23016364954574897
+      ],
+      [
+       "cell(4,4):mob_zombie",
+       0.06996931014196638
+      ],
+      [
+       "cell(3,3):mob_zombie",
+       0.06714140493788841
+      ],
+      [
+       "light",
+       0.06449987578728268
+      ],
+      [
+       "cell(3,5):mob_zombie",
+       0.06434178151901959
+      ],
+      [
+       "cell(2,4):mob_zombie",
+       0.0604896149562713
+      ],
+      [
+       "intr:drink",
+       0.04727316232734536
+      ],
+      [
+       "sleeping",
+       0.03283303550693132
+      ]
+     ],
+     "intr_food": [
+      [
+       "light",
+       0.39528229051855934
+      ],
+      [
+       "intr:food",
+       0.2582523814152218
+      ],
+      [
+       "intr:energy",
+       0.12129765335693021
+      ],
+      [
+       "intr:drink",
+       0.056687756471134436
+      ],
+      [
+       "action:do",
+       0.025622454930583412
+      ],
+      [
+       "sleeping",
+       0.012512179601522865
+      ],
+      [
+       "cell(3,3):mob_cow",
+       0.010210589524383782
+      ],
+      [
+       "cell(4,4):mob_cow",
+       0.006494135462493812
+      ]
+     ],
+     "intr_drink": [
+      [
+       "light",
+       0.25947698125187746
+      ],
+      [
+       "intr:drink",
+       0.20252474961669326
+      ],
+      [
+       "action:do",
+       0.14812340135917534
+      ],
+      [
+       "intr:food",
+       0.07989681457013903
+      ],
+      [
+       "intr:energy",
+       0.06993045641986104
+      ],
+      [
+       "cell(3,4):sand",
+       0.033511239505422806
+      ],
+      [
+       "cell(3,3):water",
+       0.031334389714588025
+      ],
+      [
+       "cell(2,4):water",
+       0.024517092770117706
+      ]
+     ],
+     "intr_energy": [
+      [
+       "sleeping",
+       0.30800937499250347
+      ],
+      [
+       "light",
+       0.26987418757983994
+      ],
+      [
+       "intr:energy",
+       0.11233610873696277
+      ],
+      [
+       "intr:food",
+       0.10519047216181936
+      ],
+      [
+       "intr:drink",
+       0.04493994767638873
+      ],
+      [
+       "intr:health",
+       0.007448748583365137
+      ],
+      [
+       "inv:wood_pickaxe",
+       0.0029482785763447865
+      ],
+      [
+       "inv:wood",
+       0.002574197262433934
+      ]
+     ],
+     "front": [
+      [
+       "action:left",
+       0.04487669617952493
+      ],
+      [
+       "cell(3,3):grass",
+       0.04418796424882686
+      ],
+      [
+       "action:up",
+       0.03857062002459651
+      ],
+      [
+       "cell(3,2):water",
+       0.034405859300888665
+      ],
+      [
+       "action:down",
+       0.03244858755059192
+      ],
+      [
+       "action:do",
+       0.027658345926163803
+      ],
+      [
+       "cell(1,4):water",
+       0.026894064907522344
+      ],
+      [
+       "action:right",
+       0.025715440368925195
+      ]
+     ]
+    }
+   }
+  ],
+  "arm": "X0",
+  "tree_values": 1199228
+ },
+ "log_sha256": "9d69b0c41f22ca1474e347dad45735a473d7dfc1ca9cd013e2246da17f55a196",
+ "log_git_commit": "bf9165d1b36f319c7986fe031941dfa8dfbee1db"
+}
