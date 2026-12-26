@@ -2,8 +2,41 @@
 % --- 00_abstract
 % --- end 00_abstract
 % --- 01_question_rules
+\newcommand{\dpRulesCalibFactor}{0.9}
+\newcommand{\dpRulesParamLimit}{4.0M}
 % --- end 01_question_rules
 % --- 02_methods
+\newcommand{\dpMethEnvSteps}{999,424}
+\newcommand{\dpMethEpisodeLimit}{10,000}
+\newcommand{\dpMethEvalEpisodes}{256}
+\newcommand{\dpMethEnvs}{64}
+\newcommand{\dpMethRollout}{64}
+\newcommand{\dpMethEpochs}{4}
+\newcommand{\dpMethTruckEpochs}{3}
+\newcommand{\dpMethMinibatches}{8}
+\newcommand{\dpMethLearningRate}{0.001}
+\newcommand{\dpMethWarmupPct}{5}
+\newcommand{\dpMethGamma}{0.97}
+\newcommand{\dpMethLambda}{0.625}
+\newcommand{\dpMethClip}{0.2}
+\newcommand{\dpMethEntropy}{0.01}
+\newcommand{\dpMethValueCoef}{1}
+\newcommand{\dpMethGradClip}{0.5}
+\newcommand{\dpMethValueNorm}{0.99}
+\newcommand{\dpMethTpWeight}{1}
+\newcommand{\dpMethLpWeight}{1}
+\newcommand{\dpMethLpHorizon}{3}
+\newcommand{\dpMethTruckWidth}{128}
+\newcommand{\dpMethPlusParams}{1,012,884}
+\newcommand{\dpMethPlusDeployed}{879,763}
+\newcommand{\dpMethTpParams}{1,254,358}
+\newcommand{\dpMethTpDeployed}{879,763}
+\newcommand{\dpMethLpParams}{1,521,622}
+\newcommand{\dpMethLpDeployed}{879,763}
+\newcommand{\dpMethTruckParams}{484,117}
+\newcommand{\dpMethTruckDeployed}{283,410}
+\newcommand{\dpMethStepsPerEnv}{15,616}
+\newcommand{\dpMethUpdates}{244}
 % --- end 02_methods
 % --- 03_gates
 \newcommand{\dpGatesJGruRewardMean}{49.33}

@@ -1,3 +1,156 @@
 % Numbers: numbers/02_methods.json (rules: numbers/README.md)
+% The recipe values are read from the result files whose configuration block Z copies (docs/experiments/2026-12-26_phase1_final/README.md).
 \section{Methods}\label{sec:methods}
-\emph{Stub.}
+
+\subsection{Observation and learner}
+The symbolic observation has 1345 entries: a view of $7\times9$ cells with 21 channels each (17 for the type of block, 4 for creatures and arrows), and
+22 further values for the inventory, health, food, drink, energy, direction, light and sleep. There are 17 actions. An episode ends with the agent's
+death or after \dpMethEpisodeLimit{} steps.
+
+All arms are trained with proximal policy optimisation, PPO \citep{schulman2017ppo}, by the same code and scored by the same evaluator. In each update,
+\dpMethEnvs{} parallel environments run for \dpMethRollout{} steps, and the policy is then trained on these transitions. A run has \dpMethUpdates{}
+updates, which is \dpMethEnvSteps{} environment steps, just under the limit of one million. All arms have a recurrent memory, a gated recurrent unit,
+GRU \citep{cho2014gru}, and are trained on whole sequences of \dpMethRollout{} steps.
+
+\subsection{The five arms}\label{sec:arms}
+Block~Z contains five fixed arms (Table~\ref{tab:arms}). None is new, and nothing was tuned for this block.
+\begin{description}
+\item[GRU (Z0)] The first pure-RL baseline. A dense layer embeds the observation, a GRU of width 256 follows, and two small networks give the action probabilities
+  (actor) and the value estimate (critic). It keeps its own, older training recipe.
+\item[GRU+ (Z1)] The improved pure-RL baseline. It adds layer normalisation before the dense layers and lets actor and critic read the embedding
+  next to the GRU state. It uses the shared recipe below. This is the arm of gate G1.0.
+\item[GRU-TP (Z2)] GRU+ with the auxiliary task \emph{transition prediction}. This is the arm of gate G1.1.
+\item[GRU-TP + LP (Z3)] GRU-TP with a second auxiliary task, \emph{latent prediction}. This is the arm of gate G1.2.
+\item[Truck-TP (Z4)] \emph{Truck} is our Transformer policy (Section~\ref{sec:ideas}). Truck-TP adds transition prediction through a separate
+  head. It has no gate.
+\end{description}
+Each gate is read on its own arm only. If another arm does better, that passes no gate.
+
+\begin{table}[htbp]
+\centering
+\caption{The arms of block~Z. Parameter counts are read from earlier result files with the same configuration. The count of Z0 is not listed here because
+no such file is among the sources of this paper.}
+\label{tab:arms}
+\small
+\begin{tabular}{llllrr}
+\toprule
+Id & Name & Auxiliary tasks & Gate & Trained & Used to act \\
+\midrule
+Z0 & GRU & none & none & --- & --- \\
+Z1 & GRU+ & none & G1.0 & \dpMethPlusParams & \dpMethPlusDeployed \\
+Z2 & GRU-TP & transition & G1.1 & \dpMethTpParams & \dpMethTpDeployed \\
+Z3 & GRU-TP + LP & transition, latent & G1.2 & \dpMethLpParams & \dpMethLpDeployed \\
+Z4 & Truck-TP & transition & none & \dpMethTruckParams & \dpMethTruckDeployed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{How the arms were chosen.} GRU-TP was first planned as a baseline and became a gate candidate after one of its blocks had been seen. Truck-TP was
+added by amendment to test a hypothesis that came from earlier results. Later blocks on fresh seeds are free of this selection, but the choice of these two
+arms is not.
+
+\subsection{The shared recipe}
+Z1, Z2 and Z3 share all settings of Table~\ref{tab:recipe}; Z4 differs only in the number of epochs. The normalisation of value targets and
+advantages follows the reference baselines \citep{moon2023achievement,dedieu2025improving}.
+
+\begin{table}[htbp]
+\centering
+\caption{Training settings of Z1 to Z4, read from result files with the configurations that block~Z copies.}
+\label{tab:recipe}
+\begin{tabular}{ll}
+\toprule
+Setting & Value \\
+\midrule
+Parallel environments $\times$ steps per update & $\dpMethEnvs \times \dpMethRollout$ \\
+Epochs per update & \dpMethEpochs{} (Z4: \dpMethTruckEpochs) \\
+Minibatches per epoch & \dpMethMinibatches \\
+Optimiser & Adam, peak learning rate \dpMethLearningRate \\
+Learning-rate schedule & warm-up over \dpMethWarmupPct\,\% of the steps, linear decay to zero \\
+Discount $\gamma$, trace parameter $\lambda$ & \dpMethGamma, \dpMethLambda \\
+PPO clip range & \dpMethClip \\
+Entropy and value coefficients & \dpMethEntropy, \dpMethValueCoef \\
+Gradient-norm limit & \dpMethGradClip \\
+Value targets & standardised with running statistics, decay \dpMethValueNorm \\
+Advantages & standardised once per update \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Z0 differs in the learning rate, discount, trace parameter, coefficients, gradient limit and number of minibatches, and it has neither warm-up nor
+value normalisation. Its recipe is not untuned: it was the best of 16 settings of a small random search with two tuning seeds each. Z0 and Z1 differ in network
+\emph{and} recipe, so their difference does not show the effect of either.
+
+\subsection{The auxiliary tasks}
+Both tasks add a term to the training loss. They use only transitions that the agent has executed and that are already in the PPO batch, so they cost no extra
+environment steps. Their networks count as trained parameters but are not used to act.
+
+\paragraph{Transition prediction (TP).} Let $o_t$, $a_t$ and $r_t$ be the observation, action and reward at step $t$, and $D$ the size of the observation. From its internal features and the executed action, the network
+predicts the change of the observation and the reward:
+\begin{equation}
+L_{\mathrm{TP}} = 100\cdot\frac{1}{D}\bigl\lVert \widehat{\Delta o}_t-(o_{t+1}-o_t)\bigr\rVert^2+(\hat r_t-r_t)^2 .
+\end{equation}
+Steps that end an episode are left out, because the next observation then belongs to a new episode. The loss has weight \dpMethTpWeight{} in Z2, Z3 and Z4.
+
+\paragraph{Latent prediction (LP).} In the style of self-predictive representations \citep{schwarzer2021spr}, a small transition network starts from the
+features at step $t$ and is rolled forward along the executed actions. It predicts the policy's own features at the next \dpMethLpHorizon{} steps. The loss is
+the cosine distance to those features, averaged over the steps, with no gradient through the target. Paths across the end of an episode are left out.
+The weight is \dpMethLpWeight.
+
+\subsection{Which architecture ideas were tested}\label{sec:ideas}
+The project started from design documents for a decision model, of which two matter here. The \emph{fourth idea} is a Transformer \citep{vaswani2017attention} that receives the candidate actions
+as input tokens, models a transition as the state plus a learned effect of the chosen action, is trained with noise in its action history and plans
+with beam search. The \emph{fifth idea} adds a hierarchy: a macro level that chooses among groups of actions and a micro level that chooses the action.
+Phase~1 tested only parts of the fourth.
+
+\paragraph{Truck.} At each step, a Transformer with two layers of width 64 reads one token per visible cell, one for the 22 further values, one for the memory, one
+per candidate action, and a summary token. The summary token and the previous action feed a GRU of width \dpMethTruckWidth{}, which carries the memory to the next
+step. The logit of an action is the sum of a term from its own candidate token and a term from the memory and summary. This keeps
+the candidate-action tokens of the fourth idea.
+
+\paragraph{Transition prediction in Truck.} We tested two forms. In the first, the \emph{candidate token} of the executed action predicts the transition through one linear map.
+This is the learned form of the fourth idea's state update. In the second, a \emph{separate head} reads the memory and summary features and
+the action, as in GRU-TP. Truck-TP is the second form.
+
+\paragraph{Learned models as a source of data.} In Dyna \citep{sutton1991dyna}, a policy also trains on transitions imagined by a model. We trained GRU-TP in this
+way with learned one-step models of the observation and reward. In separate oracle arms the simulator itself served as the model; they show what a perfect model could give and are never gate evidence. A further study compared, offline, how well
+neural networks and boosted trees \citep{chen2016xgboost} predict the outcome of actions from logged transitions. Those predictors never influenced a
+policy (Section~\ref{sec:predictor}).
+
+\paragraph{Never tested in Phase~1.} No EP-A run contained
+\begin{itemize}
+\item the hierarchical macro and micro heads of the fifth idea,
+\item beam search or any other search when acting,
+\item an open-loop proposal, i.e.\ several actions fixed in advance and then checked, or
+\item noise in the action history during training.
+\end{itemize}
+The results say nothing for or against these parts.
+
+\subsection{Evaluation}
+After training, the final parameters play \dpMethEvalEpisodes{} fresh environments per seed. Actions are sampled from the policy, and only the first
+episode of each environment counts. The evaluation seeds differ from the training seeds. One known limit applies to all arms: the environment resets
+itself when an episode ends, so an achievement unlocked in the very step of death is not seen.
+
+Block~Z has training seeds 192--201 and evaluation seeds 574--583, one run per arm and seed.
+
+\subsection{Compute}
+Block~Z is registered for one platform: private Kaggle machines with two Tesla T4 GPUs, one run per GPU, with
+\texttt{jax==0.12.1} and \texttt{craftax==1.7.0}. Earlier blocks ran on T4 GPUs or on one RTX~3060~Ti, and those of Z1 to Z4 used Craftax \texttt{1.6.1}. We
+therefore show earlier blocks beside block~Z but never pool them with it. Running times hold for the platform on which they were measured.
+
+\subsection{Statistics and levels of evidence}\label{sec:methods-stats}
+The unit of analysis is the training seed. For $n$ seeds we report the mean and $\mathrm{SE}=\mathrm{SD}/\sqrt{n}$, where SD is the sample standard deviation
+(divisor $n-1$). When two arms ran on the same seeds, we take the difference per seed and report its mean and SE. Values are
+compared with thresholds before rounding. The gate rule (mean minus two SE) is a fixed decision rule, not a significance test, and we make no correction for
+the number of comparisons. Differences between the arms of block~Z are descriptive; no threshold was registered for them.
+
+Each table and figure of results names its level of evidence:
+\begin{description}
+\item[Gate block] ten seeds under EP-A, registered in advance and not used for tuning.
+\item[Tuning seeds] usually two to four seeds, used to choose or reject a configuration. Such results are not gate evidence, and the best of many tends to be too
+  high. With two seeds the SE says little more than how close the two values are.
+\item[Oracle upper-bound control] the simulator was used as a model during training. This is not a result of an agent.
+\end{description}
+
+\paragraph{Unequal tuning.} The arms did not receive equal effort, contrary to rule P9. Z2 and Z3 come from a line with about 30 screened configurations
+on four tuning seeds each. Z1 was not tuned again after that, and Z0 had 16 configurations on two seeds. A lead of Z2 or Z3 over Z0 or Z1 may
+therefore partly reflect tuning.
