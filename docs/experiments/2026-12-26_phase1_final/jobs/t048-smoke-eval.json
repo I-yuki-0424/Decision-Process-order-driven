@@ -1,0 +1,9 @@
+[
+ {
+  "name": "reeval__s7600",
+  "cmd": ["python", "scripts/eval_saved_params.py", "/kaggle/input/**/bundle.tar.gz", "/kaggle/input/**/*__params.pkl", "--results", "/kaggle/input", "--out", "-"],
+  "out": "reeval.json",
+  "sec": 400,
+  "env": {}
+ }
+]

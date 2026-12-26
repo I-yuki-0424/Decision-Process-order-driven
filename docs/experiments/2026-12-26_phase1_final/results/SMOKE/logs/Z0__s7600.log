@@ -1,0 +1,6 @@
+arm=gru256 backend=gpu updates=24 env_steps=98304 cfg=PPOConfig(total_steps=100000, num_envs=64, num_steps=64, epochs=4, minibatches=4, lr=0.001421148106976322, anneal_lr=True, gamma=0.995, lam=0.8, clip=0.2, ent=0.003, vf=0.5, max_grad_norm=1.0, value_norm=0.0, adv_norm='minibatch', warmup=0.0, remat=False, ent_final=-1.0, lr_sched='linear', lr_knee=0.25, lr_knee_frac=0.3, rew_small=1.0)
+provenance: commit=f0439b46 dirty=False code=ff7c16a56d0f packages={'jax': '0.12.1', 'jaxlib': '0.12.1', 'jax-cuda12-plugin': '0.12.1', 'flax': '0.12.12', 'optax': '0.2.9', 'craftax': '1.7.0', 'numpy': '2.5.5'} xla_flags=''
+  update 20/24 steps=81920 ep_return=3.84 episodes=27 ent=2.065 wm=0.000
+seed 7600: reward_pct=20.08 score_pct=3.31 len=167 censored=0 train=77s wall=161s
+saved params -> /tmp/results/params/Z0__s7600__params.pkl
+DONE reward_pct=20.08+-nan score_pct=3.31+-nan params_total=875538 deployed=809489
