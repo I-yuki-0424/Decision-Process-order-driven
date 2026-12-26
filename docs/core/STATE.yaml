@@ -1705,7 +1705,7 @@ tasks:
 
   - id: "TASK-20261226-047-offpolicy-recurrent-g12"
     created_at: "2026-12-26T00:00:00+09:00"
-    status: "in_progress"
+    status: "done"
     description: >
       Pursue G1.2 as a baseline gate with a model-free off-policy recurrent Q-learner (design (c) of REDESIGN_PROPOSAL.md), on Kaggle. Owner decision
       of 2026-12-26. The learner carries none of the architecture's own parts, and reports must say so.
@@ -1719,8 +1719,13 @@ tasks:
       Control C0 (GRU-TP, same seeds): 49.467 / 20.582; paired Q2 - C0 -13.033 +- 0.533 reward_pct, -12.637 +- 0.300 score_pct. Other means (reward_pct /
       score_pct): Q1 32.928/7.776, Q3 21.848/3.797, Q4 26.980/5.557, Q5 26.926/5.337, Q6 26.953/5.257, Q7 34.038/7.276, Q8 22.807/4.078. No configuration
       dropped, no failed run; 2.46 session hours for stage 1 against 2.53 projected. 2-seed contrasts are suggestive only (resets and the auxiliary help, U=128
-      no better than U=32). Stage 2 and the final block: not run; no job files written. Not ingested into MLflow. Baseline gate attempt: the learner carries
+      no better than U=32). Stage 2 and the final block: not run; no job files written. Baseline gate attempt: the learner carries
       none of the architecture's own parts, so this says nothing about the proposed architecture.
+      Closed 2026-12-26: report RESULTS.md (same directory), audit RELIABILITY.md (no violation that touches the result, no wrong result number). L0 deferred: the PC setting
+      allowed no GPU job for 180 min. Kaggle 2.75 session hours in total (smoke 0.29, stage 1 2.46). LFS copies: output/phase1/rq_t047/S1 (18 files). MLflow: 18 runs,
+      0 UNREGISTERED; six entries ingested earlier under wrong source keys were soft-deleted. scip impact (scip-neo4j index is of an older
+      branch, so read from the diff): new files plus one existing function with new behaviour, run_epa_mini.main (option --gate-id, default none; a script entry point); no locked symbol found.
+      Next step: the owner decides whether G1.2 is pursued further; no G1.2 run before that.
     blockers:
       - "Owner ruling: does GRU-TP's second-attempt pass close G1.1? Phase 1 cannot close without it"
       - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
