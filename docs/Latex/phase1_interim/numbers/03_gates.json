@@ -1,0 +1,46 @@
+{
+ "selections": {
+  "J_GRUTP": {"sources": "docs/experiments/2026-10-22_sample_efficiency/results/finalJ/G4TP1__s*.json", "arm": "gru256+ln+skip+tp1", "seeds": "172-181"},
+  "J_LP": {"sources": "docs/experiments/2026-10-22_sample_efficiency/results/finalJ/G_lp1__s*.json", "arm": "gru256+ln+skip+tp1+lp1k3", "where": {"config.rew_small": 1.0}, "seeds": "172-181"}
+ },
+ "macros": [
+  {"name": "dpGatesJGruRewardMean", "select": "J_GRUTP", "statistic": "mean", "field": "reward_pct", "format": ".2f"},
+  {"name": "dpGatesJGruRewardSe", "select": "J_GRUTP", "statistic": "se", "field": "reward_pct", "format": ".2f"},
+  {"name": "dpGatesJGruRewardLow", "select": "J_GRUTP", "statistic": "mean_minus_2se", "field": "reward_pct", "format": ".2f"},
+  {"name": "dpGatesJGruScoreMean", "select": "J_GRUTP", "statistic": "mean", "field": "score_pct", "format": ".2f"},
+  {"name": "dpGatesJGruScoreSe", "select": "J_GRUTP", "statistic": "se", "field": "score_pct", "format": ".2f"},
+  {"name": "dpGatesJGruScoreLow", "select": "J_GRUTP", "statistic": "mean_minus_2se", "field": "score_pct", "format": ".2f"},
+  {"name": "dpGatesJSeeds", "select": "J_GRUTP", "statistic": "seeds"},
+  {"name": "dpGatesJN", "select": "J_GRUTP", "statistic": "n"},
+  {"name": "dpGatesJGruParams", "select": "J_GRUTP", "statistic": "params"},
+  {"name": "dpGatesJGruWallMinutes", "select": "J_GRUTP", "statistic": "wall_time", "divide": 60, "format": ".1f"},
+  {"name": "dpGatesJLearningRate", "select": "J_GRUTP", "statistic": "value", "field": "config.lr", "format": "g"},
+  {"name": "dpGatesJLpRewardGain", "select": "J_LP", "select_b": "J_GRUTP", "statistic": "diff_paired_mean", "field": "reward_pct", "format": ".2f"},
+  {"name": "dpGatesJLpRewardGainSe", "select": "J_LP", "select_b": "J_GRUTP", "statistic": "diff_paired_se", "field": "reward_pct", "format": ".2f"},
+  {"name": "dpGatesJGruRewardGap", "derive": {"op": "sub", "args": ["dpRefMfrlBestReward", "dpGatesJGruRewardMean"]}, "format": ".2f"}
+ ],
+ "tables": [
+  {"name": "GatesBlockJ", "caption": "Block J against the reference values.", "label_head": "Arm",
+   "facts": {"protocol": "EP-A", "seeds": "172-181", "n": 10, "statistic": "mean, SE = sample SD / sqrt(n)", "evidence": "gate block"},
+   "columns": [
+    {"head": "Reward (\\%)", "statistic": "mean_se", "field": "reward_pct", "format": ".2f", "attr": "reward_pct"},
+    {"head": "Score (\\%)", "statistic": "mean_se", "field": "score_pct", "format": ".2f", "attr": "score_pct"},
+    {"head": "Parameters", "statistic": "params", "attr": "params"}
+   ],
+   "rows": [
+    {"label": "GRU-TP", "select": "J_GRUTP"},
+    {"label": "GRU-TP + LP", "select": "J_LP"},
+    {"label": "MFRL 4M, reimplemented", "ref": "MFRL_4M_reimpl"},
+    {"label": "MFRL best", "ref": "MFRL_best"}
+   ]}
+ ],
+ "figures": [
+  {"name": "GatesBlockJSeeds", "kind": "seed_points",
+   "facts": {"protocol": "EP-A", "seeds": "172-181", "n": 10, "statistic": "mean, SE = sample SD / sqrt(n)", "evidence": "gate block"},
+   "series": [{"label": "GRU-TP", "select": "J_GRUTP"}, {"label": "GRU-TP + LP", "select": "J_LP"}],
+   "panels": [
+    {"label": "Reward (%)", "field": "reward_pct", "references": [{"ref": "MFRL_4M_reimpl", "attr": "reward_pct"}, {"ref": "MFRL_best", "attr": "reward_pct"}]},
+    {"label": "Score (%)", "field": "score_pct", "references": [{"ref": "MFRL_4M_reimpl", "attr": "score_pct"}, {"ref": "MFRL_best", "attr": "score_pct"}]}
+   ]}
+ ]
+}

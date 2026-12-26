@@ -1,0 +1,56 @@
+% Interim paper of Phase 1. Build: make -C docs/Latex/phase1_interim   (rules for authors: numbers/README.md)
+% No result number is typed here or in sections/: every value is a macro of generated/numbers.tex.
+\documentclass[11pt]{article}
+\emergencystretch=3em
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{parskip}
+\usepackage[numbers]{natbib}
+\usepackage{hyperref}
+
+\newcommand{\srcpath}[1]{\texttt{\small #1}}
+\input{generated/numbers.tex}
+\ifdefined\pdftrailerid\pdftrailerid{phase1-interim}\fi
+
+% `make draft` defines \dpodDraft: the sources have not (all) passed the conformance check.
+\ifdefined\dpodDraft
+\AddToHook{shipout/background}{%
+  \put(0.5\paperwidth,-1.2cm){\makebox(0,0){\textcolor{red}{\sffamily\bfseries DRAFT: not all source files have passed the conformance check}}}%
+  \put(0.5\paperwidth,-0.5\paperheight){\makebox(0,0){\rotatebox{55}{\textcolor{black!8}{\sffamily\bfseries\resizebox{12cm}{!}{DRAFT}}}}}}
+\fi
+
+\title{Phase 1 interim report: step-by-step action selection on Craftax-Classic}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{\centering Drafted by AI agents from the committed result files; not yet reviewed by the author.}}
+\end{center}
+
+\input{sections/00_abstract}
+\input{sections/01_question_rules}
+\input{sections/02_methods}
+\input{sections/03_gates}
+\input{sections/04_why_not_g12}
+\input{sections/05_predictor}
+\input{sections/06_efficiency}
+\input{sections/07_architecture_parts}
+\input{sections/08_deviations}
+\input{sections/09_decision}
+
+\IfFileExists{refs.bib}{%
+  \bibliographystyle{plainnat}
+  \bibliography{refs}
+}{\section*{References}\emph{Stub: \texttt{refs.bib} is not written yet.}}
+
+\end{document}
