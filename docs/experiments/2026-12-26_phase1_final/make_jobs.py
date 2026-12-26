@@ -66,7 +66,9 @@ def runner_flags(path):
             kw = {k.arg: k.value for k in n.keywords}
             flag = ast.literal_eval(n.args[0])
             store = "action" in kw and ast.literal_eval(kw["action"]) == "store_true"
-            default = False if store else ast.literal_eval(kw["default"]) if "default" in kw else None
+            # a computed default (run_predictor_trees.py) is not a literal; only run_epa_mini.py's defaults are read
+            literal = "default" in kw and not isinstance(kw["default"], ast.Call)
+            default = False if store else ast.literal_eval(kw["default"]) if literal else None
             flags[flag] = (flag.lstrip("-").replace("-", "_"), getattr(kw.get("type"), "id", None), default, store)
     return flags
 
