@@ -276,4 +276,10 @@ norm, mean of the largest Q, policy entropy. Arms go into `MODEL_REGISTRY.yaml` 
 
 ## Amendments
 
-(none)
+### A1, 2026-12-26, before the first smoke run: two more smoke runs and a size probe
+
+* **Added to the smoke kernel:** Q2 (U = 32, resets and auxiliary on, reset after collection 12) and Q5 (U = 8, no resets) on seed 7590, 98,304 env steps each. Reason: the speed of all three ratio levels must
+  be measured, and Q1 alone covers only U = 128. For these two, "pass" asks for `reward_pct` above the uniform-random policy and finite values. The rule of section 7 for Q1 on three seeds is unchanged.
+* **Added:** `scripts/adhoc/probe_rq_fullsize.py`, which fills the full 999,424-step buffer with uniformly random actions and measures memory, seconds per phase of each level and the refresh sweep. It evaluates nothing.
+* **The cap of 9 smoke runs stays.** Round 1 uses 5, so rounds 2 and 3 together may use 4.
+* Progress is logged after every collection (`--log-every 1`), to separate compilation from steady state. No setting of the learner changes.
