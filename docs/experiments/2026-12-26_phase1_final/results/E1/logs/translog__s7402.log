@@ -1,0 +1,15 @@
+backend=gpu updates=244 commit=f0439b46 log=/kaggle/working/translog/s7402
+  update 20/244 t=98s ep_return=4.24
+  update 40/244 t=124s ep_return=3.34
+  update 60/244 t=150s ep_return=4.66
+  update 80/244 t=176s ep_return=5.68
+  update 100/244 t=202s ep_return=5.94
+  update 120/244 t=228s ep_return=7.00
+  update 140/244 t=254s ep_return=7.60
+  update 160/244 t=281s ep_return=8.10
+  update 180/244 t=307s ep_return=8.27
+  update 200/244 t=334s ep_return=9.26
+  update 220/244 t=360s ep_return=9.48
+  update 240/244 t=386s ep_return=10.46
+saved params -> /tmp/results/params/translog__s7402__params.pkl
+DONE policy reward_pct=49.43 score_pct=17.94 train=403s log_bytes=278841088

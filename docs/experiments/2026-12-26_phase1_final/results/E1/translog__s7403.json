@@ -1,0 +1,386 @@
+{
+ "phase": 1,
+ "gate_id": null,
+ "protocol": "diag-translog",
+ "role": "diag",
+ "arm": "gru256+ln+skip+tp1+translog_diag",
+ "arm_key": "ppo_gru",
+ "arm_kwargs": {
+  "ln": true,
+  "skip": true,
+  "tp_coef": 1.0
+ },
+ "config": {
+  "total_steps": 999424,
+  "num_envs": 64,
+  "num_steps": 64,
+  "epochs": 4,
+  "minibatches": 8,
+  "lr": 0.001,
+  "anneal_lr": true,
+  "gamma": 0.97,
+  "lam": 0.625,
+  "clip": 0.2,
+  "ent": 0.01,
+  "vf": 1.0,
+  "max_grad_norm": 0.5,
+  "value_norm": 0.99,
+  "adv_norm": "batch",
+  "warmup": 0.05,
+  "remat": false,
+  "ent_final": -1.0,
+  "lr_sched": "linear",
+  "lr_knee": 0.25,
+  "lr_knee_frac": 0.3,
+  "rew_small": 1.0
+ },
+ "git_commit": "f0439b46a28c2aebad04be1b21a9e7914990edf2",
+ "evaluator": "masked_achievements (post 2026-09-29 auto-reset fix)",
+ "observation": "symbolic_1345",
+ "episode_limit": 10000,
+ "env_steps_total": 999424,
+ "env_steps_auxiliary": 0,
+ "seeds": [
+  7403
+ ],
+ "per_seed": [
+  {
+   "seed": 7403,
+   "test_seed": 7403,
+   "reward_pct": 48.739341735839844,
+   "score_pct": 18.61593169545069,
+   "eval_episodes": 256,
+   "eval_censored": 0,
+   "eval_mean_length": 245.16796875,
+   "achievement_rates_pct": [
+    99.21875,
+    97.265625,
+    71.875,
+    96.484375,
+    61.328125,
+    80.46875,
+    76.953125,
+    95.703125,
+    66.015625,
+    67.578125,
+    60.9375,
+    0.0,
+    2.34375,
+    29.6875,
+    0.78125,
+    83.59375,
+    61.328125,
+    19.921875,
+    0.78125,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "train_curve_return": [
+    2.608116865158081,
+    4.136923313140869,
+    4.949427604675293,
+    5.882007122039795,
+    7.138935089111328,
+    7.576190948486328,
+    8.176063537597656,
+    8.745022773742676,
+    9.177830696105957,
+    9.993977546691895
+   ],
+   "train_diag": {
+    "entropy": [
+     2.352407455444336,
+     1.6829370260238647,
+     1.6565148830413818,
+     1.5359798669815063,
+     1.4322706460952759,
+     1.37777841091156,
+     1.226873755455017,
+     1.1122121810913086,
+     1.0142966508865356,
+     0.9130377769470215
+    ],
+    "value_loss": [
+     0.1591009944677353,
+     0.1574898213148117,
+     0.07433469593524933,
+     0.05719662085175514,
+     0.05134059861302376,
+     0.0450788252055645,
+     0.04163959249854088,
+     0.038544002920389175,
+     0.03706839680671692,
+     0.03642362728714943
+    ],
+    "approx_kl": [
+     0.024530939757823944,
+     0.04711000621318817,
+     0.06435451656579971,
+     0.06217566132545471,
+     0.05885651335120201,
+     0.05373223125934601,
+     0.04222726821899414,
+     0.0321282297372818,
+     0.017689594998955727,
+     0.005033330991864204
+    ],
+    "clip_frac": [
+     0.28968507051467896,
+     0.37205809354782104,
+     0.40729737281799316,
+     0.37497803568840027,
+     0.3415374755859375,
+     0.31831613183021545,
+     0.2681681215763092,
+     0.22775523364543915,
+     0.15883128345012665,
+     0.05410512164235115
+    ],
+    "grad_norm": [
+     2.809906244277954,
+     2.1963765621185303,
+     1.6474294662475586,
+     1.3019239902496338,
+     1.26170015335083,
+     1.159911036491394,
+     1.1002393960952759,
+     1.125319004058838,
+     1.1302915811538696,
+     1.2092463970184326
+    ]
+   },
+   "train_seconds": 406.72065138816833
+  }
+ ],
+ "reward_pct_mean": 48.739341735839844,
+ "reward_pct_se": NaN,
+ "score_pct_mean": 18.61593169545069,
+ "score_pct_se": NaN,
+ "params_total": 1254358,
+ "params_deployed": 879763,
+ "tuning_budget": "none: C0 recipe unchanged",
+ "policy": "sampled, first episode of each eval env, final params",
+ "evaluator_commit": "733a08606a8ef8ecf46e9396a2222e13a5d423da",
+ "provenance": {
+  "git_commit": "f0439b46a28c2aebad04be1b21a9e7914990edf2",
+  "git_dirty": false,
+  "evaluator_commit": "733a08606a8ef8ecf46e9396a2222e13a5d423da",
+  "code_sha256": "59c71787b8ddb07f0d5e7eb34b81e9b31faf81f2c17cfbdc55a68488d4edc6d4",
+  "python": "3.12.3",
+  "packages": {
+   "jax": "0.12.1",
+   "jaxlib": "0.12.1",
+   "jax-cuda12-plugin": "0.12.1",
+   "flax": "0.12.12",
+   "optax": "0.2.9",
+   "craftax": "1.7.0",
+   "numpy": "2.5.5"
+  },
+  "backend": "gpu",
+  "device": "Tesla T4",
+  "xla_flags": ""
+ },
+ "schema_version": 2,
+ "seed_convention": "legacy",
+ "gate_eligible": false,
+ "translog": {
+  "path": "/kaggle/working/translog_s7403.tar",
+  "lane": "kaggle:t048-e1log",
+  "device": "Tesla T4",
+  "manifest_sha256": "9cdd89dca52e60b93d73ed0bd5bc03dcba1baf605798e2c735277a138146ef63",
+  "manifest": {
+   "format": "epa_translog_v2",
+   "axes": [
+    "update",
+    "t",
+    "env"
+   ],
+   "n_updates": 244,
+   "num_steps": 64,
+   "num_envs": 64,
+   "arrays": {
+    "obs_block": {
+     "shape": [
+      244,
+      64,
+      64,
+      63
+     ],
+     "dtype": "uint8",
+     "bytes": 62963840,
+     "sha256": "48e19accb359cf4f39ab87ed748948bdbaffd76b13bf3829eadb26940e4c7702"
+    },
+    "obs_mob": {
+     "shape": [
+      244,
+      64,
+      64,
+      32
+     ],
+     "dtype": "uint8",
+     "bytes": 31981696,
+     "sha256": "4a0fc4091a5e0ac3dd89f63e9bcf28128bbb3e7c93969eeeb49f7f2379de35bd"
+    },
+    "obs_inv": {
+     "shape": [
+      244,
+      64,
+      64,
+      12
+     ],
+     "dtype": "uint8",
+     "bytes": 11993216,
+     "sha256": "7bdb386e697f6dd13cb5d738be3de6c5423ffa6c45ee431527437d3d73f74266"
+    },
+    "obs_intr": {
+     "shape": [
+      244,
+      64,
+      64,
+      4
+     ],
+     "dtype": "uint8",
+     "bytes": 3997824,
+     "sha256": "963d875e1bcb7baa6de0be074a42f1a447325a680e76dc1fda3391b88178a3e1"
+    },
+    "obs_tail": {
+     "shape": [
+      244,
+      64,
+      64,
+      6
+     ],
+     "dtype": "float32",
+     "bytes": 23986304,
+     "sha256": "674a9aa39757d518b93fe54f2233bc42548e98af838880481f1052ea61721e15"
+    },
+    "nobs_block": {
+     "shape": [
+      244,
+      64,
+      64,
+      63
+     ],
+     "dtype": "uint8",
+     "bytes": 62963840,
+     "sha256": "d3b8740486d3951ba2dade6094d2a6a0b955185b38aa61af7557d34edd6e6ace"
+    },
+    "nobs_mob": {
+     "shape": [
+      244,
+      64,
+      64,
+      32
+     ],
+     "dtype": "uint8",
+     "bytes": 31981696,
+     "sha256": "f5297f803e21874764f8d99e96d3935c0c6c6879e8698968e81af0616a05ede1"
+    },
+    "nobs_inv": {
+     "shape": [
+      244,
+      64,
+      64,
+      12
+     ],
+     "dtype": "uint8",
+     "bytes": 11993216,
+     "sha256": "0b1c6b301747627f0ff667a600671fdc635eb77ed3a04f0f07fe06f1d987a04e"
+    },
+    "nobs_intr": {
+     "shape": [
+      244,
+      64,
+      64,
+      4
+     ],
+     "dtype": "uint8",
+     "bytes": 3997824,
+     "sha256": "4c8ac650ece337e8f7fc1a63f14ad6033c8ac99149c48f2daf7e8c1391590b2f"
+    },
+    "nobs_tail": {
+     "shape": [
+      244,
+      64,
+      64,
+      6
+     ],
+     "dtype": "float32",
+     "bytes": 23986304,
+     "sha256": "0ed6494449cdb7ee1acf9df1982085f9d1ff379042fca1994f9b556cb6a5ff47"
+    },
+    "act": {
+     "shape": [
+      244,
+      64,
+      64
+     ],
+     "dtype": "uint8",
+     "bytes": 999552,
+     "sha256": "b1cc4977654db38d1c55f1f51364197954a1ac1cf82c18da08a7d09d4231ba56"
+    },
+    "rew": {
+     "shape": [
+      244,
+      64,
+      64
+     ],
+     "dtype": "float32",
+     "bytes": 3997824,
+     "sha256": "3029a7ef2d6cf6721bea9cb501c84378a1f4d96e32540e7b15ae58ccfc6f9b93"
+    },
+    "done": {
+     "shape": [
+      244,
+      64,
+      64
+     ],
+     "dtype": "bool",
+     "bytes": 999552,
+     "sha256": "e201684044caeb3139ddef9b153dfe8e5d08e280153a91d0cd16ed64645fd894"
+    },
+    "measure_only_ach": {
+     "shape": [
+      244,
+      64,
+      64,
+      3
+     ],
+     "dtype": "uint8",
+     "bytes": 2998400,
+     "sha256": "8847b913d441a9e35c9b72d6d7a53b2c54cb398df1e11c1d6c0114f4c406dbe4",
+     "note": "measurement only, never a model input"
+    }
+   },
+   "count_values": {
+    "0": 0.0,
+    "1": 0.0999755859375,
+    "2": 0.199951171875,
+    "3": 0.2998046875,
+    "4": 0.39990234375,
+    "5": 0.5,
+    "6": 0.599609375,
+    "7": 0.69970703125,
+    "8": 0.7998046875,
+    "9": 0.89990234375
+   },
+   "seed": 7403,
+   "arm": "gru256+ln+skip+tp1",
+   "env_steps_total": 999424,
+   "git_commit": "f0439b46a28c2aebad04be1b21a9e7914990edf2",
+   "git_dirty": false,
+   "code_sha256": "59c71787b8ddb07f0d5e7eb34b81e9b31faf81f2c17cfbdc55a68488d4edc6d4",
+   "packages": {
+    "jax": "0.12.1",
+    "jaxlib": "0.12.1",
+    "jax-cuda12-plugin": "0.12.1",
+    "flax": "0.12.12",
+    "optax": "0.2.9",
+    "craftax": "1.7.0",
+    "numpy": "2.5.5"
+   }
+  },
+  "tar_member_dir": "s7403"
+ }
+}
