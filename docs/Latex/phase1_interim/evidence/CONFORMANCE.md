@@ -44,7 +44,13 @@ that no later ruling, rerun or correction has closed.
 
 For the runs of TASK-048 the script also checks: the commit is on `origin/main` and contains the pre-registration (reruns: amendment 1), and that text is unchanged; the job file at that commit gives exactly the stored
 settings; the settings equal the source file (block Z) or the original file (reruns); the kernel recorded the same commit and one attempt with exit code 0; compared runs have one code hash, block Z also one commit;
-each parameter file matches `SHA256SUMS` and is on the remote; seeds 192-201 / 574-583 occur in no other result file.
+each parameter file matches `SHA256SUMS` and is on the remote; seeds 192-201 / 574-583 occur in no other result file, except the
+ordered reproduction reruns `results/REPRO/<run>/REPRO__<arm>__s<seed>.json` (see the note).
+
+**Note of 2026-12-27: this check was relaxed after it had failed.** The table was made before the reruns Z1, Z2 and Z3 on seed 192 ([REPRODUCTION.md](REPRODUCTION.md)) were in the repository. With them the script reported 9 mismatches: item 4 for all
+nine rows that use block Z. The owner had ordered these reruns to test the reproduction script; they are not results. The script now accepts a file only if its path has the form above, the original in `results/Z/` exists,
+all top-level fields except `per_seed` and the means and SE of the two metrics are equal (so also config and commit), the train and evaluation seeds are equal, and neither a row of this file nor `MANIFEST.csv` covers it. Any other file with a
+block Z seed still fails, also inside `results/REPRO/`. No verdict in the tables changed.
 
 ## Block Z, recomputed
 

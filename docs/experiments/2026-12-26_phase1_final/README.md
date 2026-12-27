@@ -266,3 +266,14 @@ These are all entries of RERUN_LIST.md except X0 and X1 on seeds 7400-7401, whic
 * Jobs are ordered by seed, so a kernel that is cut short leaves complete seeds first.
 
 **Files.** `jobs/t048-r1.json`, `jobs/t048-r2.json`, now also written by `make_jobs.py` without options. Results go to `results/RERUN/` under the names of the old files (`C0__s7100.json`, ...); the old files are not touched.
+
+### Amendment 2 (2026-12-27, written after the reruns): three reproduction reruns on a block Z seed
+
+**This amendment was not registered in advance.** It records runs that had already finished.
+
+* **What ran.** Z1, Z2 and Z3 were trained again on train seed 192, evaluation seed 574, from the same commit `f9158af4` with the same settings, after block Z had finished. Files:
+  `results/REPRO/repro-f9158af-1227-004747/REPRO__Z{1,2,3}__s192.json`. Values: [REPRODUCTION.md](../../Latex/phase1_interim/evidence/REPRODUCTION.md).
+* **Who ordered them.** The owner: the reproduction script was to be verified on one seed each of Z1, Z2 and Z3, and the difference to the original run reported.
+* **Single use.** Apart from these three reruns, seeds 192-201 / 574-583 were used once, as section 1 says. Nothing was selected and nothing was replaced: block Z and its gates are read on the original 50 runs only. A rerun is not a result and counts as no seed.
+* **The stored files are unchanged and still say** protocol `EP-A`, role `final`, a `gate_id` and `gate_eligible: true`, because the recorded command was repeated. Only the file name and the directory mark them as reruns. They must not be read as gate runs.
+* **The conformance check** `scripts/paper/check_conformance.py` failed on these files and was then changed to accept genuine reruns only. The conditions are in [CONFORMANCE.md](../../Latex/phase1_interim/evidence/CONFORMANCE.md).

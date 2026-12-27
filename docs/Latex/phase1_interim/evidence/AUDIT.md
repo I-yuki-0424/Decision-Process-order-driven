@@ -131,6 +131,8 @@ All sections were read against the result files and reports. Findings F2, F3, F4
 - **Runs:** 50 of 50 from `f9158af4`, one code hash, clean tree, Tesla T4, craftax 1.7.0, 999,424 steps, evaluation seed = training seed + 382.
 - **Configuration:** 50 of 50 equal the registered ones.
 - **Seeds:** no other readable result under `docs/experiments` uses 192-201 or 574-583.
+  - *Correction, 2026-12-27 (not by the auditor):* three files do: the reproduction reruns of Z1, Z2 and Z3 on seed 192 / 574, `results/REPRO/repro-f9158af-1227-004747/REPRO__Z{1,2,3}__s192.json`. They ran after block Z, are not
+    results and replace nothing ([REPRODUCTION.md](REPRODUCTION.md), [CONFORMANCE.md](CONFORMANCE.md)).
 - **Re-evaluation of the saved parameters:** the stored values equal the training-time values in 50 of 50 (reward, score, episode length, 22 rates). The evaluation itself was not repeated.
 
 ### 4. Conformance
