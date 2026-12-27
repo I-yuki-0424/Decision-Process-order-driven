@@ -1,3 +1,79 @@
 % Numbers: numbers/07_architecture_parts.json (rules: numbers/README.md)
+% Parts list: docs/DECISIONS/ADR-001, docs/JP-ideas (4th and 5th idea); Truck: docs/experiments/2026-10-08_phase1_push/RESULTS.md
 \section{Parts of the architecture}\label{sec:parts}
-\emph{Stub.}
+This project exists to test an architecture of its own (Section~\ref{sec:ideas}). \textbf{Phase~1 gives no evidence that any part of it improves an agent.} The gains
+of Phase~1 come from a recurrent baseline and a generic auxiliary task, and most parts of the architecture were never run under EP-A. Table~\ref{tab:parts} goes through them.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Parts of the architecture and what Phase~1 measured. ``Nothing measured'' means that no EP-A run contained the part. The values, with protocol, seeds, $n$, mean, SE and evidence level,
+are in the tables and the text that the last column names.}
+\label{tab:parts}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+\toprule
+Part & Measured in Phase~1 & Where \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Fourth idea}} \\
+Candidate-action tokens & Always as one element of Truck; no audited result isolates their effect & Section~\ref{sec:parts-truck} \\
+Transition prediction through the candidate token & Run, but not audited; no result quoted & Section~\ref{sec:parts-truck} \\
+Truck with transition prediction through a separate head & Values only, no fair comparison; large spread between seeds & Tables~\ref{tab:PartsBlockZ}, \ref{tab:PartsTruckBlocks} \\
+Precondition or validity model & Only offline, as success prediction in E1; never inside an agent & Section~\ref{sec:predictor} \\
+Channel-independent encoder & Nothing measured & --- \\
+Noise in the action history & Nothing measured & --- \\
+Beam search & Nothing measured & --- \\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Fifth idea}} \\
+Macro and micro heads & Nothing measured & --- \\
+Local attention and compressed history & Nothing measured & --- \\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Planned for the next phases}} \\
+Open-loop proposal and verification & Nothing measured & --- \\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Generic methods, not parts of the architecture}} \\
+Transition prediction on the GRU & Gain over the same GRU without it & Section~\ref{sec:parts-tp} \\
+Learned world model for imagination & Loss against the control; closed for Phase~1 & Section~\ref{sec:parts-model} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Truck, the Transformer policy}\label{sec:parts-truck}
+Truck is the only agent of Phase~1 that contains a part of the architecture, the candidate-action tokens. Block~Z contains one form of it, Truck-TP (Z4).
+
+\input{generated/tables/PartsBlockZ}
+
+\textbf{Truck cannot be compared fairly with the GRU arms.} It had more tuning than they had: 56 against 20 tuning runs in one study and 165 against 30 in the study before. Rule P9 asks for
+equal effort. We therefore show the values of Table~\ref{tab:PartsBlockZ} side by side and draw no conclusion in either direction, neither from the scores nor from the smaller
+number of parameters.
+
+What can be said concerns Truck alone: \textbf{its result depends strongly on the seed.} In block~Z its reward runs from \dpPartTruckMin{} to \dpPartTruckMax\,\%.
+Table~\ref{tab:PartsTruckBlocks} lists all its blocks. The bound of gate G1.1 (\dpRefMfrlReimplReward\,\% reward, \texttt{MFRL\_4M\_reimpl}, Table~1 of \citet{dedieu2025improving}, measured with
+the image observation) is exceeded by the mean minus two SE in blocks F and H only. Block I, the one registered as a G1.1 attempt, missed it, and so does block~Z, where Truck had no gate.
+
+\input{generated/tables/PartsTruckBlocks}
+
+\paragraph{Where the transition is predicted.} The fourth idea predicts the next state from the chosen action's own token. The project trained this form as well as the separate head, next to Truck
+without the auxiliary task, and then kept the separate head. That choice was post hoc: the separate head was added to test an explanation for what had been seen in an earlier block. The runs of
+Truck without the auxiliary task, with the prediction through the token, and without candidate tokens did not go through our conformance audit, so we quote no result from them.
+The gap hides no success: the project's own reports claim no benefit from the candidate tokens, neither as input nor as the place of the prediction.
+
+\subsection{Transition prediction on the GRU}\label{sec:parts-tp}
+Z2 differs from Z1 only by the auxiliary task. On the ten seeds of block~Z (EP-A, gate block, paired by seed) it gains \dpPartTpRewardGain{} points of reward and \dpPartTpScoreGain{} points of
+score (mean $\pm$ SE). Three earlier blocks on T4 GPUs (seeds 92--111 and 152--161, $n=30$, also paired) show \dpPartTpEarlyRewardGain{} and \dpPartTpEarlyScoreGain. No threshold was
+registered for this difference, and the baseline was not tuned again after the auxiliary task was chosen (Section~\ref{sec:methods-stats}).
+
+\textbf{This is not evidence for the architecture.} Predicting the next observation is a common auxiliary task in reinforcement learning. Here it is attached to a plain GRU, its head is not used
+to act, and the agent has no candidate tokens, search or hierarchy. The fourth idea also predicts transitions, but in order to plan with them, which was not tested.
+
+\subsection{Learned world model for imagination}\label{sec:parts-model}
+Four variants of a learned one-step model supplied GRU-TP with imagined transitions. All four have a lower mean reward than the same-seed control. The differences are \dpPartModelALoss{} points (first
+version of the model), \dpPartModelBLoss{} (second version), \dpPartModelCLoss{} (second version, shorter imagined paths) and \dpPartModelDLoss{} (second version, also reading the memory of the GRU) (EP-A-tuning, seeds
+7100--7103, $n=4$, paired mean $\pm$ SE; evidence level: tuning seeds). A later rule, fixed in advance, closed this route for Phase~1. The predictors W2 and X1 of
+Section~\ref{sec:predictor} were never used in this way. The result therefore concerns the models that we tried, not learned models in general.
+
+\subsection{Precondition or validity model}
+The fourth idea includes a head that judges whether an action is possible. No agent of Phase~1 had one. The nearest measurement is E1, where success is read from the predicted next state.
+It shows that success can mostly be predicted one step ahead for frequent events and not for iron or stone tools. Whether this helps an agent is open.
+
+\subsection{What follows}
+For the macro and micro heads, beam search, and open-loop proposal with verification, Phase~1 is silent: it neither supports nor refutes them. A test needs an agent that contains
+the part, the same agent without it, equal tuning for both, and fresh seeds.

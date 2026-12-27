@@ -1,3 +1,106 @@
 % Numbers: numbers/05_predictor.json (rules: numbers/README.md)
+% Source: docs/experiments/2026-12-26_phase1_final/RESULTS_E1.md
 \section{Predictor comparison}\label{sec:predictor}
-\emph{Stub.}
+Training or planning with a model needs a predictor: what happens to the inventory, the health values, the cell in front and the reward if the agent takes this action now?
+Study E1 compares five predictors on this question. It is an offline diagnostic on recorded data. No predictor chose an action or trained a policy, so nothing in this section is a
+result of an agent.
+
+\subsection{Setup}
+For each of four seeds, one GRU-TP training run stored all its \dpMethEnvSteps{} transitions. All predictors read the same log of a seed, in time order, and a transition is scored only by a
+model that has not yet trained on it. The registered score covers the last \dpPredSteps{} transitions of each log.
+\begin{description}
+\item[W0] A neural network that predicts one step ahead from the current observation, the action and a small episode memory. This is the third version of the project's one-step model.
+\item[W1] The same network with 8 times as many training steps and a replay buffer 4 times as large. It has only two seeds.
+\item[W2] A small Transformer. Each step is split into tokens (one per visible cell, one per inventory item, and so on). Tokens of one step see each other, and each step sees only
+  itself and the steps before it, 16 in all (``block-causal''). It is trained as much as W1.
+\item[X0] Gradient-boosted decision trees \citep{chen2016xgboost} on the raw observation and the action, refitted ten times as the log grows.
+\item[X1] The same trees with added features: what is in the cell in front of the agent, how many cells of each kind are in view, and an \emph{episode latch}, a set of
+  flags that stay on once an inventory item or health value has risen or fallen, or an action has changed the inventory, in this episode. The project owner ruled after the first
+  results that these features are general enough for rule P5.
+\end{description}
+Each arm has one fixed setting, and none was tuned.
+
+\paragraph{Metrics and lines.} The lines were fixed before the first result and apply to the mean over seeds.
+\begin{itemize}
+\item \emph{Accuracy}, at least 0.95: the share of attempts (crafting, placing, collecting, drinking) whose success or failure is predicted correctly, pooled over all types. Only
+  actions whose outcome is not random count.
+\item \emph{Success recall}, at least 0.95: the share of the successful attempts that are predicted as successes. We added this line to the owner's three, because a predictor that always
+  says ``fails'' can look accurate.
+\item \emph{Reward error}, at most 0.30: the squared error of the predicted reward, divided by the error of always predicting zero.
+\item \emph{Exact state}, at least 0.80: the share of steps in which all 16 inventory and health values are right.
+\end{itemize}
+An arm that meets all four lines is called \emph{sufficient}.
+
+\subsection{Result}
+\input{generated/tables/PredictorArms}
+
+\textbf{W2 and X1 are sufficient; W0 and X0 are not} (Table~\ref{tab:PredictorArms}). W0 misses every line. X0 misses only the reward line (\dpPredXzeroReward). X1 has the lowest
+reward error (\dpPredXoneReward), followed by W2 (\dpPredWtwoReward). W1 also misses every line, so on its two seeds more training alone did not make the one-step network
+sufficient.
+
+Two limits belong to this verdict. First, two of the four seeds were known when the other two were registered. The new pair alone gives the same verdicts, but it is only two seeds.
+Second, the margin of W2 on the reward line is small: its worst seed has \dpPredWtwoRewardWorst. Between 200 and 300 thousand transitions, about where training on imagined data would have
+started, its reward error is \dpPredWtwoRewardEarly, above the line. That reading is exploratory and was not registered.
+
+\subsection{What the pooled score hides}
+The pooled scores are dominated by frequent, easy events. The four logs contain \dpPredPooledSuccesses{} successful attempts in the scored range, and only \dpPredIronSuccesses{} of them
+(\dpPredIronShare\,\%) collect iron. A predictor can miss all of these and still pass every line. Table~\ref{tab:PredictorRare} therefore shows recall for single event types; no line
+was registered for them.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Rare events: number of successes in the scored range, and the share of them that each arm predicts (recall, \%). ``--'': no success in that log, so no recall. Protocol
+diag-predictor-ab; training seeds 7400--7403; $n=4$ seeds per arm, for iron $n=3$; mean and SE (sample SD$/\sqrt{n}$) over the seeds with a success, each seed weighted equally; evidence
+level: tuning seeds (offline diagnostic).}
+\label{tab:PredictorRare}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & 7400 & 7401 & 7402 & 7403 & Mean $\pm$ SE \\
+\midrule
+Collect iron: successes & \dpPredIronSuccessesA & \dpPredIronSuccessesB & \dpPredIronSuccessesC & \dpPredIronSuccessesD & \dpPredIronSuccesses{} in total \\
+\quad recall of W0 & \dpPredIronWzeroA & \dpPredIronWzeroB & -- & \dpPredIronWzeroD & \dpPredIronWzeroMean \\
+\quad recall of W2 & \dpPredIronWtwoA & \dpPredIronWtwoB & -- & \dpPredIronWtwoD & \dpPredIronWtwoMean \\
+\quad recall of X0 & \dpPredIronXzeroA & \dpPredIronXzeroB & -- & \dpPredIronXzeroD & \dpPredIronXzeroMean \\
+\quad recall of X1 & \dpPredIronXoneA & \dpPredIronXoneB & -- & \dpPredIronXoneD & \dpPredIronXoneMean \\
+\addlinespace
+Make stone pickaxe: successes & \dpPredPickStoneSuccessesA & \dpPredPickStoneSuccessesB & \dpPredPickStoneSuccessesC & \dpPredPickStoneSuccessesD & \dpPredPickStoneSuccesses{} in total \\
+\quad recall of W0 & \dpPredPickStoneWzeroA & \dpPredPickStoneWzeroB & \dpPredPickStoneWzeroC & \dpPredPickStoneWzeroD & \dpPredPickStoneWzeroMean \\
+\quad recall of W2 & \dpPredPickStoneWtwoA & \dpPredPickStoneWtwoB & \dpPredPickStoneWtwoC & \dpPredPickStoneWtwoD & \dpPredPickStoneWtwoMean \\
+\quad recall of X0 & \dpPredPickStoneXzeroA & \dpPredPickStoneXzeroB & \dpPredPickStoneXzeroC & \dpPredPickStoneXzeroD & \dpPredPickStoneXzeroMean \\
+\quad recall of X1 & \dpPredPickStoneXoneA & \dpPredPickStoneXoneB & \dpPredPickStoneXoneC & \dpPredPickStoneXoneD & \dpPredPickStoneXoneMean \\
+\addlinespace
+Make stone sword: successes & \dpPredSwordStoneSuccessesA & \dpPredSwordStoneSuccessesB & \dpPredSwordStoneSuccessesC & \dpPredSwordStoneSuccessesD & \dpPredSwordStoneSuccesses{} in total \\
+\quad recall of W0 & \dpPredSwordStoneWzeroA & \dpPredSwordStoneWzeroB & \dpPredSwordStoneWzeroC & \dpPredSwordStoneWzeroD & \dpPredSwordStoneWzeroMean \\
+\quad recall of W2 & \dpPredSwordStoneWtwoA & \dpPredSwordStoneWtwoB & \dpPredSwordStoneWtwoC & \dpPredSwordStoneWtwoD & \dpPredSwordStoneWtwoMean \\
+\quad recall of X0 & \dpPredSwordStoneXzeroA & \dpPredSwordStoneXzeroB & \dpPredSwordStoneXzeroC & \dpPredSwordStoneXzeroD & \dpPredSwordStoneXzeroMean \\
+\quad recall of X1 & \dpPredSwordStoneXoneA & \dpPredSwordStoneXoneB & \dpPredSwordStoneXoneC & \dpPredSwordStoneXoneD & \dpPredSwordStoneXoneMean \\
+\addlinespace
+Collect coal: successes & \dpPredCoalSuccessesA & \dpPredCoalSuccessesB & \dpPredCoalSuccessesC & \dpPredCoalSuccessesD & \dpPredCoalSuccesses{} in total \\
+\quad recall of W0 & \dpPredCoalWzeroA & \dpPredCoalWzeroB & \dpPredCoalWzeroC & \dpPredCoalWzeroD & \dpPredCoalWzeroMean \\
+\quad recall of W2 & \dpPredCoalWtwoA & \dpPredCoalWtwoB & \dpPredCoalWtwoC & \dpPredCoalWtwoD & \dpPredCoalWtwoMean \\
+\quad recall of X0 & \dpPredCoalXzeroA & \dpPredCoalXzeroB & \dpPredCoalXzeroC & \dpPredCoalXzeroD & \dpPredCoalXzeroMean \\
+\quad recall of X1 & \dpPredCoalXoneA & \dpPredCoalXoneB & \dpPredCoalXoneC & \dpPredCoalXoneD & \dpPredCoalXoneMean \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Iron is almost always missed.} The best single value is \dpPredIronXoneB\,\% (X1, seed 7401), and the same arm finds none on seed 7403. With \dpPredIronSuccesses{}
+  successes the arms cannot be ranked.
+\item \textbf{Stone tools are unreliable in every arm.} W2 has the highest mean recall for both, but it varies from \dpPredPickStoneWtwoC\,\% to \dpPredPickStoneWtwoB\,\% for the pickaxe, and
+  no arm finds any of the \dpPredSwordStoneSuccessesD{} stone swords of seed 7403.
+\item \textbf{Coal is learned} by W2, X0 and X1, although it is also rare.
+\item \textbf{Iron tools and diamond never succeed in the scored logs}: \dpPredPickIronSuccesses{} successes in \dpPredPickIronAttempts{} attempts at the iron pickaxe,
+  \dpPredSwordIronSuccesses{} in \dpPredSwordIronAttempts{} at the iron sword and \dpPredDiamondSuccesses{} in \dpPredDiamondAttempts{} at the diamond. Nothing is known about predicting them.
+\end{itemize}
+These rare steps are the ones that a better agent would have to master. ``Sufficient'' means that the registered lines are met, not that the predictor knows the
+rules of the game.
+
+\subsection{What E1 does not show}
+\begin{itemize}
+\item \textbf{Use in imagination or planning.} All scores are for actions that the logging policy chose itself. A planner would ask about other actions.
+\item \textbf{Accuracy over several steps.} Every prediction is one step ahead from a real observation. How errors grow when a model runs on its own output was not measured here.
+\item \textbf{Which part of W2 matters.} It differs from W1 in the tokens, the 16 steps of context and the way the reward is read out. No run separates them.
+\item \textbf{Which part of X1 matters.} The features of the view and the episode latch were added together.
+\item \textbf{Trees against networks in general.} The trees are refitted on all earlier data, the networks train on a limited buffer, and each arm has one untuned setting.
+\end{itemize}

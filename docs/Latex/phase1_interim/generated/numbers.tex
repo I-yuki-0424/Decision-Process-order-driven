@@ -59,10 +59,138 @@
 % --- 04_why_not_g12
 % --- end 04_why_not_g12
 % --- 05_predictor
+\newcommand{\dpPredSteps}{299,008}
+\newcommand{\dpPredWtwoRewardWorst}{0.275}
+\newcommand{\dpPredXoneReward}{0.174}
+\newcommand{\dpPredWtwoReward}{0.254}
+\newcommand{\dpPredXzeroReward}{0.385}
+\newcommand{\dpPredWtwoRewardEarly}{0.325 $\pm$ 0.008}
+\newcommand{\dpPredAlwaysFails}{41.0}
+\newcommand{\dpPredPooledSuccesses}{163,491}
+\newcommand{\dpPredIronAttempts}{1,264}
+\newcommand{\dpPredIronSuccesses}{53}
+\newcommand{\dpPredIronSuccessesA}{17}
+\newcommand{\dpPredIronSuccessesB}{24}
+\newcommand{\dpPredIronSuccessesC}{0}
+\newcommand{\dpPredIronSuccessesD}{12}
+\newcommand{\dpPredIronWzeroA}{5.9}
+\newcommand{\dpPredIronWzeroB}{0.0}
+\newcommand{\dpPredIronWzeroD}{0.0}
+\newcommand{\dpPredIronWzeroMean}{2.0 $\pm$ 2.0}
+\newcommand{\dpPredIronWtwoA}{0.0}
+\newcommand{\dpPredIronWtwoB}{4.2}
+\newcommand{\dpPredIronWtwoD}{8.3}
+\newcommand{\dpPredIronWtwoMean}{4.2 $\pm$ 2.4}
+\newcommand{\dpPredIronXzeroA}{0.0}
+\newcommand{\dpPredIronXzeroB}{4.2}
+\newcommand{\dpPredIronXzeroD}{0.0}
+\newcommand{\dpPredIronXzeroMean}{1.4 $\pm$ 1.4}
+\newcommand{\dpPredIronXoneA}{5.9}
+\newcommand{\dpPredIronXoneB}{20.8}
+\newcommand{\dpPredIronXoneD}{0.0}
+\newcommand{\dpPredIronXoneMean}{8.9 $\pm$ 6.2}
+\newcommand{\dpPredPickStoneAttempts}{21,591}
+\newcommand{\dpPredPickStoneSuccesses}{1,303}
+\newcommand{\dpPredPickStoneSuccessesA}{341}
+\newcommand{\dpPredPickStoneSuccessesB}{618}
+\newcommand{\dpPredPickStoneSuccessesC}{29}
+\newcommand{\dpPredPickStoneSuccessesD}{315}
+\newcommand{\dpPredPickStoneWzeroA}{10.9}
+\newcommand{\dpPredPickStoneWzeroB}{29.4}
+\newcommand{\dpPredPickStoneWzeroC}{3.4}
+\newcommand{\dpPredPickStoneWzeroD}{4.8}
+\newcommand{\dpPredPickStoneWzeroMean}{12.1 $\pm$ 6.0}
+\newcommand{\dpPredPickStoneWtwoA}{80.1}
+\newcommand{\dpPredPickStoneWtwoB}{87.4}
+\newcommand{\dpPredPickStoneWtwoC}{44.8}
+\newcommand{\dpPredPickStoneWtwoD}{70.2}
+\newcommand{\dpPredPickStoneWtwoMean}{70.6 $\pm$ 9.3}
+\newcommand{\dpPredPickStoneXzeroA}{22.9}
+\newcommand{\dpPredPickStoneXzeroB}{6.8}
+\newcommand{\dpPredPickStoneXzeroC}{3.4}
+\newcommand{\dpPredPickStoneXzeroD}{59.7}
+\newcommand{\dpPredPickStoneXzeroMean}{23.2 $\pm$ 12.9}
+\newcommand{\dpPredPickStoneXoneA}{27.9}
+\newcommand{\dpPredPickStoneXoneB}{42.9}
+\newcommand{\dpPredPickStoneXoneC}{10.3}
+\newcommand{\dpPredPickStoneXoneD}{45.4}
+\newcommand{\dpPredPickStoneXoneMean}{31.6 $\pm$ 8.1}
+\newcommand{\dpPredSwordStoneAttempts}{10,588}
+\newcommand{\dpPredSwordStoneSuccesses}{477}
+\newcommand{\dpPredSwordStoneSuccessesA}{276}
+\newcommand{\dpPredSwordStoneSuccessesB}{47}
+\newcommand{\dpPredSwordStoneSuccessesC}{148}
+\newcommand{\dpPredSwordStoneSuccessesD}{6}
+\newcommand{\dpPredSwordStoneWzeroA}{14.5}
+\newcommand{\dpPredSwordStoneWzeroB}{0.0}
+\newcommand{\dpPredSwordStoneWzeroC}{8.8}
+\newcommand{\dpPredSwordStoneWzeroD}{0.0}
+\newcommand{\dpPredSwordStoneWzeroMean}{5.8 $\pm$ 3.6}
+\newcommand{\dpPredSwordStoneWtwoA}{79.0}
+\newcommand{\dpPredSwordStoneWtwoB}{53.2}
+\newcommand{\dpPredSwordStoneWtwoC}{43.2}
+\newcommand{\dpPredSwordStoneWtwoD}{0.0}
+\newcommand{\dpPredSwordStoneWtwoMean}{43.9 $\pm$ 16.4}
+\newcommand{\dpPredSwordStoneXzeroA}{44.2}
+\newcommand{\dpPredSwordStoneXzeroB}{8.5}
+\newcommand{\dpPredSwordStoneXzeroC}{20.3}
+\newcommand{\dpPredSwordStoneXzeroD}{0.0}
+\newcommand{\dpPredSwordStoneXzeroMean}{18.2 $\pm$ 9.6}
+\newcommand{\dpPredSwordStoneXoneA}{41.7}
+\newcommand{\dpPredSwordStoneXoneB}{19.1}
+\newcommand{\dpPredSwordStoneXoneC}{37.2}
+\newcommand{\dpPredSwordStoneXoneD}{0.0}
+\newcommand{\dpPredSwordStoneXoneMean}{24.5 $\pm$ 9.5}
+\newcommand{\dpPredCoalAttempts}{2,509}
+\newcommand{\dpPredCoalSuccesses}{1,173}
+\newcommand{\dpPredCoalSuccessesA}{377}
+\newcommand{\dpPredCoalSuccessesB}{330}
+\newcommand{\dpPredCoalSuccessesC}{261}
+\newcommand{\dpPredCoalSuccessesD}{205}
+\newcommand{\dpPredCoalWzeroA}{6.6}
+\newcommand{\dpPredCoalWzeroB}{5.8}
+\newcommand{\dpPredCoalWzeroC}{3.4}
+\newcommand{\dpPredCoalWzeroD}{2.0}
+\newcommand{\dpPredCoalWzeroMean}{4.4 $\pm$ 1.1}
+\newcommand{\dpPredCoalWtwoA}{95.0}
+\newcommand{\dpPredCoalWtwoB}{92.7}
+\newcommand{\dpPredCoalWtwoC}{85.4}
+\newcommand{\dpPredCoalWtwoD}{92.2}
+\newcommand{\dpPredCoalWtwoMean}{91.3 $\pm$ 2.1}
+\newcommand{\dpPredCoalXzeroA}{94.2}
+\newcommand{\dpPredCoalXzeroB}{93.3}
+\newcommand{\dpPredCoalXzeroC}{97.3}
+\newcommand{\dpPredCoalXzeroD}{89.3}
+\newcommand{\dpPredCoalXzeroMean}{93.5 $\pm$ 1.7}
+\newcommand{\dpPredCoalXoneA}{97.1}
+\newcommand{\dpPredCoalXoneB}{96.7}
+\newcommand{\dpPredCoalXoneC}{96.2}
+\newcommand{\dpPredCoalXoneD}{100.0}
+\newcommand{\dpPredCoalXoneMean}{97.5 $\pm$ 0.9}
+\newcommand{\dpPredIronShare}{0.03}
+\newcommand{\dpPredPickIronAttempts}{4,114}
+\newcommand{\dpPredPickIronSuccesses}{0}
+\newcommand{\dpPredSwordIronAttempts}{2,118}
+\newcommand{\dpPredSwordIronSuccesses}{0}
+\newcommand{\dpPredDiamondAttempts}{130}
+\newcommand{\dpPredDiamondSuccesses}{0}
+\newcommand{\dpFactsPredictorArms}{Protocol diag-predictor-ab; training seeds 7400--7403; $n = 2, 4$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: tuning seeds.}
 % --- end 05_predictor
 % --- 06_efficiency
 % --- end 06_efficiency
 % --- 07_architecture_parts
+\newcommand{\dpPartTpRewardGain}{2.16 $\pm$ 0.54}
+\newcommand{\dpPartTpEarlyRewardGain}{3.01 $\pm$ 0.37}
+\newcommand{\dpPartTpScoreGain}{1.90 $\pm$ 0.81}
+\newcommand{\dpPartTpEarlyScoreGain}{2.70 $\pm$ 0.38}
+\newcommand{\dpPartTruckMin}{36.65}
+\newcommand{\dpPartTruckMax}{54.31}
+\newcommand{\dpPartModelALoss}{\ensuremath{-}7.71 $\pm$ 2.22}
+\newcommand{\dpPartModelBLoss}{\ensuremath{-}6.46 $\pm$ 0.98}
+\newcommand{\dpPartModelCLoss}{\ensuremath{-}5.51 $\pm$ 1.24}
+\newcommand{\dpPartModelDLoss}{\ensuremath{-}7.88 $\pm$ 1.03}
+\newcommand{\dpFactsPartsBlockZ}{Protocol EP-A; training seeds 192--201; $n = 10$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: gate block.}
+\newcommand{\dpFactsPartsTruckBlocks}{Protocol EP-A; training seeds 102--111, 132--171, 192--201; $n = 10$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: gate block.}
 % --- end 07_architecture_parts
 % --- 08_deviations
 % --- end 08_deviations

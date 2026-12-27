@@ -120,6 +120,11 @@ def dig(obj, path):
 
 # ---------------------------------------------------------------- sources
 
+def tree_size(result):
+    """Size record of a tree-ensemble predictor (E1 arms X0 and X1), else None."""
+    return (result.get("predictor") or {}).get("size_last_refit")
+
+
 class Selection:
     """The per-seed rows of one arm: `files`, `seeds`, `rows` (seed -> per_seed row), `head` (first file)."""
 
@@ -157,6 +162,8 @@ class Selection:
             if self.head is None:
                 self.head = r
             for k in UNIFORM:
+                if k == "params_total" and tree_size(r) and tree_size(self.head):
+                    continue             # fitted trees: the size follows the data of the seed, not the configuration
                 if r[k] != self.head[k]:
                     raise SpecError(f"selection {name}: {path} differs from {self.files[0]} in `{k}`; narrow it with `where`")
             self.files.append(path)
