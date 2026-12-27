@@ -184,3 +184,24 @@ Made in a scratch copy. The three planted errors asked for were all rejected; th
 - **The build image.** The build used the image already on this machine. Building it from the `Dockerfile` was not tested.
 - **The other 82 pass rows and the 40 fail rows** of `CONFORMANCE.md` were not recomputed one by one. Their result files are covered by the manifest checks of point 5 where they pass.
 - **Unrecorded runs.** Runs that were never committed cannot be seen from the repository.
+
+## Resolution
+
+TASK-048 d2, 2026-12-27; added after the audit, by an agent that is not the auditor. The text above is unchanged. **11 of 11 findings are fixed, none is open.** No result file was changed, no run was needed, and no gate
+verdict or main claim moved. The commit is on the branch `t048/audit-fixes` ("TASK-048 d2: fix the 11 audit findings ..."; a rebase may give it another hash).
+
+| Finding | Action | Commit |
+|---|---|---|
+| F1 | Fixed. Section 6 says that Table 1 of the cited paper reports training times on other hardware and that they cannot be compared with ours. No time is quoted, no ratio formed. Checked against arXiv HTML v3 | `469612e` |
+| F2 | Fixed. Section 7.1, its table and Section 8.3 say that the project's report found prediction through the candidate token worse than Truck without the task, that the runs are unaudited and that no value is quoted. The 20 files were not audited | `469612e` |
+| F3 | Fixed. Section 8.1 names the earlier claim that Truck beats the tuned GRU baseline and says that it does not count (P9) and is no longer upheld | `469612e` |
+| F4 | Fixed. The lead sentence of the paragraph in Section 4.8 is now about the gain over the control; the open lane question is named there with a pointer to Section 8 | `469612e` |
+| F5 | Fixed. All five parameter counts of Table 2 are read from the block Z files, Z0 included; the wrong sentence is gone. The four old counts did not change | `469612e` |
+| F6 | Fixed. (a) `check_numbers.py` binds a macro name to its selection and arm, and a label Z0 to Z4 to that arm; the planted swap of the audit is now a test and is rejected. (b) Integers and number words before "percent", "points" or "seeds" are rejected unless `allow.json` lists the phrase for the file. What still passes (baseline of a difference, other nouns, a listed phrase used again) is stated in `numbers/README.md` | `469612e` |
+| F7 | Fixed. Section 4.1 says "the best of four settings" and that this choice alone can explain part of the drop | `469612e` |
+| F8 | Fixed. Moon et al. are cited for the value targets only, Dedieu et al. for both | `469612e` |
+| F9 | Fixed. Section 2 says that the screen started from Z2 and selected Z3, and points to Section 8.1 for the tuning of Z4 | `469612e` |
+| F10 | Fixed. Both entries are removed from `refs.bib` and `BIBLIOGRAPHY.md` | `469612e` |
+| F11 | Fixed. One paragraph on CRLF line ends in the introduction of `CONFORMANCE.md` | `469612e` |
+
+`L0.md` was compared with Section 8.4 again: both say that the check was not run and that the difference is unresolved, so nothing was changed there.
