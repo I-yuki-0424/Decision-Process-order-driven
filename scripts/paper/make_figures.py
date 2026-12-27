@@ -89,7 +89,26 @@ def achievements(data):
     return fig
 
 
+def why_scaling(data):
+    """Section 4: reward against env steps, one arm at four budgets; the budget is read from the label (500k, 1M)."""
+    panel, unit = data["panels"][0], {"k": 1e-3, "M": 1.0}
+    x = [float(s["label"][:-1]) * unit[s["label"][-1]] for s in panel["series"]]
+    fig, ax = plt.subplots(figsize=(4.6, 2.7))
+    for xi, s in zip(x, panel["series"]):
+        ax.plot([xi * 0.95] * len(s["values"]), s["values"], "o", ms=4.5, mfc=SERIES[0], mec="white", mew=0.8, alpha=0.75)
+    ax.errorbar(x, [s["mean"] for s in panel["series"]], yerr=[2 * s["se"] for s in panel["series"]], fmt="-D", ms=4, color=INK,
+                lw=1.2, elinewidth=1.4, capsize=2.5)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(x, [s["label"] for s in panel["series"]])
+    ax.set_xlabel("Environment steps")
+    ax.set_ylabel(panel["label"])
+    ax.grid(axis="y")
+    ax.tick_params(length=0)
+    return fig
+
+
 KINDS = {"seed_points": seed_points, "curve": curve, "achievements": achievements}
+OWN = {"WhyScaling": why_scaling}        # figures with a drawing of their own, by name
 
 
 def main():
@@ -100,7 +119,7 @@ def main():
     plt.rcParams["figure.constrained_layout.use"] = True
     for path in sorted((PAPER / "generated" / "figdata").glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
-        fig = KINDS[data["kind"]](data)
+        fig = OWN.get(data["name"], KINDS[data["kind"]])(data)
         names.add(data["name"] + ".pdf")
         fig.savefig(out / f"{data['name']}.pdf", bbox_inches="tight", pad_inches=0.03,
                     metadata={"CreationDate": EPOCH, "ModDate": EPOCH, "Creator": None, "Producer": None})

@@ -1,3 +1,241 @@
 % Numbers: numbers/04_why_not_g12.json (rules: numbers/README.md)
+% The lines fixed in advance (2 or 3 points, 54) are design constants of the pre-registrations, not results; they are written
+% without decimals. Sources: README.md of the experiments of TASK-026, 027, 028, 041, 043, 044, 046, 047.
 \section{Why G1.2 was not reached}\label{sec:whynot}
-\emph{Stub.}
+
+G1.2 asks for mean $-$ 2\,SE above \dpRefMfrlBestReward{} reward and \dpRefMfrlBestScore{} score, the values of
+\texttt{MFRL\_best} (Table~1 of \citet{dedieu2025improving}, measured on image observations; ours are symbolic). The score was
+within reach, the reward was not: in block Z the G1.2 arm has a reward of $\dpWhyAZLpMean \pm \dpWhyAZLpSe$, so mean $-$ 2\,SE is
+\dpWhyAZLpLow{}. This section goes through the seven routes that were tried. \autoref{tab:WhyOverview} lists them all.
+
+Four points hold throughout.
+\begin{itemize}
+\item Every arm is compared with GRU-TP, the control, trained on the same seeds and the same compute lane. The experiments ran on
+  different hardware and versions of the environment, so differences from two of them are not compared as if they were one.
+\item Reward and score are percentages; differences are in points, given as mean $\pm$ SE over paired seeds.
+\item Apart from the two gate blocks, all runs use tuning seeds. They can close a route, but they cannot pass a gate.
+\item Arms that take data from the simulator are \emph{oracle upper-bound controls}. They show what an update could gain from perfect
+  data. They are never results of the method and never count toward a gate.
+\end{itemize}
+
+\newcommand{\whyrow}[4]{\quad #1 & #2 & #3 & #4 \\}
+\newcommand{\whyhead}[2]{\addlinespace[2pt]\multicolumn{4}{@{}l}{\textbf{#1} #2}\\}
+\begin{table}[p]
+\centering\footnotesize
+\caption{All routes against their own control: arm minus GRU-TP, paired by seed, in points. Mean $\pm$ SE (sample SD$/\sqrt{n}$).
+Evidence level: T = tuning seeds, G = gate block, O = oracle upper-bound control. Protocol: \texttt{EP-A} for G, \texttt{EP-A-tuning} for T
+(at \dpWhyBStepsHalf{}M steps \texttt{EP-A-mini}; T* = \texttt{diag-data-scaling}, a diagnostic over the EP-A budget), and
+\texttt{oracle-upper-bound}, \texttt{oracle-diag-factorial}, \texttt{oracle-diag-ratio} or \texttt{oracle-diag-gate} for O.
+Rows under different headings come from different experiments and must not be compared with each other. With $n = 2$ the SE only says how close the two seeds are.}
+\label{tab:WhyOverview}
+\begin{tabular}{@{}lrrc@{}}
+\toprule
+Arm & Reward & Score & Evidence \\
+\midrule
+\whyhead{(a) Capacity and tuning}{}
+\whyrow{width 512 instead of 256; seeds \dpWhySeedsAScreen{}, $n=\dpWhyNAScreen$}{\dpWhyTabAWideReward}{\dpWhyTabAWideScore}{T}
+\whyrow{latent prediction, tuning; seeds \dpWhySeedsATune{}, $n=\dpWhyNATune$}{\dpWhyTabATuneLpReward}{\dpWhyTabATuneLpScore}{T}
+\whyrow{latent prediction, block J; seeds \dpWhySeedsAJ{}, $n=\dpWhyNAJ$}{\dpWhyTabAJLpReward}{\dpWhyTabAJLpScore}{G}
+\whyrow{latent prediction, block Z; seeds \dpWhySeedsAZ{}, $n=\dpWhyNAZ$}{\dpWhyTabAZLpReward}{\dpWhyTabAZLpScore}{G}
+\whyhead{(b) More environment steps,}{against \dpWhyBStepsOne{}M; seeds \dpWhySeedsB{}, $n=\dpWhyNB$}
+\whyrow{\dpWhyBStepsHalf{}M steps}{\dpWhyTabBHalfReward}{\dpWhyTabBHalfScore}{T}
+\whyrow{\dpWhyBStepsTwo{}M steps}{\dpWhyTabBTwoReward}{\dpWhyTabBTwoScore}{T*}
+\whyrow{\dpWhyBStepsFive{}M steps}{\dpWhyTabBFiveReward}{\dpWhyTabBFiveScore}{T*}
+\whyhead{(c) Replay inside PPO}{}
+\whyrow{2 rollouts, twice the optimiser steps; seeds \dpWhySeedsB{}, $n=\dpWhyNB$}{\dpWhyTabCTwoReward}{\dpWhyTabCTwoScore}{T}
+\whyrow{4 rollouts, twice the optimiser steps; seeds \dpWhySeedsB{}, $n=\dpWhyNB$}{\dpWhyTabCFourReward}{\dpWhyTabCFourScore}{T}
+\whyrow{2 rollouts, equal optimiser steps; seeds \dpWhySeedsCEq{}, $n=\dpWhyNCEq$}{\dpWhyTabCEqReward}{\dpWhyTabCEqScore}{T}
+\whyhead{(d) One-step Dyna, horizon 16 unless stated;}{seeds \dpWhySeedsD{}, $n=\dpWhyND$}
+\whyrow{learned model, version 1}{\dpWhyTabDLearnedOneReward}{\dpWhyTabDLearnedOneScore}{T}
+\whyrow{learned model, version 2}{\dpWhyTabDLearnedTwoReward}{\dpWhyTabDLearnedTwoScore}{T}
+\whyrow{version 2, horizon 4}{\dpWhyTabDLearnedShortReward}{\dpWhyTabDLearnedShortScore}{T}
+\whyrow{version 2, also reads the GRU state}{\dpWhyTabDLearnedStateReward}{\dpWhyTabDLearnedStateScore}{T}
+\whyrow{simulator as model, 1:1}{\dpWhyTabDOracleOneReward}{\dpWhyTabDOracleOneScore}{O}
+\whyrow{simulator as model, 2:1}{\dpWhyTabDOracleTwoReward}{\dpWhyTabDOracleTwoScore}{O}
+\whyhead{(d, e) Factorial at horizon 1, 1:1;}{seeds \dpWhySeedsDTwo{}, $n=\dpWhyNDTwo$}
+\whyrow{observation simulator, reward simulator}{\dpWhyTabDSimSimReward}{\dpWhyTabDSimSimScore}{O}
+\whyrow{observation simulator, reward learned}{\dpWhyTabDSimModelReward}{\dpWhyTabDSimModelScore}{O}
+\whyrow{observation learned, reward simulator}{\dpWhyTabDModelSimReward}{\dpWhyTabDModelSimScore}{O}
+\whyrow{observation learned, reward learned}{\dpWhyTabDModelModelReward}{\dpWhyTabDModelModelScore}{O}
+\whyrow{observation simulator, reward learned with memory}{\dpWhyTabEMemRerunReward}{\dpWhyTabEMemRerunScore}{O}
+\whyrow{the same, first run (other lane, own control)}{\dpWhyTabEMemReward}{\dpWhyTabEMemScore}{O}
+\whyhead{(f) Simulator at horizon 1;}{seeds \dpWhySeedsF{}, $n=\dpWhyNF$}
+\whyrow{all steps, 1:1}{\dpWhyTabFOneReward}{\dpWhyTabFOneScore}{O}
+\whyrow{all steps, 2:1}{\dpWhyTabFTwoReward}{\dpWhyTabFTwoScore}{O}
+\whyrow{all steps, 4:1}{\dpWhyTabFFourReward}{\dpWhyTabFFourScore}{O}
+\whyrow{filtered, hostile mob adjacent, 2:1}{\dpWhyTabFAdjTwoReward}{\dpWhyTabFAdjTwoScore}{O}
+\whyrow{filtered, hostile mob in view, 2:1}{\dpWhyTabFViewTwoReward}{\dpWhyTabFViewTwoScore}{O}
+\whyrow{filtered, hostile mob adjacent, 4:1}{\dpWhyTabFAdjFourReward}{\dpWhyTabFAdjFourScore}{O}
+\whyrow{filtered, hostile mob in view, 4:1}{\dpWhyTabFViewFourReward}{\dpWhyTabFViewFourScore}{O}
+\whyhead{(g) Off-policy recurrent Q-learner;}{seeds \dpWhySeedsG{}, $n=\dpWhyNG$}
+\whyrow{best of eight configurations}{\dpWhyTabGQTwoReward}{\dpWhyTabGQTwoScore}{T}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{(a) Capacity and tuning}
+\textbf{Question.} Is the gap a matter of network size, of the recipe, or of a missing auxiliary loss?
+
+\textbf{Design.} Ten single changes to GRU-TP: learning rate up and down, entropy, discount and trace, width, epochs, and four batch
+shapes. Separately, a latent-prediction auxiliary in the style of \citet{schwarzer2021spr} was screened and then run on two 10-seed blocks (J and Z).
+
+\textbf{Line fixed in advance.} A single change had to gain two points of reward without losing score, and a tuning mean of 54 was needed for a
+final block. For latent prediction the line was G1.2 itself, on fresh seeds.
+
+\textbf{Result.} No single change qualified. Doubling the width (\dpWhyAWideParams{}M instead of \dpWhyARefParams{}M
+parameters) changed the reward by $\dpWhyAWideDiff \pm \dpWhyAWideDiffSe$, a learning rate of \dpWhyALrHigh{} by
+$\dpWhyALrHighDiff \pm \dpWhyALrHighDiffSe$. Twice the epochs changed it by $\dpWhyAEpochsDiff \pm \dpWhyAEpochsDiffSe$. Latent prediction gained
+$\dpWhyATuneLpDiff \pm \dpWhyATuneLpDiffSe$ on tuning seeds, but only $\dpWhyAJLpDiff \pm \dpWhyAJLpDiffSe$ on block J and
+$\dpWhyAZLpDiff \pm \dpWhyAZLpDiffSe$ on block Z. Its score is higher in both blocks ($\dpWhyAJLpScoreDiff \pm \dpWhyAJLpScoreDiffSe$ and
+$\dpWhyAZLpScoreDiff \pm \dpWhyAZLpScoreDiffSe$).
+
+\textbf{Evidence.} Gate blocks for latent prediction; tuning seeds for the rest, two per change and four for width.
+
+\textbf{What does not follow.} Not that no recipe can reach the line: single changes were tried, not combinations, and two seeds resolve only large effects. The score
+gain of latent prediction is a lead, because no line was registered for it. The choice of that arm also used runs that did not pass our
+conformance audit, so only the blocks count as evidence.
+
+\subsection{(b) More environment steps}
+\textbf{Question.} Does the same agent improve if it simply gets more data?
+
+\textbf{Design.} GRU-TP with budgets of \dpWhyBStepsHalf{}M, \dpWhyBStepsOne{}M, \dpWhyBStepsTwo{}M and \dpWhyBStepsFive{}M steps, each with its own
+learning-rate schedule. The two longer runs exceed the EP-A budget. They are diagnostics and cannot pass a gate.
+
+\textbf{Reading fixed in advance.} A steady rise per doubling means that data of the same kind is the limit. A flat start, or gains only in
+achievements never seen at \dpWhyBStepsOne{}M steps, would mean that exploration is the limit.
+
+\textbf{Result.} The first doubling gave $\dpWhyBFirstDiff \pm \dpWhyBFirstDiffSe$ points and the second $\dpWhyBSecondDiff \pm \dpWhyBSecondDiffSe$
+(\autoref{fig:WhyScaling}). From \dpWhyBStepsTwo{}M to \dpWhyBStepsFive{}M steps the reward rose by another $\dpWhyBLastDiff \pm \dpWhyBLastDiffSe$, so the curve
+flattens. The gain is largest in things the agent already does sometimes: the stone pickaxe goes from \dpWhyBPickOne{} to
+\dpWhyBPickFive{} percent of episodes. Both iron tools, the diamond and eating a plant never occurred, even at \dpWhyBStepsFive{}M steps.
+
+\textbf{Evidence.} Diagnostic on tuning seeds, four per budget.
+
+\textbf{What does not follow.} No gate claim, and not that steps are the only limit: the four achievements that never occurred point to a
+second one. The curve also does not say how to get the same gain from \dpWhyBStepsOne{}M steps.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\textwidth]{figures/WhyScaling.pdf}
+\caption{Reward of GRU-TP against environment steps (log scale): seeds as dots, mean $\pm$ 2\,SE as line and bars. The two longer budgets are
+diagnostics outside EP-A. \dpFactsWhyScaling{}}
+\label{fig:WhyScaling}
+\end{figure}
+
+\subsection{(c) Replay inside PPO}
+\textbf{Question.} Can the agent learn more from each step by training on earlier rollouts again?
+
+\textbf{Design.} PPO \citep{schulman2017ppo} with a GRU \citep{cho2014gru}, trained on the last two or four rollouts. In the first test the
+minibatch size was fixed, so both arms also took twice the optimiser steps. The second test repeated the case of two rollouts with larger
+minibatches and unchanged optimiser steps.
+
+\textbf{Line fixed in advance.} A gain of at least two points of reward; in the first test also more than 2\,SE.
+
+\textbf{Result.} All three arms lost. The first test gave $\dpWhyCTwoDiff \pm \dpWhyCTwoDiffSe$ and $\dpWhyCFourDiff \pm \dpWhyCFourDiffSe$, but reuse and
+extra optimiser steps are confounded there. With equal steps the difference is still $\dpWhyCEqDiff \pm \dpWhyCEqDiffSe$, negative on all four seeds. One more
+arm of the first test did not pass the conformance audit and is not reported.
+
+\textbf{Evidence.} Tuning seeds, four per arm. The two tests ran on different lanes, so the gap between them does not measure the effect of
+the extra optimiser steps.
+
+\textbf{What does not follow.} Not that replay is useless. The test covers two rollouts, no burn-in for the stored GRU state and only a partial
+off-policy correction. It does not separate stale data from more passes per sample.
+
+\subsection{(d) Learned one-step Dyna}
+\textbf{Question.} Can a learned model supply the missing data, as in Dyna \citep{sutton1991dyna}?
+
+\textbf{Design.} After each PPO update the policy is also trained on imagined steps that start from visited states. A one-step model predicts observation,
+reward and termination. It is rolled out for 16 steps, with one imagined step per real step (1:1). Four learned arms were tested. Two oracle upper-bound controls
+replace the model by the simulator, at 1:1 and 2:1. A factorial at horizon 1 takes observation and reward separately from the simulator or
+from the model. All values are from the reruns made for this report, on one lane.
+
+\textbf{Line fixed in advance.} In the original experiment, two points of reward over the control, for the learned arms and for the oracle. The reruns set no new line
+and select nothing.
+
+\textbf{Result.} All four learned arms are far below the control, by $\dpWhyDLearnedShortDiff \pm \dpWhyDLearnedShortDiffSe$ at best and
+$\dpWhyDLearnedStateDiff \pm \dpWhyDLearnedStateDiffSe$ at worst, and on every seed. A shorter horizon or access to the GRU state does not repair this, and the
+second model version is not resolved from the first ($\dpWhyDVersionDiff \pm \dpWhyDVersionDiffSe$). The oracle upper-bound controls gain
+$\dpWhyDOracleOneDiff \pm \dpWhyDOracleOneDiffSe$ at 1:1 and $\dpWhyDOracleTwoDiff \pm \dpWhyDOracleTwoDiffSe$ at 2:1. The learned arms and the 1:1 oracle train on the
+same number of imagined steps, so the difference lies in the content of the data.
+
+In the factorial the learned reward is the larger error. It costs $\dpWhyDRewardSimDiff \pm \dpWhyDRewardSimDiffSe$ points with simulator observations and
+$\dpWhyDRewardModelDiff \pm \dpWhyDRewardModelDiffSe$ with learned ones. Learned observations cost $\dpWhyDObsSimDiff \pm \dpWhyDObsSimDiffSe$ when the
+reward is true, and nothing visible when it is learned. Even with true rewards, learned observations gave no gain over the control
+($\dpWhyDModelSimDiff \pm \dpWhyDModelSimDiffSe$).
+
+\textbf{Evidence.} Tuning seeds, four per arm, for the learned arms; oracle upper-bound controls for the rest. The factorial has two seeds and is suggestive only.
+
+\textbf{What does not follow.} Not that world models fail on this task: \citet{dedieu2025improving} report a gain from one with a different, much larger model. The oracle controls also
+do not show that a learned model could reach their level. They have perfect data, and more optimiser steps than the control.
+
+\subsection{(e) A reward model with memory}
+\textbf{Question.} An achievement pays only once per episode, and the observation does not show which ones are done. Does a reward model that remembers the episode
+repair the learned reward?
+
+\textbf{Design.} The factorial cell with simulator observations and learned reward, now with a reward model that has an episode memory and a separate output for
+rare reward events. It was run once in its own experiment and once in the reruns.
+
+\textbf{Line fixed in advance.} At least the mean reward of the control on the same two seeds.
+
+\textbf{Result.} Not met, both times: $\dpWhyEMemDiff \pm \dpWhyEMemDiffSe$ in the first run and $\dpWhyEMemRerunDiff \pm \dpWhyEMemRerunDiffSe$ in the rerun, each
+against the control of its own lane. In the rerun the new model is better than the one without memory by $\dpWhyEOverPlainDiff \pm \dpWhyEOverPlainDiffSe$, but still
+$\dpWhyEToSimDiff \pm \dpWhyEToSimDiffSe$ below the true reward.
+
+\textbf{Evidence.} Oracle upper-bound control, because the observations come from the simulator; two seeds per run, suggestive only.
+
+\textbf{What does not follow.} Which part of the new model helps is not shown, since memory and loss changed together. A fully learned
+Dyna with this reward model was not run. It would have had less help than the arm that already failed.
+
+\subsection{(f) The ceiling of one imagined step}
+\textbf{Question.} Is a single imagined step enough, if the data are perfect? And if the steps that a model could hardly predict are left out?
+
+\textbf{Design.} Oracle upper-bound controls at horizon 1 with one, two or four imagined steps per real step and equal optimiser steps among them. Four more arms drop
+imagined steps that reveal unseen terrain or that have a hostile mob nearby (adjacent, or anywhere in view).
+
+\textbf{Line fixed in advance.} None for the ratio. For the filtered arms, a mean reward about one point above \texttt{MFRL\_best}, and a score above \dpRefMfrlBestScore{}. The project read
+the result as a NO-GO and stopped work on learned imagination for Phase~1. We report that as history, not as a finding: the line is an absolute level, and a
+registered check whether oracle levels depend on the compute lane ended ``not resolved''. The differences below stay inside one lane.
+
+\textbf{Result.} The gain over the control grows from $\dpWhyFOneDiff \pm \dpWhyFOneDiffSe$ at 1:1 to $\dpWhyFTwoDiff \pm \dpWhyFTwoDiffSe$ at 2:1. The further step to
+4:1 ($\dpWhyFStepDiff \pm \dpWhyFStepDiffSe$) is suggested, not resolved. At 1:1 the score does not rise
+($\dpWhyFOneScoreDiff \pm \dpWhyFOneScoreDiffSe$). All four filtered arms have a lower mean than the unfiltered arm of the same ratio, by \dpWhyFCostAdjTwoDiff{} to
+\dpWhyFCostViewTwoDiff{} points. The best of them reaches $\dpWhyFViewFourMean \pm \dpWhyFViewFourSe$. The 1:1 level appears again on other seeds of the same lane: $\dpWhyFSimSimMean \pm \dpWhyFSimSimSe$
+(two seeds, in the factorial) against $\dpWhyFOneMean \pm \dpWhyFOneSe$.
+
+\textbf{Evidence.} Oracle upper-bound controls, four seeds per arm. The gain from more imagined data is tested. That the filter costs reward is only suggested, and the cause is not shown.
+
+\textbf{What does not follow.} This covers horizon 1 on one lane. It says nothing against longer horizons, where the oracle controls of (d) gained more on other
+seeds. How accurate a learned model would have to be was not tested.
+
+\subsection{(g) An off-policy recurrent learner}
+\textbf{Question.} Does a value-based learner that is built for replay use the steps better than PPO?
+
+\textbf{Design.} A recurrent Q-learner with replay of all real steps, in eight configurations. They vary the number of trained steps per new step (8, 32 or 128), periodic resets
+\citep{nikishin2022primacy,schwarzer2023bbf} and the transition-prediction auxiliary. The learner contains \emph{none} of the architecture's own parts, so this is
+a test of a baseline.
+
+\textbf{Line fixed in advance.} The best configuration needed a mean reward of at least 54 and a score above \dpRefMfrlBestScore{} to continue.
+
+\textbf{Result.} Not met. The best configuration reaches $\dpWhyGBestMean \pm \dpWhyGBestSe$ reward and $\dpWhyGBestScoreMean \pm \dpWhyGBestScoreSe$ score; the
+control has $\dpWhyGRefMean \pm \dpWhyGRefSe$ and $\dpWhyGRefScoreMean \pm \dpWhyGRefScoreSe$. All eight are below the control on both seeds. The best one collects stone in \dpWhyGStone{} percent of the
+episodes, the control in \dpWhyGStoneRef{} percent.
+
+\textbf{Evidence.} Tuning seeds, two per configuration. That no configuration meets the line is tested; that resets and the auxiliary help this learner is only suggested.
+
+\textbf{What does not follow.} Not that replay cannot reach G1.2, and not that PPO is better than off-policy learning: the Q-learner was untuned, while the control had been
+tuned in earlier work. The cause of the gap is not shown. Nothing follows about the proposed architecture.
+
+\subsection{Synthesis}
+\textbf{The gap behaves like a sample-efficiency gap.} A larger network and other recipes did not raise the reward on the available seeds. More fresh real steps did, by about the same
+amount for each of the first two doublings. More passes over the same steps did not: replay lost in PPO, and the Q-learner stayed far below the control.
+
+\textbf{Simulator data closes most of it, if there is enough of it.} The control of the reruns is \dpWhyGapD{} points below \texttt{MFRL\_best}. The horizon-16 oracle controls gain more than that,
+\dpWhyDOracleOneDiff{} at 1:1 and \dpWhyDOracleTwoDiff{} at 2:1. At horizon 1 the control is \dpWhyGapF{} points below; the oracle gains \dpWhyFTwoDiff{} at 2:1 and
+\dpWhyFFourDiff{} at 4:1, but at 1:1 only \dpWhyFOneDiff{}, about a third. So the statement holds on the rerun values for a long horizon or a high ratio, not for one imagined step at 1:1.
+These are means on tuning seeds, set against a value measured on images, and the arms are upper-bound controls. None of this is a gate result.
+
+\textbf{No admissible learner tested here closed it.} Learned Dyna, replay in PPO and the Q-learner all ended below their controls. Latent prediction, the only addition with a
+tuning gain that went to gate blocks, added no resolved reward there.
+
+What remains open is whether a better model could turn imagined steps into the gain that the simulator shows. The factorial points to the reward prediction as the first thing to fix. It rests on two
+seeds. The four achievements that never occurred, even with \dpWhyBStepsFive{}M steps, are a separate problem that sample efficiency alone may not solve.
