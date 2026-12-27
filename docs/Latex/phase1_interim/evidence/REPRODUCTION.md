@@ -4,7 +4,8 @@
 same seed does not always give the same numbers: of three reruns, one is equal and two differ. A rerun is not a result: it
 replaces no original, counts as no seed and is not in MLflow.
 
-Manifest: [MANIFEST.csv](MANIFEST.csv) (first version, the 50 block Z rows; `scripts/paper/build_manifest.py`).
+Manifest: [MANIFEST.csv](MANIFEST.csv) (one row per run behind a `pass` row of the conformance table; `scripts/paper/build_manifest.py`).
+The script below takes the 50 block Z rows. Environment and lock file: [ENVIRONMENT.md](ENVIRONMENT.md).
 Files: `docs/experiments/2026-12-26_phase1_final/results/REPRO/`.
 
 ## 1. Three reruns of training

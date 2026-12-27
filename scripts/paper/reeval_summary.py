@@ -21,7 +21,7 @@ def main(path):
         files = json.load(f)["files"]
     os.chdir(ROOT)
     with open(MANIFEST, newline="", encoding="utf-8") as f:
-        rows = {os.path.basename(r["params_path"]): r for r in csv.DictReader(f)}
+        rows = {os.path.basename(r["params_path"]): r for r in csv.DictReader(f) if "/results/Z/" in r["result_path"]}
     if sorted(x["params_file"] for x in files) != sorted(rows):
         sys.exit(f"{len(files)} evaluations for {len(rows)} manifest rows, or other file names")
     arms = {}
