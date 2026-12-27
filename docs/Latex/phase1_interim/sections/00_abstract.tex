@@ -1,4 +1,24 @@
-% Numbers: numbers/00_abstract.json (rules: numbers/README.md)
+% Numbers: the macros of numbers/02_methods.json to 07_architecture_parts.json; none is defined here.
 \begin{abstract}
-\emph{Stub.}
+\noindent\textbf{Question.} Can an agent that chooses one action at a time surpass published pure reinforcement learning on Craftax-Classic after one million environment steps, without a
+larger model? This is Phase~1 of a project on a decision model of its own.
+
+\textbf{Gates.} The final block has five fixed agents with ten fresh training seeds each. The published references read images and our agents a symbolic observation, so every comparison with
+them is one with a published number, not a controlled one.
+\begin{itemize}
+\item \textbf{G1.2, not met.} The arm of this gate, a recurrent agent with two auxiliary tasks, has a reward of $\dpGatesZThreeRewardMean \pm \dpGatesZThreeRewardSe$\,\% (mean $\pm$ SE) and had to surpass \dpRefMfrlBestReward\,\%
+  (\texttt{MFRL\_best}, Table~1 of \citet{dedieu2025improving}, image observation). It met the score line, but the gate needs both. Phase~1 is therefore not closed by its own rule.
+\item \textbf{G1.1, relation met} by the same agent with one auxiliary task: $\dpGatesZTwoRewardMean \pm \dpGatesZTwoRewardSe$\,\% against \dpRefMfrlReimplReward\,\%
+  (\texttt{MFRL\_4M\_reimpl}, same source and caveat). This was the third gate block of that agent; the first one failed. Whether the gate counts as closed is not decided here.
+\item \textbf{G1.0, passed.} Our baseline is calibrated.
+\end{itemize}
+
+\textbf{Negative findings.} Larger networks, other recipes, replay inside PPO, an off-policy learner and imagined data from learned one-step models brought no resolved gain in reward; the last three
+ended below their controls. More real steps did help, and so did imagined steps from the simulator itself, which are an upper bound and not a method. Nothing in Phase~1 shows that a part of the
+project's own architecture improves an agent, and most parts were never run.
+
+\textbf{Predictors.} In an offline comparison on logged data, a small Transformer and boosted trees with added features met all registered lines for predicting the outcome of the next action.
+Both miss most successes of the rarest event with any success, and neither was used by an agent.
+
+\textbf{Decision.} The pursuit of G1.2 stops. The next phase will test the architecture's own parts and efficiency, not a higher score.
 \end{abstract}

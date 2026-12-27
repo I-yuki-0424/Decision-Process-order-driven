@@ -6,15 +6,16 @@
 G1.2 asks for mean $-$ 2\,SE above \dpRefMfrlBestReward{} reward and \dpRefMfrlBestScore{} score, the values of
 \texttt{MFRL\_best} (Table~1 of \citet{dedieu2025improving}, measured on image observations; ours are symbolic). The score was
 within reach, the reward was not: in block Z the G1.2 arm has a reward of $\dpWhyAZLpMean \pm \dpWhyAZLpSe$, so mean $-$ 2\,SE is
-\dpWhyAZLpLow{}. This section goes through the seven routes that were tried. \autoref{tab:WhyOverview} lists them all.
+\dpWhyAZLpLow{}. This section goes through the seven routes that were tried. \autoref{tab:WhyOverview} lists them all; Tables~\ref{tab:AppTuning} and~\ref{tab:AppOracle} in the appendix
+give every seed.
 
 Four points hold throughout.
 \begin{itemize}
-\item Every arm is compared with GRU-TP, the control, trained on the same seeds and the same compute lane. The experiments ran on
+\item Every arm is compared with GRU-TP, the control, trained on the same seeds and the same compute lane (type of machine and package versions). The experiments ran on
   different hardware and versions of the environment, so differences from two of them are not compared as if they were one.
 \item Reward and score are percentages; differences are in points, given as mean $\pm$ SE over paired seeds.
 \item Apart from the two gate blocks, all runs use tuning seeds. They can close a route, but they cannot pass a gate.
-\item Arms that take data from the simulator are \emph{oracle upper-bound controls}. They show what an update could gain from perfect
+\item Arms that take data from the simulator are \emph{oracle upper-bound controls} (Section~\ref{sec:methods-stats}). They show what an update could gain from perfect
   data. They are never results of the method and never count toward a gate.
 \end{itemize}
 
@@ -34,9 +35,9 @@ Arm & Reward & Score & Evidence \\
 \midrule
 \whyhead{(a) Capacity and tuning}{}
 \whyrow{width 512 instead of 256; seeds \dpWhySeedsAScreen{}, $n=\dpWhyNAScreen$}{\dpWhyTabAWideReward}{\dpWhyTabAWideScore}{T}
-\whyrow{latent prediction, tuning; seeds \dpWhySeedsATune{}, $n=\dpWhyNATune$}{\dpWhyTabATuneLpReward}{\dpWhyTabATuneLpScore}{T}
-\whyrow{latent prediction, block J; seeds \dpWhySeedsAJ{}, $n=\dpWhyNAJ$}{\dpWhyTabAJLpReward}{\dpWhyTabAJLpScore}{G}
-\whyrow{latent prediction, block Z; seeds \dpWhySeedsAZ{}, $n=\dpWhyNAZ$}{\dpWhyTabAZLpReward}{\dpWhyTabAZLpScore}{G}
+\whyrow{GRU-TP + LP, tuning; seeds \dpWhySeedsATune{}, $n=\dpWhyNATune$}{\dpWhyTabATuneLpReward}{\dpWhyTabATuneLpScore}{T}
+\whyrow{GRU-TP + LP, block J; seeds \dpWhySeedsAJ{}, $n=\dpWhyNAJ$}{\dpWhyTabAJLpReward}{\dpWhyTabAJLpScore}{G}
+\whyrow{GRU-TP + LP, block Z; seeds \dpWhySeedsAZ{}, $n=\dpWhyNAZ$}{\dpWhyTabAZLpReward}{\dpWhyTabAZLpScore}{G}
 \whyhead{(b) More environment steps,}{against \dpWhyBStepsOne{}M; seeds \dpWhySeedsB{}, $n=\dpWhyNB$}
 \whyrow{\dpWhyBStepsHalf{}M steps}{\dpWhyTabBHalfReward}{\dpWhyTabBHalfScore}{T}
 \whyrow{\dpWhyBStepsTwo{}M steps}{\dpWhyTabBTwoReward}{\dpWhyTabBTwoScore}{T*}
@@ -194,7 +195,7 @@ imagined steps that reveal unseen terrain or that have a hostile mob nearby (adj
 
 \textbf{Line fixed in advance.} None for the ratio. For the filtered arms, a mean reward about one point above \texttt{MFRL\_best}, and a score above \dpRefMfrlBestScore{}. The project read
 the result as a NO-GO and stopped work on learned imagination for Phase~1. We report that as history, not as a finding: the line is an absolute level, and a
-registered check whether oracle levels depend on the compute lane ended ``not resolved''. The differences below stay inside one lane.
+registered check whether oracle levels depend on the compute lane ended ``not resolved'' (Section~\ref{sec:dev-lane}). The differences below stay inside one lane.
 
 \textbf{Result.} The gain over the control grows from $\dpWhyFOneDiff \pm \dpWhyFOneDiffSe$ at 1:1 to $\dpWhyFTwoDiff \pm \dpWhyFTwoDiffSe$ at 2:1. The further step to
 4:1 ($\dpWhyFStepDiff \pm \dpWhyFStepDiffSe$) is suggested, not resolved. At 1:1 the score does not rise

@@ -1,0 +1,20 @@
+% Numbers: numbers/10_appendix.json; block Z: numbers/03_gates.json (rules: numbers/README.md)
+\section{Every seed}\label{sec:appendix}
+These tables list the single runs behind the means of this paper. ``--'' means that the arm has fewer seeds. Tables~\ref{tab:GatesZSeedTable}, \ref{tab:AppGateReward} and~\ref{tab:AppGateScore} hold the
+gate blocks, Table~\ref{tab:AppTuning} the runs on tuning seeds, Table~\ref{tab:AppOracle} the oracle upper-bound controls and Table~\ref{tab:AppPredictor} the predictors.
+
+\paragraph{Evidence package.} The directory \srcpath{docs/Latex/phase1\_interim/evidence/} of the project's repository contains
+\begin{itemize}
+\item \srcpath{MANIFEST.csv}: one row per run behind a quotable result, with command, commit, seeds, machine and hashes;
+\item \srcpath{CONFORMANCE.md}: which results and comparisons may be quoted, and why the others may not; \srcpath{RERUN\_LIST.md}: what happened to those;
+\item \srcpath{REPRODUCTION.md} and \srcpath{SAME\_SEED\_REPEATS.csv}: the repeats of Section~\ref{sec:dev-repro} and how to repeat a run;
+\item \srcpath{ENVIRONMENT.md} and \srcpath{requirements.lock}: machines and package versions; \srcpath{BIBLIOGRAPHY.md}: how the citations were checked.
+\end{itemize}
+Every result number in this paper is generated from the result files. The file \srcpath{generated/sources.json}, next to that directory, names the files behind each one.
+
+\input{generated/tables/GatesZSeedTable}
+\input{generated/tables/AppGateReward}
+\input{generated/tables/AppGateScore}
+\input{generated/tables/AppTuning}
+\input{generated/tables/AppOracle}
+\input{generated/tables/AppPredictor}

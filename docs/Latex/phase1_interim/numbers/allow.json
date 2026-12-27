@@ -2,5 +2,6 @@
  {"regex": "\\bG[1-4]\\.[0-9S]\\b", "reason": "gate ids of the roadmap (G1.0, G1.1, G1.2, G1.S), not values"},
  {"text": "at least 0.95", "file": "sections/05_predictor.tex", "reason": "registered decision line of E1 (2026-12-23_predictor_ab_oracle_limits/README.md, Decision), a threshold and not a result; no result file stores it"},
  {"text": "at most 0.30", "file": "sections/05_predictor.tex", "reason": "registered decision line of E1 (2026-12-23_predictor_ab_oracle_limits/README.md, Decision), a threshold and not a result; no result file stores it"},
- {"text": "at least 0.80", "file": "sections/05_predictor.tex", "reason": "registered decision line of E1 (2026-12-23_predictor_ab_oracle_limits/README.md, Decision), a threshold and not a result; no result file stores it"}
+ {"text": "at least 0.80", "file": "sections/05_predictor.tex", "reason": "registered decision line of E1 (2026-12-23_predictor_ab_oracle_limits/README.md, Decision), a threshold and not a result; no result file stores it"},
+ {"source": "docs/experiments/2026-12-26_phase1_final/results/REPRO/*/REPRO__Z*__s192.json", "reason": "the three reruns of block Z made to test reproducibility (evidence/REPRODUCTION.md, section 1); not results, quoted only as such in sections/08_deviations.tex"}
 ]

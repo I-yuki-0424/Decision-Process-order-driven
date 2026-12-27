@@ -10,8 +10,8 @@ SHELL := /bin/bash
 ROOT := $(abspath ../../..)
 HERE := docs/Latex/phase1_interim
 PYTHON ?= python3
-# 2026-12-26T00:00:00Z: date on the title page and in the PDF metadata
-export SOURCE_DATE_EPOCH ?= 1798243200
+# 2026-12-27T00:00:00Z: date on the title page and in the PDF metadata
+export SOURCE_DATE_EPOCH ?= 1798329600
 export FORCE_SOURCE_DATE := 1
 
 IMAGE := dpod-paper:$(shell sha256sum Dockerfile | cut -c1-12)

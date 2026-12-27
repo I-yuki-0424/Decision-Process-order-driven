@@ -1,3 +1,34 @@
-% Numbers: numbers/09_decision.json (rules: numbers/README.md)
+% Numbers: none of its own. Source: docs/DECISIONS/ADR-003_PHASE1_CLOSE_OUT.md
 \section{Decision}\label{sec:decision}
-\emph{Stub.}
+The project owner decided on 26 December 2026, before the runs of block~Z:
+\begin{enumerate}
+\item \textbf{The pursuit of G1.2 stops.} The gate is recorded as \emph{not reached}. Its threshold and the reference values stay as they were.
+\item \textbf{Phase~1 ends with this interim report,} not with a pass. By its own rule the phase closes only when every gate passes, and G1.2 did not.
+\item \textbf{The programme moves on with another claim:} efficiency and the architecture's own parts, not a higher Craftax score.
+\end{enumerate}
+
+\textbf{The grounds} were routes that had ended without a usable gain: larger networks and other recipes, data reuse inside PPO, learned one-step Dyna, the reward model with memory
+together with the horizon-1 oracle study, and the off-policy learner (Section~\ref{sec:whynot}). The decision record quotes the first runs of the Dyna arms. The reruns changed those values and two side statements, but not the conclusions that the
+decision uses (Section~\ref{sec:dev-reruns}). One ground is weaker than the others: the stop of learned imagination compares an oracle level with a fixed line, and whether that level depends on the machine is not
+resolved (Section~\ref{sec:dev-lane}). Block~Z, which came afterwards, agrees with the decision: G1.2 failed again, on reward.
+
+\textbf{What the decision does not say.} It does not show that G1.2 is out of reach at one million steps, that world models or replay cannot help, or that the architecture works.
+
+\subsection{What the next phase tests}
+The decision names two parts of the architecture. Neither has been tested in an agent.
+\begin{description}
+\item[A learned precondition model.] It predicts whether an action will succeed in the current state. E1 supplies two candidates, W2 and X1, that meet the registered lines offline (Section~\ref{sec:predictor}).
+  The open question is whether an agent that uses such a prediction acts better, or equally well at lower cost. The known weakness is the rare events: iron, stone tools, and the iron tools and diamond that never succeeded in the logs.
+\item[Open-loop proposal and verification.] The agent fixes several actions in advance, and a check decides whether they are carried out. Phase~1 has measured nothing about this.
+\end{description}
+From the experience of Phase~1, not from the decision record, we add four conditions for a fair test: the same agent without the part as control; equal tuning for both; enough fresh seeds for the
+spread seen in Section~\ref{sec:dev-repro}; and a line fixed before the first run that the part can fail. Any claim of efficiency needs both sides measured on the same observation and hardware (Section~\ref{sec:efficiency}).
+
+\subsection{Decisions that are still open}
+Three questions belong to the project owner. This paper does not answer them.
+\begin{enumerate}
+\item \textbf{Does G1.1 count as closed?} The arm GRU-TP failed its first gate block by a very small margin, passed the second, and met the relation again in block~Z (Section~\ref{sec:gates-earlier}). The rules do not
+  say what a pass on a later attempt is worth.
+\item \textbf{Is the changed reward of the \texttt{rs0} arms allowed under rule P5?} Until this is decided, they stay contested and count for nothing (Section~\ref{sec:dev-leftout}).
+\item \textbf{How is the roadmap changed?} The current phase and all gates are formally unchanged. The gates of the later phases were written before this decision and do not test the two parts above.
+\end{enumerate}
