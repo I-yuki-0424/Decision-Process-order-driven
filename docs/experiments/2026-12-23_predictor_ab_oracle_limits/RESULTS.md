@@ -1,5 +1,8 @@
 # Results: predictor A/B and oracle limits, E1-E5 (TASK-20261223-046)
 
+**Update 2026-12-27 (TASK-20261226-048):** E1 now has 4 seeds for W0, W2, X0 and X1, and no verdict changed: [RESULTS_E1.md](../2026-12-26_phase1_final/RESULTS_E1.md). E3 stays NO-GO; whether the PC and
+Kaggle lanes differ is still not resolved ([RESULTS_RERUN.md](../2026-12-26_phase1_final/RESULTS_RERUN.md), [L0.md](../2026-12-26_phase1_final/L0.md)).
+
 **Verdict: E3 is NO-GO.** By the pre-registered rule, learned-model imagination is closed for Phase 1 at this compute.
 
 1. **Which predictor?** W2, the small tokenised block-causal model. It meets every line, and so does X1 (P5: admissible (owner ruling 2026-12-26)). X0, W0 and W1 do not (2 seeds).

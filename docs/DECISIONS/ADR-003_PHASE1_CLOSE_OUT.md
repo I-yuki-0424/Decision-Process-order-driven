@@ -76,3 +76,11 @@ Owner decision of 2026-12-26:
   * the G1.1 ruling (does GRU-TP's second-attempt pass close the gate?);
   * `rs0` (the reward coefficient) under P5;
   * the roadmap edit that follows this ADR.
+
+## Outcome (added 2026-12-27; the decision above is unchanged)
+
+* Block Z: G1.0 and G1.1 relations met, **G1.2 not met** on reward ([RESULTS.md](../experiments/2026-12-26_phase1_final/RESULTS.md)).
+* The TASK-041 values in section 3 and the `F_sim_model` value in section 4 are the old ones. The rerun values are in
+  [RESULTS_RERUN.md](../experiments/2026-12-26_phase1_final/RESULTS_RERUN.md); the conclusions used here hold.
+* The interim report is `docs/Latex/phase1_interim/phase1_interim.pdf`, tag `phase1-interim-v1`
+  ([TAG.md](../experiments/2026-12-26_phase1_final/TAG.md)). The three owner decisions above are still open.

@@ -53,6 +53,7 @@ Local MLflow (SQLite `mlflow_local/`, gitignored) indexes result files; the file
   - `mlflow_local/` is gitignored, so a store built in a worktree or another checkout does not exist elsewhere. After producing or pulling results, run the ingest **in the checkout being used** (`output/` must be smudged LFS, not pointers) and confirm with `mlflow_report.py summary`. A STATE.yaml "backfilled" note is not proof the store exists here.
   - Always pass the store explicitly: `mlflow ui --backend-store-uri sqlite:///mlflow_local/mlflow.db`. A bare `mlflow ...` or `sqlite:///mlflow.db` uses/creates an empty `./mlflow.db` at the repo root (gitignored) and looks like "nothing was recorded". Never ingest into it.
   - Ingest result files from `output/` with `--root output` (`bash scripts/mlflow_env.sh ingest --root output output/phase1/<dir>`), not from `docs/experiments/*/results/`. Another root gives other source keys, so the same file is stored twice (TASK-20261226-047).
+  - Never ingest `docs/experiments/2026-12-26_phase1_final/results`: its `REPRO/` reruns still say EP-A / `gate_eligible` inside and would enter the store as phase-1 runs. Ingest from `output/` with `--root output`.
   - New result arms: register them in `MODEL_REGISTRY.yaml` (provisional) before ingesting; check `summary` shows no `UNREGISTERED` phase-1 rows. Registry edits need `rm -rf mlflow_local` + re-ingest.
   - In pandas aggregation code (`mlflow_report.py`), use `groupby(..., dropna=False)`: arms lack some param columns (e.g. ChunkPPO has no `train.rollout_length`), and the default silently drops those rows. After changing the report, check every arm in the registry appears (compare the run count per `model_id` with the table).
 - On the VPS the bare Python has no numpy/mlflow: use `bash scripts/mlflow_env.sh ingest|report|test ...` (runs the same scripts in a container against the main checkout's store). Never rebuild the store from scratch there: the `side-botsystem` runs have no source files on the VPS. Store contents as of 2026-12-23: `docs/experiments/2026-12-22_phase1_recovery/MLFLOW_STATE.md`.
@@ -128,8 +129,9 @@ JAX constraints: keep shapes static inside JIT (fixed beam width, KV cache pre-a
 
 - Root: entry points only (`run_standalone.py`, `build_kaggle_kernel*.py`), `CLAUDE.md`, config.
 - `integrations/botsystem/` the file-API interface to the Minecraft bot system (forge1201-MODED-AIPlayer; see its README.md and PROTOCOL.md). It may import `src/`, `src/` must never import it (test-enforced), and nothing run through it counts toward a roadmap gate. Run data goes to `exchange/` (gitignored).
-- `src/` code; `tests/` unit tests; `scripts/` runnable tools, indexed in `scripts/README.md` (flat: they import each other as siblings); `scripts/adhoc/` throwaway checks.
+- `src/` code; `tests/` unit tests; `scripts/` runnable tools, indexed in `scripts/README.md` (flat: they import each other as siblings; `scripts/paper/` holds the interim paper's tools); `scripts/adhoc/` throwaway checks.
 - `docs/` specs (`core/`, `DECISIONS/`, `JP-ideas/`, `LOGS/`, `experiments/`, `archive/`); `logs/` old run logs; `docker/` incl. `jupyter-python314/`.
+- `docs/Latex/phase1_interim/` Phase-1 interim paper: one-command build `make -C docs/Latex/phase1_interim`. Numbers are generated, never typed (rules in `numbers/README.md`); only `pass` rows of `evidence/CONFORMANCE.md` may be quoted. The released state is the tag `phase1-interim-v1`; never move it.
 - `kaggle_kernel*/` generated notebooks; `output/` results, all in LFS, indexed in `output/README.md`; `output_remote/` is the untracked raw Kaggle-fetch cache (snapshots, do not edit). Kaggle dirs stay at root because kernel paths are hardcoded.
 
 ## Repo notes

@@ -1,5 +1,9 @@
 # TASK-20261125-041 results: Dyna-style PPO toward G1.2
 
+**Update 2026-12-27 (TASK-20261226-048):** these files record no evaluator commit, so all arms were rerun on a Kaggle T4. Quote the new values in
+[RESULTS_RERUN.md](../2026-12-26_phase1_final/RESULTS_RERUN.md), not the ones below. The main conclusions hold. Two side statements do not: that learned observations with true rewards are
+above the control, and that model v2 is better than v1. The proposal below to use seeds 192-201 / 574-583 is void: block Z has used them.
+
 Pre-registration and amendments 1-4: README.md (same directory). All runs: PC RTX 3060 Ti (WSL Ubuntu-22.04, jax 0.12.1, craftax 1.7.0),
 Craftax-Classic symbolic 1345-d, default episode length and reward, 999,424 env steps, 256 fresh eval envs per seed, sampled policy,
 final params, tuning seeds 7100-7103 (never used before). Per-seed files: results/<stage>/. No gate id: tuning and diagnostics only.
