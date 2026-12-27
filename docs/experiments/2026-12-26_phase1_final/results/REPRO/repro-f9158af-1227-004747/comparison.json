@@ -1,0 +1,140 @@
+{
+ "kind": "reproduction_comparison",
+ "runs": [
+  {
+   "run_id": "t048-Z1__s192",
+   "arm": "Z1",
+   "seed": 192,
+   "test_seed": 574,
+   "commit": "f9158af4124f0a2bf83da9b14b5341353226b537",
+   "rerun_commit": "f9158af4124f0a2bf83da9b14b5341353226b537",
+   "rerun_device": "Tesla T4",
+   "original_file": "docs/experiments/2026-12-26_phase1_final/results/Z/Z1__s192.json",
+   "rerun_file": "docs/experiments/2026-12-26_phase1_final/results/REPRO/repro-f9158af-1227-004747/REPRO__Z1__s192.json",
+   "reward_pct": {
+    "original": 45.774147033691406,
+    "rerun": 45.774147033691406,
+    "difference": 0.0
+   },
+   "score_pct": {
+    "original": 17.420194276664123,
+    "rerun": 17.420194276664123,
+    "difference": 0.0
+   },
+   "achievement_rates_pct_difference": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "run_id": "t048-Z2__s192",
+   "arm": "Z2",
+   "seed": 192,
+   "test_seed": 574,
+   "commit": "f9158af4124f0a2bf83da9b14b5341353226b537",
+   "rerun_commit": "f9158af4124f0a2bf83da9b14b5341353226b537",
+   "rerun_device": "Tesla T4",
+   "original_file": "docs/experiments/2026-12-26_phase1_final/results/Z/Z2__s192.json",
+   "rerun_file": "docs/experiments/2026-12-26_phase1_final/results/REPRO/repro-f9158af-1227-004747/REPRO__Z2__s192.json",
+   "reward_pct": {
+    "original": 50.10653305053711,
+    "rerun": 47.762786865234375,
+    "difference": -2.3437461853027344
+   },
+   "score_pct": {
+    "original": 20.562893565671935,
+    "rerun": 18.153316360599938,
+    "difference": -2.4095772050719972
+   },
+   "achievement_rates_pct_difference": [
+    0.0,
+    -0.78125,
+    -0.390625,
+    -5.46875,
+    -7.421875,
+    -9.375,
+    -8.203125,
+    -7.8125,
+    25.390625,
+    -10.15625,
+    -2.734375,
+    0.0,
+    -0.78125,
+    -10.9375,
+    -7.8125,
+    -0.78125,
+    -5.46875,
+    2.34375,
+    -1.171875,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "run_id": "t048-Z3__s192",
+   "arm": "Z3",
+   "seed": 192,
+   "test_seed": 574,
+   "commit": "f9158af4124f0a2bf83da9b14b5341353226b537",
+   "rerun_commit": "f9158af4124f0a2bf83da9b14b5341353226b537",
+   "rerun_device": "Tesla T4",
+   "original_file": "docs/experiments/2026-12-26_phase1_final/results/Z/Z3__s192.json",
+   "rerun_file": "docs/experiments/2026-12-26_phase1_final/results/REPRO/repro-f9158af-1227-004747/REPRO__Z3__s192.json",
+   "reward_pct": {
+    "original": 49.69815444946289,
+    "rerun": 50.24858093261719,
+    "difference": 0.5504264831542969
+   },
+   "score_pct": {
+    "original": 19.230211921855133,
+    "rerun": 18.99690172502458,
+    "difference": -0.23331019683055487
+   },
+   "achievement_rates_pct_difference": [
+    0.390625,
+    1.171875,
+    -10.9375,
+    0.78125,
+    -1.5625,
+    1.171875,
+    2.34375,
+    -1.5625,
+    41.40625,
+    -4.6875,
+    -0.78125,
+    0.0,
+    -0.78125,
+    0.0,
+    -14.0625,
+    17.1875,
+    -6.25,
+    -11.328125,
+    -0.390625,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

@@ -5,7 +5,8 @@ A group is: arm_key, arm_kwargs, config (executed env steps instead of the reque
 does not store are filled with their switched-off value), Dyna mode, seed and test seed. Each group is written for one GPU model
 (scope "same-gpu") and, when its runs used more than one GPU model, once more over all of them (scope "across-gpus"). Two files are the same
 run when reward_pct, score_pct and train_seconds are equal (copies and derived records); those count once. A group with two
-or more runs is a repeat. The runs may be at different commits. Reproductions (results/REPRO) are not read.
+or more runs is a repeat. The runs may be at different commits. Reproductions (results/REPRO) are not read. It stops if a
+result file is still an LFS pointer (git lfs pull -I 'output/phase1/**/*.json').
 
   python3 scripts/paper/same_seed_repeats.py          # writes docs/Latex/phase1_interim/evidence/SAME_SEED_REPEATS.csv
 """
@@ -38,6 +39,8 @@ def groups():
             r = load_result(path)
         except ValueError:
             continue
+        if r["kind"] == "lfs_pointer":
+            sys.exit(f"{path} is an LFS pointer: git lfs pull -I 'output/phase1/**/*.json'")
         if r["kind"] != "run" or not r["per_seed"] or not r["config"]:
             continue
         cfg = {**OFF, **{k: v for k, v in r["config"].items() if k not in ADDED}}
