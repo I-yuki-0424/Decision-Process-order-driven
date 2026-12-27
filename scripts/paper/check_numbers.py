@@ -3,7 +3,9 @@
       LaTeX lengths (0.9\\textwidth, 2.5cm, no space before the unit), arXiv ids and version numbers in \\texttt, and
       what numbers/allow.json lists with a reason
   (b) every \\dpXxx macro, generated table and figure used in the text exists
-  (c) every source file is covered by a `pass` row of evidence/CONFORMANCE.md
+  (c) every source file is covered by a `pass` row of evidence/CONFORMANCE.md and by no `fail` row. A failing `cmp-*` or
+      `pool-*` row is about a combination: it does not condemn its files, but no single macro may combine files of two of
+      its sets, unless one passing row covers them all. Reruns of a reproduction check have no row; allow.json names them
   (d) generated/ equals a fresh build
   (e) every table and figure states its evidence level (enforced while building)
 With --draft, (c) only warns.
@@ -48,8 +50,11 @@ def load_allow(paper):
         where = f"numbers/allow.json entry {i + 1}"
         if not str(e.get("reason") or "").strip():
             problems.append(f"{where}: no reason")
-        if ("text" in e) == ("regex" in e):
-            problems.append(f"{where}: give either `text` or `regex`")
+        if sum(k in e for k in ("text", "regex", "source")) != 1:
+            problems.append(f"{where}: give exactly one of `text`, `regex` and `source`")
+        elif "source" in e:
+            if "/results/REPRO/" not in e["source"] or ".." in e["source"]:
+                problems.append(f"{where}: a `source` exemption is only for the reruns under results/REPRO/")
         elif "text" in e and not e.get("file"):
             problems.append(f"{where}: a `text` exemption needs its `file`")
         elif "regex" in e and re.search(e["regex"], " 0.5 49.33 1,254,358 95\\% "):
@@ -64,15 +69,16 @@ def typed_numbers(text, where, allow):
     text = TEXTTT.sub(lambda m: " " if EXEMPT_TT.match(m[1]) else m[0], text)
     text = LENGTH.sub(" ", text)
     for e in allow:
-        if e.get("file") in (None, where):
+        if "source" not in e and e.get("file") in (None, where):
             text = text.replace(e["text"], " ") if "text" in e else re.sub(e["regex"], " ", text)
     return [f"{where}:{n}: typed number {m[0]!r}; define a macro in numbers/ (or allow.json with a reason)"
             for n, line in enumerate(text.split("\n"), 1) for m in TYPED.finditer(line)]
 
 
 def conformance(path, root):
-    """(files with a pass row, {file: row id} with a fail row, problems) of evidence/CONFORMANCE.md."""
-    header, ok, bad, problems = None, set(), {}, []
+    """(files with a pass row, {file: row id} with a fail row, problems, combinations) of evidence/CONFORMANCE.md.
+    combinations: {"pass": [(row id, [files per glob])], "fail": [...]}, the failing ones only for `cmp-*` and `pool-*` rows."""
+    header, ok, bad, problems, combos = None, set(), {}, [], {"pass": [], "fail": []}
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.lstrip().startswith("|"):
             header = None
@@ -90,26 +96,45 @@ def conformance(path, root):
         if verdict not in ("pass", "fail") or not globs:
             problems.append(f"CONFORMANCE.md row {cells[0]!r}: needs globs in backticks and the verdict pass or fail")
             continue
-        for g in globs:
-            files = {f.replace("\\", "/") for f in glob.glob(g.strip(), root_dir=root, recursive=True)}
+        sets = [{f.replace("\\", "/") for f in glob.glob(g.strip(), root_dir=root, recursive=True)} for g in globs]
+        combination = cells[0].startswith(("cmp-", "pool-"))
+        if verdict == "pass" or combination:
+            combos[verdict].append((cells[0], sets))
+        for files in sets:
             if verdict == "pass":
                 ok |= files
-            else:
+            elif not combination:
                 bad.update(dict.fromkeys(files, cells[0]))
-    return ok, bad, problems
+    return ok, bad, problems, combos
 
 
-def source_problems(sources, paper, root):
+def combination_problems(sources, combos):
+    """Macros that compute one number from files of two sets of a failing comparison or pool."""
+    problems = []
+    for kinds in sources.values():
+        for name, e in kinds["macros"].items():
+            files = set(e["files"])
+            for row, sets in combos["fail"]:
+                if sum(bool(files & s) for s in sets) > 1 and not any(files <= set().union(*p) for _, p in combos["pass"]):
+                    problems.append(f"\\{name} combines files of the failing row {row} of evidence/CONFORMANCE.md")
+    return problems
+
+
+def source_problems(sources, paper, root, allow=()):
     path = paper / "evidence" / "CONFORMANCE.md"
     if not path.is_file():
         return [f"{path.relative_to(root) if path.is_relative_to(root) else path} does not exist: no source file has been "
                 "checked for conformance yet. Only `make draft` can build the paper now."]
-    ok, bad, problems = conformance(path, root)
+    ok, bad, problems, combos = conformance(path, root)
+    problems += combination_problems(sources, combos)
+    repro = {f.replace("\\", "/") for e in allow if "source" in e for f in glob.glob(e["source"], root_dir=root)}
     users = {}
     for kinds in sources.values():
         for kind, entries in kinds.items():
             for name, e in entries.items():
                 for f in e["files"]:
+                    if kind == "macros" and f in repro and name.startswith("dpDevRepro"):
+                        continue
                     users.setdefault(f, []).append(name)
     for f, names in sorted(users.items()):
         if f in bad or f not in ok:
@@ -164,7 +189,7 @@ def check(root=bn.ROOT, paper=None):
             for part in ("rows", "columns", "series", "panels"):
                 texts += [x.get(k) for x in item.get(part) or [] for k in ("label", "head")]
             text_rules("\n".join(t for t in texts if t), f"numbers/{section}.json")
-    return errors, source_problems(sources, paper, root)
+    return errors, source_problems(sources, paper, root, allow)
 
 
 def main():

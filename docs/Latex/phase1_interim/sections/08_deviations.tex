@@ -1,3 +1,126 @@
 % Numbers: numbers/08_deviations.json (rules: numbers/README.md)
-\section{Deviations}\label{sec:deviations}
-\emph{Stub.}
+% Sources: COMPLIANCE_AUDIT.md, RELIABILITY.md of TASK-046 and TASK-047, RESULTS_RERUN.md, L0.md, evidence/{CONFORMANCE,REPRODUCTION,ENVIRONMENT,RERUN_LIST}.md
+\section{Deviations, audit findings and open points}\label{sec:deviations}
+An audit of the code and of all Phase~1 result files found no fabricated number, no leak of the answer into the policy and no use of the simulator by a policy that counts toward a gate.
+It did find broken rules, incomplete records and doubts that are not settled. This section lists them. A second check decided for each result, and for each comparison, whether this paper may
+quote it. AI agents made both checks, as they made the experiments; nobody outside the project has repeated them.
+
+\subsection{Rules that were broken}
+\begin{itemize}
+\item \textbf{Unequal tuning (P9).} Truck had 56 tuning runs against 20 for the GRU arms in one study, and 165 against 30 in the study before. No comparison between Truck and a GRU arm is
+  therefore valid, in either direction, block~Z included. The GRU arms were not tuned equally among themselves either (Section~\ref{sec:methods-stats}).
+\item \textbf{Mislabelled files (P5).} 72 tuning files of TASK-027 were trained with a changed reward but carry the plain label for tuning runs. None is quoted here.
+\item \textbf{Selection on evaluation seeds (P8).} In TASK-017, an early study, two arms were designed after results on the same seeds had been seen, and were then scored on them. Its claim had
+  already been withdrawn and is not used.
+\item \textbf{Quotations without a source (P12).} Several internal reports quoted reference values without the source or the image caveat. One report first called a G1.1 reading of Truck a pass
+  on the mean alone; by the rule it was a fail.
+\item \textbf{Two code versions for the reruns.} The amendment asked for one commit for both groups of reruns. They were started from two. The code of both is identical; only reports and results were
+  added between them.
+\item \textbf{Late or missing entries.} The optimiser settings of the predictor W2 have no dated amendment, although they were fixed before any score existed. One score of an untrained W0 was printed before the
+  settings of the trees were registered. In TASK-047 the program that ran the control got a new option, without effect on training, and no amendment.
+\end{itemize}
+
+\subsection{What was rerun, and why}\label{sec:dev-reruns}
+\textbf{Learned and simulator Dyna.} The files of TASK-041 do not name the version of the evaluator. The code can be identified by its hash, but the record is incomplete, so those files fail our
+check. All its arms, and the arm with the reward memory of TASK-044, were trained again with the same settings and seeds. The first runs used the PC GPU (RTX~3060~Ti), the reruns a Tesla~T4. All
+38 runs finished. Table~\ref{tab:DevReruns} gives the new values, the only ones this paper uses.
+
+\input{generated/tables/DevReruns}
+
+\textbf{The old values.} Our own rule forbids quoting a file that fails the check, so the old values of TASK-041 are not printed here. They stand next to the new ones, seed by seed, in
+\srcpath{docs/experiments/2026-12-26\_phase1\_final/RESULTS\_RERUN.md}. A difference between old and new mixes the GPU, a compiler option that some old runs had, and chance.
+
+\textbf{What stayed.} Four conclusions hold on the new values: learned one-step Dyna is below the control; the horizon-16 oracle controls are above it; the learned reward is the larger error in
+the factorial; the reward model with memory stays below the control. The last two rest on two seeds.
+
+\textbf{What did not stay.}
+\begin{itemize}
+\item The old report said that learned observations with true rewards are \emph{above} the control. The new difference is $\dpWhyDModelSimDiff \pm \dpWhyDModelSimDiffSe$. The statement is withdrawn.
+\item The old report said that the second version of the model is better than the first. The new difference is $\dpWhyDVersionDiff \pm \dpWhyDVersionDiffSe$, which is not resolved.
+\item The oracle control at horizon 1 gains clearly less than before, \dpWhyTabDSimSimReward{} points of reward over the control. A gain is not shown by these two seeds.
+\end{itemize}
+
+\textbf{Predictors.} The two tree arms of E1 had run on the CPU of the PC while the networks ran on Kaggle. They were run again on Kaggle CPUs. All stored scores of the repeated logs are identical, so
+old and new values are the same. E1 was also extended from two to four seeds; no verdict changed.
+
+\subsection{Results left out}\label{sec:dev-leftout}
+\begin{description}
+\item[Contested reward (\texttt{rs0} arms).] Some arms of TASK-027 were trained without the small health term of the environment reward, two of them on ten seeds in block~J and one in a further block. Whether this breaks rule P5
+  is a question for the project owner and still open. \textbf{These results are contested and not eligible for any gate.} We name them here only so that their existence is known, and give no values.
+\item[Recipe screens of TASK-027.] They came from uncommitted code changes or from a commit that is on no branch of the project's repository, and many used the contested reward. No claim about learning-rate
+  schedules rests on them.
+\item[One replay arm of TASK-028.] Four rollouts with the normal number of epochs: two of four runs diverged and scored zero. The failure is a fact; the mean of the arm means nothing.
+\item[Variants of Truck.] No audited result exists for the variants without candidate tokens or with the prediction through the token.
+\item[Pooled values across GPUs.] Averages over blocks from the PC and from T4 GPUs, used in earlier reports, are replaced by single blocks or by pools from one GPU type.
+\item[The verdict on imagination.] The filtered oracle arms of Section~\ref{sec:whynot}~(f) were stopped by a comparison with a fixed line. Because of the open question in Section~\ref{sec:dev-lane}, we do not
+  quote that comparison as a finding.
+\item[Undecided questions.] Two diagnostics asked which half of the learned observation loses the oracle's gain. They have two seeds and answer nothing (last rows of Table~\ref{tab:AppOracle}).
+  How large an error a model may have was planned as a study and not run.
+\end{description}
+
+\subsection{PC against Kaggle: an unresolved difference}\label{sec:dev-lane}
+The horizon-1 oracle control at 1:1 had a higher reward in its first runs on the PC than the same arm on Kaggle with other seeds. If oracle arms score lower on the Kaggle machines in general, the stop of
+the work on imagination would rest on a bias.
+
+\textbf{The rerun.} We repeated the arm and its control on Kaggle, on the old seeds. The rule fixed in advance was: if the PC is more than two points higher on the oracle arm while the controls agree
+within one point, the lanes differ for imagined updates; otherwise it is an effect of the seeds. The oracle arm was more than two points higher on the PC, but the controls missed their limit by a small margin, in the other direction.
+\textbf{The registered reading is ``not resolved''.}
+
+\textbf{What the numbers suggest, after the fact.} Kaggle gives the same level on both sets of seeds, $\dpWhyFSimSimMean \pm \dpWhyFSimSimSe$ and $\dpWhyFOneMean \pm \dpWhyFOneSe$ (oracle upper-bound control, two and four
+seeds), so other seeds are an unlikely explanation. The horizon-16 oracles were not higher on the PC, so it is no general advantage of imagined data there. The GPU, the compiler option and
+chance remain, and we cannot separate them.
+
+\textbf{The second check.} A direct check on the PC, called L0, was planned with the oracle arm and its control. \textbf{L0 was not run; the difference is unresolved by that check.} The PC was not released for GPU work in the time
+planned for it.
+
+\subsection{Runs are not bit-reproducible}\label{sec:dev-repro}
+The same code, settings and seed do not always give the same agent on a GPU. Table~\ref{tab:dev-repeats} shows every repeat that ran on a T4 both times and may be quoted.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Training twice with the same seed on a Tesla T4: reward and score in \% of the first run, the second run, and their difference in points. Top: GRU-TP as control and as policy that recorded the logs of
+E1 (protocols EP-A-tuning and diag-translog, evidence level: tuning seeds). Bottom: three runs of block~Z trained again (protocol EP-A). The second runs of block~Z are checks of
+reproducibility; they are not results, count as no seed and replace nothing. $n=1$ per cell, so no SE.}
+\label{tab:dev-repeats}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Reward} & \multicolumn{3}{c}{Score} \\
+Arm & Seed & First & Second & Diff. & First & Second & Diff. \\
+\midrule
+GRU-TP & 7400 & \dpDevSameARewardFirst & \dpDevSameARewardSecond & \dpDevSameARewardDiff & \dpDevSameAScoreFirst & \dpDevSameAScoreSecond & \dpDevSameAScoreDiff \\
+GRU-TP & 7401 & \dpDevSameBRewardFirst & \dpDevSameBRewardSecond & \dpDevSameBRewardDiff & \dpDevSameBScoreFirst & \dpDevSameBScoreSecond & \dpDevSameBScoreDiff \\
+GRU-TP & 7402 & \dpDevSameCRewardFirst & \dpDevSameCRewardSecond & \dpDevSameCRewardDiff & \dpDevSameCScoreFirst & \dpDevSameCScoreSecond & \dpDevSameCScoreDiff \\
+GRU-TP & 7403 & \dpDevSameDRewardFirst & \dpDevSameDRewardSecond & \dpDevSameDRewardDiff & \dpDevSameDScoreFirst & \dpDevSameDScoreSecond & \dpDevSameDScoreDiff \\
+\midrule
+GRU+ (Z1) & 192 & \dpDevOrigOneReward & \dpDevReproOneReward & \dpDevReproDiffOneReward & \dpDevOrigOneScore & \dpDevReproOneScore & \dpDevReproDiffOneScore \\
+GRU-TP (Z2) & 192 & \dpDevOrigTwoReward & \dpDevReproTwoReward & \dpDevReproDiffTwoReward & \dpDevOrigTwoScore & \dpDevReproTwoScore & \dpDevReproDiffTwoScore \\
+GRU-TP + LP (Z3) & 192 & \dpDevOrigThreeReward & \dpDevReproThreeReward & \dpDevReproDiffThreeReward & \dpDevOrigThreeScore & \dpDevReproThreeScore & \dpDevReproDiffThreeScore \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Two of seven repeats are identical, five are not.} The rerun of Z2 differs in reward slightly more than any of the four earlier repeats. We did not look for the cause.
+\item \textbf{Single achievements move much more.} In the rerun of Z3, \texttt{defeat\_zombie} rises from \dpDevOrigThreeRate\,\% to \dpDevReproThreeRate\,\% of the episodes, in that of Z2 from
+  \dpDevOrigTwoRate\,\% to \dpDevReproTwoRate\,\%. These are the largest changes of the 22 rates.
+\item \textbf{Consequence.} Pairing by seed removes only part of the noise, and a difference of one or two points between single runs means nothing. Arms with a learned model may vary more; their repeats on one GPU type were not measured.
+\item \textbf{Evaluation is reproducible.} The saved parameters of all 50 runs of block~Z were evaluated again on the same GPU type and versions. All metrics came out identical.
+\end{itemize}
+
+\subsection{Software versions and missing records}
+\textbf{Two versions of Craftax.} The gate blocks before block~Z used \texttt{craftax==1.6.1}, block~Z \texttt{craftax==1.7.0}. The later version repairs two errors: creatures that had vanished could come back
+when the agent acted, and an inactive creature outside the view could hide a visible one in the observation. The environments are therefore not identical, and we did not measure the effect.
+Block~Z reads all three gates on one version, and earlier blocks are listed, never pooled with it.
+
+\textbf{Not recorded or not kept.} Trained parameters were saved only from TASK-048 on, so earlier results cannot be evaluated again. Complete package lists, GPU drivers and machine images are recorded per run only there.
+For runs before TASK-022 even the version of Craftax is unknown; none is quoted. The order of events rests on the project's own version history (Section~\ref{sec:question}).
+
+\textbf{A limit of the metric.} An achievement unlocked in the step of death is not counted. This can only lower our values.
+
+\subsection{Unresolved}
+\begin{itemize}
+\item Whether oracle arms score differently on the two kinds of machine, and with it how firm the stop of the work on imagination is.
+\item Whether Truck, tuned with equal effort, would be better or worse than a GRU arm.
+\item Whether the score gain of latent prediction, seen in both ten-seed blocks, is real. No line had been registered for it.
+\item How much of the difference to the references comes from the symbolic observation.
+\end{itemize}

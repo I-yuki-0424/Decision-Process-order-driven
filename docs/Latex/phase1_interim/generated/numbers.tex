@@ -556,9 +556,63 @@
 \newcommand{\dpFactsPartsTruckBlocks}{Protocol EP-A; training seeds 102--111, 132--171, 192--201; $n = 10$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: gate block.}
 % --- end 07_architecture_parts
 % --- 08_deviations
+\newcommand{\dpDevOrigOneReward}{45.77}
+\newcommand{\dpDevReproOneReward}{45.77}
+\newcommand{\dpDevReproDiffOneReward}{0.00}
+\newcommand{\dpDevOrigOneScore}{17.42}
+\newcommand{\dpDevReproOneScore}{17.42}
+\newcommand{\dpDevReproDiffOneScore}{0.00}
+\newcommand{\dpDevOrigTwoReward}{50.11}
+\newcommand{\dpDevReproTwoReward}{47.76}
+\newcommand{\dpDevReproDiffTwoReward}{\ensuremath{-}2.34}
+\newcommand{\dpDevOrigTwoScore}{20.56}
+\newcommand{\dpDevReproTwoScore}{18.15}
+\newcommand{\dpDevReproDiffTwoScore}{\ensuremath{-}2.41}
+\newcommand{\dpDevOrigThreeReward}{49.70}
+\newcommand{\dpDevReproThreeReward}{50.25}
+\newcommand{\dpDevReproDiffThreeReward}{0.55}
+\newcommand{\dpDevOrigThreeScore}{19.23}
+\newcommand{\dpDevReproThreeScore}{19.00}
+\newcommand{\dpDevReproDiffThreeScore}{\ensuremath{-}0.23}
+\newcommand{\dpDevOrigTwoRate}{42.6}
+\newcommand{\dpDevReproTwoRate}{68.0}
+\newcommand{\dpDevOrigThreeRate}{25.4}
+\newcommand{\dpDevReproThreeRate}{66.8}
+\newcommand{\dpDevSameARewardFirst}{48.70}
+\newcommand{\dpDevSameARewardSecond}{48.70}
+\newcommand{\dpDevSameARewardDiff}{0.00}
+\newcommand{\dpDevSameAScoreFirst}{20.36}
+\newcommand{\dpDevSameAScoreSecond}{20.36}
+\newcommand{\dpDevSameAScoreDiff}{0.00}
+\newcommand{\dpDevSameBRewardFirst}{48.21}
+\newcommand{\dpDevSameBRewardSecond}{48.69}
+\newcommand{\dpDevSameBRewardDiff}{0.48}
+\newcommand{\dpDevSameBScoreFirst}{18.29}
+\newcommand{\dpDevSameBScoreSecond}{19.01}
+\newcommand{\dpDevSameBScoreDiff}{0.72}
+\newcommand{\dpDevSameCRewardFirst}{50.71}
+\newcommand{\dpDevSameCRewardSecond}{49.43}
+\newcommand{\dpDevSameCRewardDiff}{\ensuremath{-}1.28}
+\newcommand{\dpDevSameCScoreFirst}{21.64}
+\newcommand{\dpDevSameCScoreSecond}{17.94}
+\newcommand{\dpDevSameCScoreDiff}{\ensuremath{-}3.70}
+\newcommand{\dpDevSameDRewardFirst}{51.03}
+\newcommand{\dpDevSameDRewardSecond}{48.74}
+\newcommand{\dpDevSameDRewardDiff}{\ensuremath{-}2.29}
+\newcommand{\dpDevSameDScoreFirst}{21.42}
+\newcommand{\dpDevSameDScoreSecond}{18.62}
+\newcommand{\dpDevSameDScoreDiff}{\ensuremath{-}2.81}
+\newcommand{\dpFactsDevReruns}{Protocol EP-A-tuning, oracle-diag-factorial, oracle-upper-bound; training seeds 7100--7103; $n = 2, 4$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: tuning seeds, oracle upper-bound control.}
 % --- end 08_deviations
 % --- 09_decision
 % --- end 09_decision
+% --- 10_appendix
+\newcommand{\dpFactsAppGateReward}{Protocol EP-A; training seeds 62--181; $n = 10$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: gate block.}
+\newcommand{\dpFactsAppGateScore}{Protocol EP-A; training seeds 62--181; $n = 10$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: gate block.}
+\newcommand{\dpFactsAppTuning}{Protocol EP-A-mini, EP-A-tuning, diag-data-scaling; training seeds 4000--4003, 5000--5003, 7000--7003, 7100--7103, 7300--7303, 7400--7403, 7500--7501; $n = 2, 4$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: tuning seeds.}
+\newcommand{\dpFactsAppOracle}{Protocol oracle-diag-factorial, oracle-diag-gate, oracle-diag-ratio, oracle-upper-bound; training seeds 7100--7103, 7400--7403; $n = 2, 4$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: oracle upper-bound control.}
+\newcommand{\dpFactsAppPredictor}{Protocol diag-predictor-ab; training seeds 7400--7403; $n = 2, 4$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: tuning seeds.}
+% --- end 10_appendix
 % --- references
 \newcommand{\dpRefMfrlBestReward}{55.49}
 \newcommand{\dpRefMfrlBestRewardSe}{1.33}

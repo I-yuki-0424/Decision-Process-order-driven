@@ -1,7 +1,7 @@
 % Numbers: numbers/03_gates.json (rules: numbers/README.md)
 \section{Gate results}\label{sec:gates}
 Block~Z is the final gate block of Phase~1: the five arms of Section~\ref{sec:arms}, each trained on the ten seeds \dpGatesZSeeds{}, which no earlier run
-had used. All 50 runs finished and none was repeated. Its rules were registered before its first run.
+had used. All 50 runs finished, and no result was replaced; three runs were later trained again as a check only (Section~\ref{sec:dev-repro}). Its rules were registered before its first run.
 
 The references of G1.1 and G1.2 were measured on the \emph{image} observation; our agents read the \emph{symbolic} one. This holds for every
 comparison with \texttt{MFRL\_4M\_reimpl} or \texttt{MFRL\_best} in this section, including the table columns that say whether a gate relation is met.
@@ -60,9 +60,7 @@ image observation (ours is symbolic). \dpFactsGatesZSeeds{}}
 
 Z0 and Z4 have no gate. The seeds of Truck-TP (Z4) spread most, from \dpGatesZFourRewardMin\,\% to \dpGatesZFourRewardMax\,\% reward. Read against the G1.1
 relation for information only, Z4 would fail it on reward (\dpGatesZFourRewardLow\,\%, symbolic, against \dpRefMfrlReimplReward\,\%, image).
-Table~\ref{tab:GatesZSeedTable} lists every seed.
-
-\input{generated/tables/GatesZSeedTable}
+Table~\ref{tab:GatesZSeedTable} in the appendix lists every seed.
 
 \subsection{Differences between the arms}
 Table~\ref{tab:GatesZDiff} pairs the arms by seed. No line was registered for these differences, and the arms did not receive equal tuning
@@ -169,4 +167,4 @@ Task, block & Date & GPU & Seeds & Reward & Score & Mean $-$ 2\,SE & Met \\
 
 \paragraph{G1.0 and G1.2.} GRU+ met G1.0 in all eight earlier blocks, among them the 20 seeds of TASK-024. GRU-TP + LP had one earlier block, J, and failed the G1.2 relation there on reward, as it does in block~Z.
 Some arms with a changed training reward were also run on ten seeds. Whether the rules allow that change is an open question, so they are not gate evidence and are not
-listed here.
+listed here (Section~\ref{sec:dev-leftout}).

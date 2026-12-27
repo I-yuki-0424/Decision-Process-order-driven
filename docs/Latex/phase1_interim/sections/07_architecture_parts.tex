@@ -67,7 +67,8 @@ to act, and the agent has no candidate tokens, search or hierarchy. The fourth i
 \subsection{Learned world model for imagination}\label{sec:parts-model}
 Four variants of a learned one-step model supplied GRU-TP with imagined transitions. All four have a lower mean reward than the same-seed control. The differences are \dpPartModelALoss{} points (first
 version of the model), \dpPartModelBLoss{} (second version), \dpPartModelCLoss{} (second version, shorter imagined paths) and \dpPartModelDLoss{} (second version, also reading the memory of the GRU) (EP-A-tuning, seeds
-7100--7103, $n=4$, paired mean $\pm$ SE; evidence level: tuning seeds). A later rule, fixed in advance, closed this route for Phase~1. The predictors W2 and X1 of
+7100--7103, $n=4$, paired mean $\pm$ SE; evidence level: tuning seeds). A later rule, fixed in advance, closed this route for Phase~1; Section~\ref{sec:dev-lane} says why we do not quote that
+rule's verdict as a finding. The predictors W2 and X1 of
 Section~\ref{sec:predictor} were never used in this way. The result therefore concerns the models that we tried, not learned models in general.
 
 \subsection{Precondition or validity model}
