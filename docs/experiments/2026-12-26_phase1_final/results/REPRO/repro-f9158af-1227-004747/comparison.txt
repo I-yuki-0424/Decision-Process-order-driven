@@ -1,0 +1,14 @@
+Z1 seed 192: reward_pct 45.77 -> 45.77 (+0.00), score_pct 17.42 -> 17.42 (+0.00)
+  22 rates, rerun - original (points): +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0
+  largest |rate difference| 0.00, rerun on Tesla T4
+Z2 seed 192: reward_pct 50.11 -> 47.76 (-2.34), score_pct 20.56 -> 18.15 (-2.41)
+  22 rates, rerun - original (points): +0.0 -0.8 -0.4 -5.5 -7.4 -9.4 -8.2 -7.8 +25.4 -10.2 -2.7 +0.0 -0.8 -10.9 -7.8 -0.8 -5.5 +2.3 -1.2 +0.0 +0.0 +0.0
+  largest |rate difference| 25.39, rerun on Tesla T4
+Z3 seed 192: reward_pct 49.70 -> 50.25 (+0.55), score_pct 19.23 -> 19.00 (-0.23)
+  22 rates, rerun - original (points): +0.4 +1.2 -10.9 +0.8 -1.6 +1.2 +2.3 -1.6 +41.4 -4.7 -0.8 +0.0 -0.8 +0.0 -14.1 +17.2 -6.2 -11.3 -0.4 +0.0 +0.0 +0.0
+  largest |rate difference| 41.41, rerun on Tesla T4
+Same-seed spread of earlier repeats (max - min per seed; SAME_SEED_REPEATS.csv):
+  across GPU models (NVIDIA GeForce RTX 3060 Ti; Tesla T4), 40 repeated seeds: reward_pct median 1.71, max 10.64; score_pct median 1.26, max 5.86
+  across GPU models (Tesla T4; cpu), 10 repeated seeds: reward_pct median 1.40, max 4.67; score_pct median 1.45, max 3.92
+  same GPU model (NVIDIA GeForce RTX 3060 Ti), 2 repeated seeds: reward_pct median 0.93, max 1.62; score_pct median 0.77, max 0.89
+  same GPU model (Tesla T4), 4 repeated seeds: reward_pct median 0.88, max 2.29; score_pct median 1.76, max 3.70
