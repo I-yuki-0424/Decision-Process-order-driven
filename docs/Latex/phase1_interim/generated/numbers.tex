@@ -205,6 +205,184 @@
 \newcommand{\dpFactsGatesZSeeds}{Protocol EP-A; training seeds 192--201; $n = 10$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: gate block. Quoted values: MFRL\_4M\_reimpl, MFRL\_best.}
 % --- end 03_gates
 % --- 04_why_not_g12
+\newcommand{\dpWhyAWideDiff}{0.10}
+\newcommand{\dpWhyAWideDiffSe}{0.48}
+\newcommand{\dpWhyAWideParams}{3.6}
+\newcommand{\dpWhyARefParams}{1.3}
+\newcommand{\dpWhyALrHigh}{0.002}
+\newcommand{\dpWhyALrHighDiff}{0.08}
+\newcommand{\dpWhyALrHighDiffSe}{1.23}
+\newcommand{\dpWhyAEpochsDiff}{\ensuremath{-}7.45}
+\newcommand{\dpWhyAEpochsDiffSe}{0.35}
+\newcommand{\dpWhyATuneLpDiff}{2.60}
+\newcommand{\dpWhyATuneLpDiffSe}{1.18}
+\newcommand{\dpWhyAJLpDiff}{0.28}
+\newcommand{\dpWhyAJLpDiffSe}{0.60}
+\newcommand{\dpWhyAJLpScoreDiff}{0.86}
+\newcommand{\dpWhyAJLpScoreDiffSe}{0.38}
+\newcommand{\dpWhyAZLpDiff}{0.04}
+\newcommand{\dpWhyAZLpDiffSe}{0.48}
+\newcommand{\dpWhyAZLpScoreDiff}{1.14}
+\newcommand{\dpWhyAZLpScoreDiffSe}{0.56}
+\newcommand{\dpWhyAZLpMean}{49.30}
+\newcommand{\dpWhyAZLpSe}{0.54}
+\newcommand{\dpWhyAZLpLow}{48.22}
+\newcommand{\dpWhyBStepsHalf}{0.5}
+\newcommand{\dpWhyBStepsOne}{1.0}
+\newcommand{\dpWhyBStepsTwo}{2.0}
+\newcommand{\dpWhyBStepsFive}{5.0}
+\newcommand{\dpWhyBFirstDiff}{13.04}
+\newcommand{\dpWhyBFirstDiffSe}{1.25}
+\newcommand{\dpWhyBSecondDiff}{11.95}
+\newcommand{\dpWhyBSecondDiffSe}{0.99}
+\newcommand{\dpWhyBLastDiff}{7.05}
+\newcommand{\dpWhyBLastDiffSe}{2.20}
+\newcommand{\dpWhyBPickOne}{12.3}
+\newcommand{\dpWhyBPickFive}{85.4}
+\newcommand{\dpWhyCTwoDiff}{\ensuremath{-}4.31}
+\newcommand{\dpWhyCTwoDiffSe}{0.61}
+\newcommand{\dpWhyCFourDiff}{\ensuremath{-}5.38}
+\newcommand{\dpWhyCFourDiffSe}{1.19}
+\newcommand{\dpWhyCEqDiff}{\ensuremath{-}2.91}
+\newcommand{\dpWhyCEqDiffSe}{0.56}
+\newcommand{\dpWhyDRefMean}{49.59}
+\newcommand{\dpWhyDLearnedShortDiff}{\ensuremath{-}5.51}
+\newcommand{\dpWhyDLearnedShortDiffSe}{1.24}
+\newcommand{\dpWhyDLearnedStateDiff}{\ensuremath{-}7.88}
+\newcommand{\dpWhyDLearnedStateDiffSe}{1.03}
+\newcommand{\dpWhyDOracleOneDiff}{9.26}
+\newcommand{\dpWhyDOracleOneDiffSe}{0.31}
+\newcommand{\dpWhyDOracleTwoDiff}{11.35}
+\newcommand{\dpWhyDOracleTwoDiffSe}{0.73}
+\newcommand{\dpWhyDVersionDiff}{1.26}
+\newcommand{\dpWhyDVersionDiffSe}{2.56}
+\newcommand{\dpWhyDRewardSimDiff}{11.00}
+\newcommand{\dpWhyDRewardSimDiffSe}{1.27}
+\newcommand{\dpWhyDRewardModelDiff}{6.18}
+\newcommand{\dpWhyDRewardModelDiffSe}{0.12}
+\newcommand{\dpWhyDObsSimDiff}{3.17}
+\newcommand{\dpWhyDObsSimDiffSe}{0.81}
+\newcommand{\dpWhyDModelSimDiff}{\ensuremath{-}0.74}
+\newcommand{\dpWhyDModelSimDiffSe}{0.75}
+\newcommand{\dpWhyEMemDiff}{\ensuremath{-}2.34}
+\newcommand{\dpWhyEMemDiffSe}{0.25}
+\newcommand{\dpWhyEMemRerunDiff}{\ensuremath{-}3.15}
+\newcommand{\dpWhyEMemRerunDiffSe}{1.09}
+\newcommand{\dpWhyEOverPlainDiff}{5.42}
+\newcommand{\dpWhyEOverPlainDiffSe}{0.80}
+\newcommand{\dpWhyEToSimDiff}{5.58}
+\newcommand{\dpWhyEToSimDiffSe}{0.47}
+\newcommand{\dpWhyFRefMean}{49.66}
+\newcommand{\dpWhyFOneMean}{51.75}
+\newcommand{\dpWhyFOneSe}{0.64}
+\newcommand{\dpWhyFSimSimMean}{51.81}
+\newcommand{\dpWhyFSimSimSe}{1.14}
+\newcommand{\dpWhyFViewFourMean}{54.36}
+\newcommand{\dpWhyFViewFourSe}{0.63}
+\newcommand{\dpWhyFOneDiff}{2.09}
+\newcommand{\dpWhyFOneDiffSe}{0.36}
+\newcommand{\dpWhyFTwoDiff}{4.99}
+\newcommand{\dpWhyFTwoDiffSe}{0.58}
+\newcommand{\dpWhyFFourDiff}{6.30}
+\newcommand{\dpWhyFOneScoreDiff}{\ensuremath{-}1.31}
+\newcommand{\dpWhyFOneScoreDiffSe}{0.98}
+\newcommand{\dpWhyFStepDiff}{1.31}
+\newcommand{\dpWhyFStepDiffSe}{0.87}
+\newcommand{\dpWhyFCostAdjTwoDiff}{1.06}
+\newcommand{\dpWhyFCostViewTwoDiff}{3.30}
+\newcommand{\dpWhyGBestMean}{36.43}
+\newcommand{\dpWhyGBestSe}{0.92}
+\newcommand{\dpWhyGBestScoreMean}{7.94}
+\newcommand{\dpWhyGBestScoreSe}{0.14}
+\newcommand{\dpWhyGRefMean}{49.47}
+\newcommand{\dpWhyGRefSe}{0.39}
+\newcommand{\dpWhyGRefScoreMean}{20.58}
+\newcommand{\dpWhyGRefScoreSe}{0.16}
+\newcommand{\dpWhyGStone}{6.1}
+\newcommand{\dpWhyGStoneRef}{80.7}
+\newcommand{\dpWhyGapD}{5.90}
+\newcommand{\dpWhyGapF}{5.83}
+\newcommand{\dpWhyTabAWideReward}{0.10 $\pm$ 0.48}
+\newcommand{\dpWhyTabAWideScore}{1.79 $\pm$ 1.09}
+\newcommand{\dpWhyTabATuneLpReward}{2.60 $\pm$ 1.18}
+\newcommand{\dpWhyTabATuneLpScore}{3.17 $\pm$ 0.98}
+\newcommand{\dpWhyTabAJLpReward}{0.28 $\pm$ 0.60}
+\newcommand{\dpWhyTabAJLpScore}{0.86 $\pm$ 0.38}
+\newcommand{\dpWhyTabAZLpReward}{0.04 $\pm$ 0.48}
+\newcommand{\dpWhyTabAZLpScore}{1.14 $\pm$ 0.56}
+\newcommand{\dpWhyTabBHalfReward}{\ensuremath{-}13.04 $\pm$ 1.25}
+\newcommand{\dpWhyTabBHalfScore}{\ensuremath{-}7.86 $\pm$ 1.40}
+\newcommand{\dpWhyTabBTwoReward}{11.95 $\pm$ 0.99}
+\newcommand{\dpWhyTabBTwoScore}{9.89 $\pm$ 1.35}
+\newcommand{\dpWhyTabBFiveReward}{19.01 $\pm$ 1.35}
+\newcommand{\dpWhyTabBFiveScore}{16.12 $\pm$ 1.36}
+\newcommand{\dpWhyTabCTwoReward}{\ensuremath{-}4.31 $\pm$ 0.61}
+\newcommand{\dpWhyTabCTwoScore}{\ensuremath{-}2.60 $\pm$ 0.56}
+\newcommand{\dpWhyTabCFourReward}{\ensuremath{-}5.38 $\pm$ 1.19}
+\newcommand{\dpWhyTabCFourScore}{\ensuremath{-}4.17 $\pm$ 1.26}
+\newcommand{\dpWhyTabCEqReward}{\ensuremath{-}2.91 $\pm$ 0.56}
+\newcommand{\dpWhyTabCEqScore}{\ensuremath{-}3.57 $\pm$ 0.47}
+\newcommand{\dpWhyTabDLearnedOneReward}{\ensuremath{-}7.71 $\pm$ 2.22}
+\newcommand{\dpWhyTabDLearnedOneScore}{\ensuremath{-}6.79 $\pm$ 1.02}
+\newcommand{\dpWhyTabDLearnedTwoReward}{\ensuremath{-}6.46 $\pm$ 0.98}
+\newcommand{\dpWhyTabDLearnedTwoScore}{\ensuremath{-}6.05 $\pm$ 0.69}
+\newcommand{\dpWhyTabDLearnedShortReward}{\ensuremath{-}5.51 $\pm$ 1.24}
+\newcommand{\dpWhyTabDLearnedShortScore}{\ensuremath{-}6.23 $\pm$ 0.62}
+\newcommand{\dpWhyTabDLearnedStateReward}{\ensuremath{-}7.88 $\pm$ 1.03}
+\newcommand{\dpWhyTabDLearnedStateScore}{\ensuremath{-}6.18 $\pm$ 1.23}
+\newcommand{\dpWhyTabDOracleOneReward}{9.26 $\pm$ 0.31}
+\newcommand{\dpWhyTabDOracleOneScore}{6.75 $\pm$ 0.61}
+\newcommand{\dpWhyTabDOracleTwoReward}{11.35 $\pm$ 0.73}
+\newcommand{\dpWhyTabDOracleTwoScore}{7.91 $\pm$ 0.88}
+\newcommand{\dpWhyTabDSimSimReward}{2.43 $\pm$ 1.56}
+\newcommand{\dpWhyTabDSimSimScore}{\ensuremath{-}0.48 $\pm$ 1.15}
+\newcommand{\dpWhyTabDSimModelReward}{\ensuremath{-}8.57 $\pm$ 0.29}
+\newcommand{\dpWhyTabDSimModelScore}{\ensuremath{-}8.55 $\pm$ 0.09}
+\newcommand{\dpWhyTabDModelSimReward}{\ensuremath{-}0.74 $\pm$ 0.75}
+\newcommand{\dpWhyTabDModelSimScore}{\ensuremath{-}3.40 $\pm$ 0.26}
+\newcommand{\dpWhyTabDModelModelReward}{\ensuremath{-}6.92 $\pm$ 0.63}
+\newcommand{\dpWhyTabDModelModelScore}{\ensuremath{-}6.92 $\pm$ 0.98}
+\newcommand{\dpWhyTabEMemReward}{\ensuremath{-}2.34 $\pm$ 0.25}
+\newcommand{\dpWhyTabEMemScore}{\ensuremath{-}6.08 $\pm$ 0.63}
+\newcommand{\dpWhyTabEMemRerunReward}{\ensuremath{-}3.15 $\pm$ 1.09}
+\newcommand{\dpWhyTabEMemRerunScore}{\ensuremath{-}5.87 $\pm$ 0.02}
+\newcommand{\dpWhyTabFOneReward}{2.09 $\pm$ 0.36}
+\newcommand{\dpWhyTabFOneScore}{\ensuremath{-}1.31 $\pm$ 0.98}
+\newcommand{\dpWhyTabFTwoReward}{4.99 $\pm$ 0.58}
+\newcommand{\dpWhyTabFTwoScore}{2.39 $\pm$ 0.42}
+\newcommand{\dpWhyTabFFourReward}{6.30 $\pm$ 1.20}
+\newcommand{\dpWhyTabFFourScore}{3.05 $\pm$ 1.34}
+\newcommand{\dpWhyTabFAdjTwoReward}{3.93 $\pm$ 0.82}
+\newcommand{\dpWhyTabFAdjTwoScore}{2.51 $\pm$ 0.93}
+\newcommand{\dpWhyTabFViewTwoReward}{1.70 $\pm$ 1.63}
+\newcommand{\dpWhyTabFViewTwoScore}{\ensuremath{-}0.74 $\pm$ 1.49}
+\newcommand{\dpWhyTabFAdjFourReward}{3.47 $\pm$ 1.06}
+\newcommand{\dpWhyTabFAdjFourScore}{0.96 $\pm$ 1.56}
+\newcommand{\dpWhyTabFViewFourReward}{4.70 $\pm$ 0.26}
+\newcommand{\dpWhyTabFViewFourScore}{2.57 $\pm$ 0.74}
+\newcommand{\dpWhyTabGQTwoReward}{\ensuremath{-}13.03 $\pm$ 0.53}
+\newcommand{\dpWhyTabGQTwoScore}{\ensuremath{-}12.64 $\pm$ 0.30}
+\newcommand{\dpWhySeedsAScreen}{4000--4003}
+\newcommand{\dpWhyNAScreen}{4}
+\newcommand{\dpWhySeedsATune}{5000--5003}
+\newcommand{\dpWhyNATune}{4}
+\newcommand{\dpWhySeedsAJ}{172--181}
+\newcommand{\dpWhyNAJ}{10}
+\newcommand{\dpWhySeedsAZ}{192--201}
+\newcommand{\dpWhyNAZ}{10}
+\newcommand{\dpWhySeedsB}{7000--7003}
+\newcommand{\dpWhyNB}{4}
+\newcommand{\dpWhySeedsCEq}{7300--7303}
+\newcommand{\dpWhyNCEq}{4}
+\newcommand{\dpWhySeedsD}{7100--7103}
+\newcommand{\dpWhyND}{4}
+\newcommand{\dpWhySeedsDTwo}{7100--7101}
+\newcommand{\dpWhyNDTwo}{2}
+\newcommand{\dpWhySeedsF}{7400--7403}
+\newcommand{\dpWhyNF}{4}
+\newcommand{\dpWhySeedsG}{7500--7501}
+\newcommand{\dpWhyNG}{2}
+\newcommand{\dpFactsWhyScaling}{Protocol EP-A-mini, EP-A-tuning, diag-data-scaling; training seeds 7000--7003; $n = 4$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: tuning seeds.}
 % --- end 04_why_not_g12
 % --- 05_predictor
 \newcommand{\dpPredSteps}{299,008}
