@@ -336,9 +336,9 @@ def crafter(rates):
     return math.exp(sum(math.log1p(r) for r in rates) / len(rates)) - 1
 
 
-def lfs_id(name):
+def lfs_id(name, folder="Z"):
     """sha256 that output/ has for this result: from the pointer, or of the file itself when it is pulled."""
-    with open(os.path.join(REPO, "output", "phase1", "final_t048", "Z", name), "rb") as h:
+    with open(os.path.join(REPO, "output", "phase1", "final_t048", folder, name), "rb") as h:
         blob = h.read()
     m = re.search(rb"oid sha256:([0-9a-f]{64})", blob) if blob.startswith(b"version https://git-lfs") else None
     return m[1].decode() if m else hashlib.sha256(blob).hexdigest()
