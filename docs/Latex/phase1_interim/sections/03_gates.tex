@@ -1,14 +1,172 @@
 % Numbers: numbers/03_gates.json (rules: numbers/README.md)
 \section{Gate results}\label{sec:gates}
-\emph{Stub: worked example of the number, table and figure mechanism.}
-GRU-TP on block J (seeds \dpGatesJSeeds{}, $n=\dpGatesJN$): reward $\dpGatesJGruRewardMean \pm \dpGatesJGruRewardSe$\,\%,
-score $\dpGatesJGruScoreMean \pm \dpGatesJGruScoreSe$\,\%; \dpGatesJGruRewardGap{} points of reward below \texttt{MFRL\_best}.
+Block~Z is the final gate block of Phase~1: the five arms of Section~\ref{sec:arms}, each trained on the ten seeds \dpGatesZSeeds{}, which no earlier run
+had used. All 50 runs finished and none was repeated. Its rules were registered before its first run.
 
-\input{generated/tables/GatesBlockJ}
+The references of G1.1 and G1.2 were measured on the \emph{image} observation; our agents read the \emph{symbolic} one. This holds for every
+comparison with \texttt{MFRL\_4M\_reimpl} or \texttt{MFRL\_best} in this section, including the table columns that say whether a gate relation is met.
+
+\subsection{Block Z}
+Table~\ref{tab:gates-z} gives the three gate readings, and Figure~\ref{fig:GatesZSeeds} shows the seeds.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Block~Z against the gates, in \%. Each gate is read on its own arm, on unrounded values, and needs both metrics. G1.0 uses
+\dpRulesCalibFactor{} times \texttt{MFRL\_4M\_reimpl}, G1.1 \texttt{MFRL\_4M\_reimpl} and G1.2 \texttt{MFRL\_best}, all from \citet{dedieu2025improving}, Table~1
+(image observation; ours is symbolic). \dpFactsGatesZSeedTable{}}
+\label{tab:gates-z}
+\begin{tabular}{@{}lllrrrll@{}}
+\toprule
+Arm & Gate & Metric & Mean & SE & Mean $-$ 2\,SE & Line & Verdict \\
+\midrule
+Z1 GRU+ & G1.0 & Reward & \dpGatesZOneRewardMean & \dpGatesZOneRewardSe & \dpGatesZOneRewardLow & mean $\ge$ \dpGateCalibReward & met \\
+ &  & Score & \dpGatesZOneScoreMean & \dpGatesZOneScoreSe & \dpGatesZOneScoreLow & mean $\ge$ \dpGateCalibScore & met \\
+Z2 GRU-TP & G1.1 & Reward & \dpGatesZTwoRewardMean & \dpGatesZTwoRewardSe & \dpGatesZTwoRewardLow & mean $-$ 2\,SE $>$ \dpRefMfrlReimplReward & met \\
+ &  & Score & \dpGatesZTwoScoreMean & \dpGatesZTwoScoreSe & \dpGatesZTwoScoreLow & mean $-$ 2\,SE $>$ \dpRefMfrlReimplScore & met \\
+Z3 GRU-TP + LP & G1.2 & Reward & \dpGatesZThreeRewardMean & \dpGatesZThreeRewardSe & \dpGatesZThreeRewardLow & mean $-$ 2\,SE $>$ \dpRefMfrlBestReward & \textbf{not met} \\
+ &  & Score & \dpGatesZThreeScoreMean & \dpGatesZThreeScoreSe & \dpGatesZThreeScoreLow & mean $-$ 2\,SE $>$ \dpRefMfrlBestScore & met \\
+Z0 GRU & none & Reward & \dpGatesZZeroRewardMean & \dpGatesZZeroRewardSe & \dpGatesZZeroRewardLow & --- & --- \\
+ &  & Score & \dpGatesZZeroScoreMean & \dpGatesZZeroScoreSe & \dpGatesZZeroScoreLow & --- & --- \\
+Z4 Truck-TP & none & Reward & \dpGatesZFourRewardMean & \dpGatesZFourRewardSe & \dpGatesZFourRewardLow & --- & --- \\
+ &  & Score & \dpGatesZFourScoreMean & \dpGatesZFourScoreSe & \dpGatesZFourScoreLow & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{G1.2 failed.} The arm GRU-TP + LP (Z3) misses \texttt{MFRL\_best} on reward: its mean minus two SE is \dpGatesZThreeRewardLow\,\% against a line of
+\dpRefMfrlBestReward\,\% (image observation; ours is symbolic), which is \dpGatesLineGapLow{} points short, and even its mean is \dpGatesLineGapMean{} points short. The score part is met
+(\dpGatesZThreeScoreLow\,\% against \dpRefMfrlBestScore\,\%), but the gate needs both. We had stated this expectation before the runs.
+Because Phase~1 closes only when every gate passes, block~Z does not close it. The failure concerns this configuration; it does not show
+that the line is out of reach at one million steps. Section~\ref{sec:whynot} looks for reasons.
+
+\paragraph{G1.1: the relation is met, on the third gate block of this arm.} GRU-TP (Z2) has a mean minus two SE of \dpGatesZTwoRewardLow\,\% reward and
+\dpGatesZTwoScoreLow\,\% score, above \texttt{MFRL\_4M\_reimpl} (\dpRefMfrlReimplReward\,\% and \dpRefMfrlReimplScore\,\%, image observation), with
+\dpGatesZTwoParams{} trained parameters, under the limit of \dpRulesParamLimit. It is not a first attempt: the first gate block of this arm failed and
+the second passed (Section~\ref{sec:gates-earlier}).
+
+\paragraph{G1.0 passed.} The baseline GRU+ (Z1) reaches \dpGatesZOneRewardMean\,\% reward and \dpGatesZOneScoreMean\,\% score, above the calibration lines of
+\dpGateCalibReward\,\% and \dpGateCalibScore\,\%. This gate compares the mean itself, not the mean minus two SE.
+
+Meeting G1.0 or G1.1 does not mean that our agent is better than the agent of the reference paper: the observation and the network both differ, and the gate rule
+treats the reference as exact although it has an SE of its own (Table~\ref{tab:references}).
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/GatesBlockJSeeds.pdf}
-\caption{Block J per seed (dots), with the mean and $\pm 2$\,SE (bar). \dpFactsGatesBlockJSeeds{}}
-\label{fig:GatesBlockJSeeds}
+\includegraphics[width=0.98\textwidth]{figures/GatesZSeeds.pdf}
+\caption{Block~Z, one dot per training seed; the diamond and bar are the mean and $\pm 2$\,SE. Dashed lines are the reference means, measured on the
+image observation (ours is symbolic). \dpFactsGatesZSeeds{}}
+\label{fig:GatesZSeeds}
 \end{figure}
+
+Z0 and Z4 have no gate. The seeds of Truck-TP (Z4) spread most, from \dpGatesZFourRewardMin\,\% to \dpGatesZFourRewardMax\,\% reward. Read against the G1.1
+relation for information only, Z4 would fail it on reward (\dpGatesZFourRewardLow\,\%, symbolic, against \dpRefMfrlReimplReward\,\%, image).
+Table~\ref{tab:GatesZSeedTable} lists every seed.
+
+\input{generated/tables/GatesZSeedTable}
+
+\subsection{Differences between the arms}
+Table~\ref{tab:GatesZDiff} pairs the arms by seed. No line was registered for these differences, and the arms did not receive equal tuning
+(Section~\ref{sec:methods-stats}).
+\begin{itemize}
+\item \textbf{Z1 and Z0} differ in network, recipe and tuning effort together. The difference cannot be assigned to any one of them.
+\item \textbf{Z2 and Z1} differ only in the transition-prediction loss. Both metrics are higher with it.
+\item \textbf{Z3 and Z2} differ only in the latent-prediction loss. We see no gain in reward. The score difference is about two SE. Block~J, on other seeds, gave the same picture:
+  \dpGatesJLpGainReward{} points of reward and \dpGatesJLpGainScore{} of score (paired, seeds \dpGatesLpJSeeds, $n=10$, mean and SE, gate block). We treat the
+  score gain as a lead, not as a result. Equality on reward is not shown either.
+\end{itemize}
+We give no difference between Z4 and the GRU arms. The Truck family received more tuning runs than the GRU arms, so the comparison would not be fair in either
+direction.
+
+\input{generated/tables/GatesZDiff}
+
+\subsection{Achievements}
+Table~\ref{tab:GatesZRates} shows where the averages come from. Four achievements were never unlocked by any arm on any seed: \texttt{eat\_plant},
+\texttt{collect\_diamond}, \texttt{make\_iron\_pickaxe} and \texttt{make\_iron\_sword}. Iron itself is collected in only \dpGatesZOneIron\,\%, \dpGatesZTwoIron\,\% and
+\dpGatesZThreeIron\,\% of the episodes of Z1, Z2 and Z3. The auxiliary losses do not raise every rate. From Z1 to Z2, \texttt{make\_stone\_sword} rises from \dpGatesZOneSword\,\% to \dpGatesZTwoSword\,\%, while
+\texttt{wake\_up} falls from \dpGatesZOneWake\,\% to \dpGatesZTwoWake\,\%. We picked these two rows after seeing the table.
+
+\input{generated/tables/GatesZRates}
+
+\subsection{Earlier attempts}\label{sec:gates-earlier}
+The same arms ran in earlier blocks of ten seeds, in October 2026. These blocks used Craftax \texttt{1.6.1} and other package versions, and some ran on another
+GPU (``PC'', an RTX 3060 Ti; ``T4'' is a Tesla T4 on Kaggle). Block~Z used Craftax \texttt{1.7.0} on T4s. We therefore list the earlier blocks and neither
+pool them with block~Z nor compare them with it.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{All earlier blocks of GRU-TP, the arm of G1.1, in \% (mean $\pm$ SE). ``Met'' is the G1.1 relation, mean $-$ 2\,SE above \texttt{MFRL\_4M\_reimpl}
+(\dpRefMfrlReimplReward{} / \dpRefMfrlReimplScore, image observation; ours is symbolic), on both metrics. Blocks A to I belong to TASK-025, block J to TASK-027. Protocol EP-A; $n=10$ training
+seeds per block; SE is the sample SD$/\sqrt{n}$; evidence level: gate block, with the status of each block in the last column.}
+\label{tab:gates-tp-attempts}
+\begin{tabular}{@{}lllrrrrll@{}}
+\toprule
+Block & Date & GPU & Seeds & Reward & Score & Mean $-$ 2\,SE & Met & Status \\
+\midrule
+A & 9--10 Oct & PC & \dpGatesTpASeeds & \dpGatesTpAReward & \dpGatesTpAScore & \dpGatesTpARewardLow{} / \dpGatesTpAScoreLow & \textbf{no} & \textbf{1st gate block} \\
+B & 9 Oct & T4 & \dpGatesTpBSeeds & \dpGatesTpBReward & \dpGatesTpBScore & \dpGatesTpBRewardLow{} / \dpGatesTpBScoreLow & yes & no gate evidence \\
+C & 9--10 Oct & T4 & \dpGatesTpCSeeds & \dpGatesTpCReward & \dpGatesTpCScore & \dpGatesTpCRewardLow{} / \dpGatesTpCScoreLow & yes & replication \\
+F & 10 Oct & PC & \dpGatesTpFSeeds & \dpGatesTpFReward & \dpGatesTpFScore & \dpGatesTpFRewardLow{} / \dpGatesTpFScoreLow & yes & replication \\
+G & 10 Oct & T4 & \dpGatesTpGSeeds & \dpGatesTpGReward & \dpGatesTpGScore & \dpGatesTpGRewardLow{} / \dpGatesTpGScoreLow & yes & replication \\
+H & 10 Oct & T4 & \dpGatesTpHSeeds & \dpGatesTpHReward & \dpGatesTpHScore & \dpGatesTpHRewardLow{} / \dpGatesTpHScoreLow & yes & replication \\
+I & 10 Oct & T4 & \dpGatesTpISeeds & \dpGatesTpIReward & \dpGatesTpIScore & \dpGatesTpIRewardLow{} / \dpGatesTpIScoreLow & yes & \textbf{2nd gate block} \\
+J & 22 Oct & T4 & \dpGatesTpJSeeds & \dpGatesTpJReward & \dpGatesTpJScore & \dpGatesTpJRewardLow{} / \dpGatesTpJScoreLow & yes & control arm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The attempts at G1.1 with GRU-TP} (Table~\ref{tab:gates-tp-attempts}).
+\begin{itemize}
+\item \textbf{Block A, the first gate block, failed.} Its mean minus two SE was \dpGatesTpARewardLow\,\% reward (symbolic) against \dpRefMfrlReimplReward\,\% (image), short by \dpGatesTpAMiss{} points.
+  Its score part was met.
+\item \textbf{Block B is not gate evidence.} GRU-TP was registered as a baseline and became a gate candidate only after block~B had been seen.
+\item \textbf{Blocks C, F, G and H are replications.} Block~F was registered with the statement that it could not repair block~A.
+\item \textbf{Block I, the second gate block, passed.} It was registered after block~A had failed, before its own runs, on new seeds and with an unchanged configuration.
+\item \textbf{Block J} was the same-seed control of another arm and no gate block.
+\item \textbf{Block Z, the third gate block, meets the relation.} It was registered after block~I had passed. By its own registration, a pass does not turn it into a first attempt.
+\end{itemize}
+The relation holds in seven of the eight earlier blocks, and in block~Z. The block that failed is the first gate block. \textbf{Whether the earlier pass on the second attempt closes G1.1 is
+the ruling of the project owner. This paper does not decide it.}
+
+\paragraph{Other arms at G1.1.} Truck-TP (Table~\ref{tab:gates-other-attempts}) met the relation in two of its five earlier blocks; it failed in block~I, its only registered gate block. Another Truck
+variant, with the transition loss applied through the action tokens, had block~A as its registered gate block and failed it as well. Further Truck variants were read against the
+relation in TASK-024 and TASK-025, and none met it. One of these readings was first reported as a pass, on the mean alone, and later corrected to a fail. The files of all these other
+variants have not been checked for conformance, so we give no values for them.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Earlier blocks of the arms of Z1, Z3 and Z4, in \% (mean $\pm$ SE). ``Met'' refers to the gate named in each part, on both metrics; for G1.0 the means count, for G1.1 and G1.2 the mean $-$ 2\,SE.
+The lines are those of Table~\ref{tab:gates-z} (references: image observation; ours is symbolic). The first column gives task and block. Protocol EP-A; $n=10$ training seeds per
+block; SE is the sample SD$/\sqrt{n}$; evidence level: gate block.}
+\label{tab:gates-other-attempts}
+\begin{tabular}{@{}lllrrrrl@{}}
+\toprule
+Task, block & Date & GPU & Seeds & Reward & Score & Mean $-$ 2\,SE & Met \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{GRU+ (the arm of Z1), read against G1.0}} \\
+024, 1st & 7 Oct & PC & \dpGatesPlusFirstSeeds & \dpGatesPlusFirstReward & \dpGatesPlusFirstScore & \dpGatesPlusFirstRewardLow{} / \dpGatesPlusFirstScoreLow & yes \\
+024, 2nd & 7--8 Oct & PC & \dpGatesPlusSecondSeeds & \dpGatesPlusSecondReward & \dpGatesPlusSecondScore & \dpGatesPlusSecondRewardLow{} / \dpGatesPlusSecondScoreLow & yes \\
+025, A & 9--10 Oct & PC & \dpGatesPlusASeeds & \dpGatesPlusAReward & \dpGatesPlusAScore & \dpGatesPlusARewardLow{} / \dpGatesPlusAScoreLow & yes \\
+025, B & 9 Oct & T4 & \dpGatesPlusBSeeds & \dpGatesPlusBReward & \dpGatesPlusBScore & \dpGatesPlusBRewardLow{} / \dpGatesPlusBScoreLow & yes \\
+025, C & 9--10 Oct & T4 & \dpGatesPlusCSeeds & \dpGatesPlusCReward & \dpGatesPlusCScore & \dpGatesPlusCRewardLow{} / \dpGatesPlusCScoreLow & yes \\
+025, D & 10 Oct & PC & \dpGatesPlusDSeeds & \dpGatesPlusDReward & \dpGatesPlusDScore & \dpGatesPlusDRewardLow{} / \dpGatesPlusDScoreLow & yes \\
+025, E & 9--10 Oct & T4 & \dpGatesPlusESeeds & \dpGatesPlusEReward & \dpGatesPlusEScore & \dpGatesPlusERewardLow{} / \dpGatesPlusEScoreLow & yes \\
+025, H & 10 Oct & T4 & \dpGatesPlusHSeeds & \dpGatesPlusHReward & \dpGatesPlusHScore & \dpGatesPlusHRewardLow{} / \dpGatesPlusHScoreLow & yes \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{GRU-TP + LP (the arm of Z3), read against G1.2}} \\
+027, J & 22 Oct & T4 & \dpGatesLpJSeeds & \dpGatesLpJReward & \dpGatesLpJScore & \dpGatesLpJRewardLow{} / \dpGatesLpJScoreLow & \textbf{no} \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Truck-TP (the arm of Z4), read against G1.1; only block I was a registered gate block}} \\
+025, C & 9--10 Oct & T4 & \dpGatesTruckCSeeds & \dpGatesTruckCReward & \dpGatesTruckCScore & \dpGatesTruckCRewardLow{} / \dpGatesTruckCScoreLow & \textbf{no} \\
+025, F & 10 Oct & PC & \dpGatesTruckFSeeds & \dpGatesTruckFReward & \dpGatesTruckFScore & \dpGatesTruckFRewardLow{} / \dpGatesTruckFScoreLow & yes \\
+025, G & 10 Oct & T4 & \dpGatesTruckGSeeds & \dpGatesTruckGReward & \dpGatesTruckGScore & \dpGatesTruckGRewardLow{} / \dpGatesTruckGScoreLow & \textbf{no} \\
+025, H & 10 Oct & T4 & \dpGatesTruckHSeeds & \dpGatesTruckHReward & \dpGatesTruckHScore & \dpGatesTruckHRewardLow{} / \dpGatesTruckHScoreLow & yes \\
+025, I & 10 Oct & T4 & \dpGatesTruckISeeds & \dpGatesTruckIReward & \dpGatesTruckIScore & \dpGatesTruckIRewardLow{} / \dpGatesTruckIScoreLow & \textbf{no} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{G1.0 and G1.2.} GRU+ met G1.0 in all eight earlier blocks, among them the 20 seeds of TASK-024. GRU-TP + LP had one earlier block, J, and failed the G1.2 relation there on reward, as it does in block~Z.
+Some arms with a changed training reward were also run on ten seeds. Whether the rules allow that change is an open question, so they are not gate evidence and are not
+listed here.

@@ -1,3 +1,46 @@
 % Numbers: numbers/06_efficiency.json (rules: numbers/README.md)
-\section{Efficiency}\label{sec:efficiency}
-\emph{Stub.}
+\section{Efficiency (post hoc, not a registered gate)}\label{sec:efficiency}
+This section is descriptive. No gate and no threshold concerns efficiency, except the parameter limit of G1.1, and nothing here changes a verdict of Section~\ref{sec:gates}.
+Table~\ref{tab:efficiency} lists size and cost of the arms Z1 to Z4 in block~Z.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Size and cost per run in block~Z, \textbf{post hoc}. Training time includes compilation. GPU-hours are the time for training and evaluation on one Tesla T4,
+without process start and queue. Environment steps per second are the \dpEffSteps{} steps of a run divided by the mean training time. Values with $\pm$ are mean and SE
+(sample SD$/\sqrt{n}$). Protocol EP-A; training seeds \dpGatesZSeeds; $n=\dpGatesZN$ seeds per arm; evidence level: gate block for reward and score, descriptive for the rest.}
+\label{tab:efficiency}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Z1 GRU+ & Z2 GRU-TP & Z3 GRU-TP + LP & Z4 Truck-TP \\
+\midrule
+Trained parameters & \dpEffOneParams & \dpEffTwoParams & \dpEffThreeParams & \dpEffFourParams \\
+Parameters used to act & \dpEffOneDeployed & \dpEffTwoDeployed & \dpEffThreeDeployed & \dpEffFourDeployed \\
+\midrule
+Training time (s) & \dpEffOneTrain & \dpEffTwoTrain & \dpEffThreeTrain & \dpEffFourTrain \\
+\quad minimum to maximum & \dpEffOneTrainMin--\dpEffOneTrainMax & \dpEffTwoTrainMin--\dpEffTwoTrainMax & \dpEffThreeTrainMin--\dpEffThreeTrainMax & \dpEffFourTrainMin--\dpEffFourTrainMax \\
+Training and evaluation (s) & \dpEffOneWall & \dpEffTwoWall & \dpEffThreeWall & \dpEffFourWall \\
+GPU-hours per run & \dpEffOneHours & \dpEffTwoHours & \dpEffThreeHours & \dpEffFourHours \\
+Environment steps per second & \dpEffOneSpeed & \dpEffTwoSpeed & \dpEffThreeSpeed & \dpEffFourSpeed \\
+\midrule
+Reward (\%) & $\dpGatesZOneRewardMean \pm \dpGatesZOneRewardSe$ & $\dpGatesZTwoRewardMean \pm \dpGatesZTwoRewardSe$ & $\dpGatesZThreeRewardMean \pm \dpGatesZThreeRewardSe$ & $\dpGatesZFourRewardMean \pm \dpGatesZFourRewardSe$ \\
+Score (\%) & $\dpGatesZOneScoreMean \pm \dpGatesZOneScoreSe$ & $\dpGatesZTwoScoreMean \pm \dpGatesZTwoScoreSe$ & $\dpGatesZThreeScoreMean \pm \dpGatesZThreeScoreSe$ & $\dpGatesZFourScoreMean \pm \dpGatesZFourScoreSe$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Size.} The trained parameters include the auxiliary networks, which are dropped after training. Z1, Z2 and Z3 therefore act with the same number of
+parameters.
+
+\paragraph{Time.} Fewer parameters did not mean less compute: Z4 has the fewest parameters and the longest training time of the four, although it trains for \dpMethTruckEpochs{} epochs per update
+instead of \dpMethEpochs. Its reward and score stand in the table for completeness. We draw no conclusion about the relative merit of Truck and the GRU arms, because
+their tuning was unequal (Section~\ref{sec:methods-stats}). Two runs shared one machine, so all times hold for this setup only.
+
+\paragraph{Parameter counts of the references.} \citet{dedieu2025improving}, Table~1, gives \dpRefMfrlReimplParams{} parameters for \texttt{MFRL\_4M\_reimpl} and
+\dpRefMfrlBestParams{} for \texttt{MFRL\_best}, both on the image observation; ours is symbolic. All our arms are smaller. We give no ratio, because it would not be a like-for-like comparison:
+\begin{itemize}
+\item \textbf{The inputs differ.} The reference agents receive pixels and need a visual encoder, whose parameters are part of their count. Our agents receive a vector that already names the
+  content of each visible cell. Part of the work that the reference networks must learn is done for ours by the environment.
+\item \textbf{The results differ.} None of our arms surpasses \texttt{MFRL\_best} on reward (Table~\ref{tab:gates-z}), so a smaller count against that reference does not stand for the same performance.
+\item \textbf{Parameters are not compute}, as the times above show. We have no training times of the two reference agents to set against ours.
+\end{itemize}
+A fair statement on efficiency would need both networks on the same observation, with equal tuning and measured on the same hardware. We have not done that experiment.

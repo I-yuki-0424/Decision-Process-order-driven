@@ -39,28 +39,213 @@
 \newcommand{\dpMethUpdates}{244}
 % --- end 02_methods
 % --- 03_gates
-\newcommand{\dpGatesJGruRewardMean}{49.33}
-\newcommand{\dpGatesJGruRewardSe}{0.35}
-\newcommand{\dpGatesJGruRewardLow}{48.62}
-\newcommand{\dpGatesJGruScoreMean}{19.01}
-\newcommand{\dpGatesJGruScoreSe}{0.46}
-\newcommand{\dpGatesJGruScoreLow}{18.09}
-\newcommand{\dpGatesJSeeds}{172--181}
-\newcommand{\dpGatesJN}{10}
-\newcommand{\dpGatesJGruParams}{1,254,358}
-\newcommand{\dpGatesJGruWallMinutes}{8.5}
-\newcommand{\dpGatesJLearningRate}{0.001}
-\newcommand{\dpGatesJLpRewardGain}{0.28}
-\newcommand{\dpGatesJLpRewardGainSe}{0.60}
-\newcommand{\dpGatesJGruRewardGap}{6.16}
-\newcommand{\dpFactsGatesBlockJ}{Protocol EP-A; training seeds 172--181; $n = 10$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: gate block. Quoted values: MFRL\_4M\_reimpl, MFRL\_best.}
-\newcommand{\dpFactsGatesBlockJSeeds}{Protocol EP-A; training seeds 172--181; $n = 10$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: gate block. Quoted values: MFRL\_4M\_reimpl, MFRL\_best.}
+\newcommand{\dpGatesZZeroRewardMean}{33.53}
+\newcommand{\dpGatesZZeroRewardSe}{0.57}
+\newcommand{\dpGatesZZeroRewardLow}{32.39}
+\newcommand{\dpGatesZZeroScoreMean}{9.26}
+\newcommand{\dpGatesZZeroScoreSe}{0.39}
+\newcommand{\dpGatesZZeroScoreLow}{8.49}
+\newcommand{\dpGatesZOneRewardMean}{47.10}
+\newcommand{\dpGatesZOneRewardSe}{0.33}
+\newcommand{\dpGatesZOneRewardLow}{46.44}
+\newcommand{\dpGatesZOneScoreMean}{16.68}
+\newcommand{\dpGatesZOneScoreSe}{0.49}
+\newcommand{\dpGatesZOneScoreLow}{15.69}
+\newcommand{\dpGatesZTwoRewardMean}{49.26}
+\newcommand{\dpGatesZTwoRewardSe}{0.40}
+\newcommand{\dpGatesZTwoRewardLow}{48.47}
+\newcommand{\dpGatesZTwoScoreMean}{18.57}
+\newcommand{\dpGatesZTwoScoreSe}{0.57}
+\newcommand{\dpGatesZTwoScoreLow}{17.44}
+\newcommand{\dpGatesZThreeRewardMean}{49.30}
+\newcommand{\dpGatesZThreeRewardSe}{0.54}
+\newcommand{\dpGatesZThreeRewardLow}{48.22}
+\newcommand{\dpGatesZThreeScoreMean}{19.71}
+\newcommand{\dpGatesZThreeScoreSe}{0.58}
+\newcommand{\dpGatesZThreeScoreLow}{18.56}
+\newcommand{\dpGatesZFourRewardMean}{46.46}
+\newcommand{\dpGatesZFourRewardSe}{1.60}
+\newcommand{\dpGatesZFourRewardLow}{43.25}
+\newcommand{\dpGatesZFourScoreMean}{15.99}
+\newcommand{\dpGatesZFourScoreSe}{1.54}
+\newcommand{\dpGatesZFourScoreLow}{12.91}
+\newcommand{\dpGatesZSeeds}{192--201}
+\newcommand{\dpGatesZN}{10}
+\newcommand{\dpGatesZEval}{256}
+\newcommand{\dpGatesZTwoParams}{1,254,358}
+\newcommand{\dpGatesZFourRewardMin}{36.65}
+\newcommand{\dpGatesZFourRewardMax}{54.31}
+\newcommand{\dpGatesLineGapLow}{7.27}
+\newcommand{\dpGatesLineGapMean}{6.19}
+\newcommand{\dpGatesZOneWake}{71.4}
+\newcommand{\dpGatesZOneSword}{12.3}
+\newcommand{\dpGatesZOneIron}{0.9}
+\newcommand{\dpGatesZTwoWake}{58.1}
+\newcommand{\dpGatesZTwoSword}{22.9}
+\newcommand{\dpGatesZTwoIron}{0.7}
+\newcommand{\dpGatesZThreeWake}{63.1}
+\newcommand{\dpGatesZThreeSword}{29.8}
+\newcommand{\dpGatesZThreeIron}{1.9}
+\newcommand{\dpGatesTpASeeds}{82--91}
+\newcommand{\dpGatesTpAReward}{48.40 $\pm$ 0.51}
+\newcommand{\dpGatesTpARewardLow}{47.38}
+\newcommand{\dpGatesTpAScore}{18.59 $\pm$ 0.71}
+\newcommand{\dpGatesTpAScoreLow}{17.17}
+\newcommand{\dpGatesTpBSeeds}{92--101}
+\newcommand{\dpGatesTpBReward}{48.14 $\pm$ 0.33}
+\newcommand{\dpGatesTpBRewardLow}{47.48}
+\newcommand{\dpGatesTpBScore}{17.88 $\pm$ 0.55}
+\newcommand{\dpGatesTpBScoreLow}{16.79}
+\newcommand{\dpGatesTpCSeeds}{102--111}
+\newcommand{\dpGatesTpCReward}{48.66 $\pm$ 0.50}
+\newcommand{\dpGatesTpCRewardLow}{47.65}
+\newcommand{\dpGatesTpCScore}{18.42 $\pm$ 0.66}
+\newcommand{\dpGatesTpCScoreLow}{17.10}
+\newcommand{\dpGatesTpFSeeds}{132--141}
+\newcommand{\dpGatesTpFReward}{48.28 $\pm$ 0.29}
+\newcommand{\dpGatesTpFRewardLow}{47.69}
+\newcommand{\dpGatesTpFScore}{18.46 $\pm$ 0.46}
+\newcommand{\dpGatesTpFScoreLow}{17.54}
+\newcommand{\dpGatesTpGSeeds}{142--151}
+\newcommand{\dpGatesTpGReward}{48.32 $\pm$ 0.40}
+\newcommand{\dpGatesTpGRewardLow}{47.52}
+\newcommand{\dpGatesTpGScore}{18.92 $\pm$ 0.51}
+\newcommand{\dpGatesTpGScoreLow}{17.90}
+\newcommand{\dpGatesTpHSeeds}{152--161}
+\newcommand{\dpGatesTpHReward}{48.71 $\pm$ 0.44}
+\newcommand{\dpGatesTpHRewardLow}{47.82}
+\newcommand{\dpGatesTpHScore}{18.51 $\pm$ 0.39}
+\newcommand{\dpGatesTpHScoreLow}{17.72}
+\newcommand{\dpGatesTpISeeds}{162--171}
+\newcommand{\dpGatesTpIReward}{48.72 $\pm$ 0.36}
+\newcommand{\dpGatesTpIRewardLow}{48.01}
+\newcommand{\dpGatesTpIScore}{18.82 $\pm$ 0.58}
+\newcommand{\dpGatesTpIScoreLow}{17.67}
+\newcommand{\dpGatesTpJSeeds}{172--181}
+\newcommand{\dpGatesTpJReward}{49.33 $\pm$ 0.35}
+\newcommand{\dpGatesTpJRewardLow}{48.62}
+\newcommand{\dpGatesTpJScore}{19.01 $\pm$ 0.46}
+\newcommand{\dpGatesTpJScoreLow}{18.09}
+\newcommand{\dpGatesPlusFirstSeeds}{62--71}
+\newcommand{\dpGatesPlusFirstReward}{45.68 $\pm$ 0.37}
+\newcommand{\dpGatesPlusFirstRewardLow}{44.94}
+\newcommand{\dpGatesPlusFirstScore}{15.42 $\pm$ 0.33}
+\newcommand{\dpGatesPlusFirstScoreLow}{14.76}
+\newcommand{\dpGatesPlusSecondSeeds}{72--81}
+\newcommand{\dpGatesPlusSecondReward}{45.15 $\pm$ 0.47}
+\newcommand{\dpGatesPlusSecondRewardLow}{44.21}
+\newcommand{\dpGatesPlusSecondScore}{15.54 $\pm$ 0.46}
+\newcommand{\dpGatesPlusSecondScoreLow}{14.63}
+\newcommand{\dpGatesPlusASeeds}{82--91}
+\newcommand{\dpGatesPlusAReward}{45.16 $\pm$ 0.54}
+\newcommand{\dpGatesPlusARewardLow}{44.08}
+\newcommand{\dpGatesPlusAScore}{15.12 $\pm$ 0.53}
+\newcommand{\dpGatesPlusAScoreLow}{14.06}
+\newcommand{\dpGatesPlusBSeeds}{92--101}
+\newcommand{\dpGatesPlusBReward}{45.32 $\pm$ 0.50}
+\newcommand{\dpGatesPlusBRewardLow}{44.32}
+\newcommand{\dpGatesPlusBScore}{15.27 $\pm$ 0.43}
+\newcommand{\dpGatesPlusBScoreLow}{14.41}
+\newcommand{\dpGatesPlusCSeeds}{102--111}
+\newcommand{\dpGatesPlusCReward}{46.01 $\pm$ 0.64}
+\newcommand{\dpGatesPlusCRewardLow}{44.72}
+\newcommand{\dpGatesPlusCScore}{15.89 $\pm$ 0.33}
+\newcommand{\dpGatesPlusCScoreLow}{15.23}
+\newcommand{\dpGatesPlusDSeeds}{112--121}
+\newcommand{\dpGatesPlusDReward}{44.30 $\pm$ 0.47}
+\newcommand{\dpGatesPlusDRewardLow}{43.36}
+\newcommand{\dpGatesPlusDScore}{15.14 $\pm$ 0.58}
+\newcommand{\dpGatesPlusDScoreLow}{13.98}
+\newcommand{\dpGatesPlusESeeds}{122--131}
+\newcommand{\dpGatesPlusEReward}{45.73 $\pm$ 0.24}
+\newcommand{\dpGatesPlusERewardLow}{45.26}
+\newcommand{\dpGatesPlusEScore}{16.06 $\pm$ 0.30}
+\newcommand{\dpGatesPlusEScoreLow}{15.46}
+\newcommand{\dpGatesPlusHSeeds}{152--161}
+\newcommand{\dpGatesPlusHReward}{45.16 $\pm$ 0.56}
+\newcommand{\dpGatesPlusHRewardLow}{44.03}
+\newcommand{\dpGatesPlusHScore}{15.54 $\pm$ 0.41}
+\newcommand{\dpGatesPlusHScoreLow}{14.71}
+\newcommand{\dpGatesLpJSeeds}{172--181}
+\newcommand{\dpGatesLpJReward}{49.61 $\pm$ 0.55}
+\newcommand{\dpGatesLpJRewardLow}{48.52}
+\newcommand{\dpGatesLpJScore}{19.88 $\pm$ 0.41}
+\newcommand{\dpGatesLpJScoreLow}{19.06}
+\newcommand{\dpGatesTruckCSeeds}{102--111}
+\newcommand{\dpGatesTruckCReward}{50.23 $\pm$ 1.70}
+\newcommand{\dpGatesTruckCRewardLow}{46.82}
+\newcommand{\dpGatesTruckCScore}{19.84 $\pm$ 1.36}
+\newcommand{\dpGatesTruckCScoreLow}{17.12}
+\newcommand{\dpGatesTruckFSeeds}{132--141}
+\newcommand{\dpGatesTruckFReward}{50.72 $\pm$ 1.21}
+\newcommand{\dpGatesTruckFRewardLow}{48.30}
+\newcommand{\dpGatesTruckFScore}{20.15 $\pm$ 1.28}
+\newcommand{\dpGatesTruckFScoreLow}{17.60}
+\newcommand{\dpGatesTruckGSeeds}{142--151}
+\newcommand{\dpGatesTruckGReward}{47.14 $\pm$ 0.83}
+\newcommand{\dpGatesTruckGRewardLow}{45.48}
+\newcommand{\dpGatesTruckGScore}{16.73 $\pm$ 0.83}
+\newcommand{\dpGatesTruckGScoreLow}{15.06}
+\newcommand{\dpGatesTruckHSeeds}{152--161}
+\newcommand{\dpGatesTruckHReward}{49.93 $\pm$ 1.21}
+\newcommand{\dpGatesTruckHRewardLow}{47.51}
+\newcommand{\dpGatesTruckHScore}{19.00 $\pm$ 1.21}
+\newcommand{\dpGatesTruckHScoreLow}{16.57}
+\newcommand{\dpGatesTruckISeeds}{162--171}
+\newcommand{\dpGatesTruckIReward}{48.78 $\pm$ 0.96}
+\newcommand{\dpGatesTruckIRewardLow}{46.85}
+\newcommand{\dpGatesTruckIScore}{17.49 $\pm$ 0.83}
+\newcommand{\dpGatesTruckIScoreLow}{15.83}
+\newcommand{\dpGatesTpAMiss}{0.023}
+\newcommand{\dpGatesJLpGainReward}{0.28 $\pm$ 0.60}
+\newcommand{\dpGatesJLpGainScore}{0.86 $\pm$ 0.38}
+\newcommand{\dpFactsGatesZSeedTable}{Protocol EP-A; training seeds 192--201; $n = 10$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: gate block.}
+\newcommand{\dpFactsGatesZRates}{Protocol EP-A; training seeds 192--201; $n = 10$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: gate block.}
+\newcommand{\dpFactsGatesZDiff}{Protocol EP-A; training seeds 192--201; $n = 10$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: gate block.}
+\newcommand{\dpFactsGatesZSeeds}{Protocol EP-A; training seeds 192--201; $n = 10$ seeds per arm; mean and SE (sample SD$/\sqrt{n}$); evidence level: gate block. Quoted values: MFRL\_4M\_reimpl, MFRL\_best.}
 % --- end 03_gates
 % --- 04_why_not_g12
 % --- end 04_why_not_g12
 % --- 05_predictor
 % --- end 05_predictor
 % --- 06_efficiency
+\newcommand{\dpEffSteps}{999,424}
+\newcommand{\dpEffOneParams}{1,012,884}
+\newcommand{\dpEffOneDeployed}{879,763}
+\newcommand{\dpEffOneTrain}{290 $\pm$ 2}
+\newcommand{\dpEffOneTrainMin}{284}
+\newcommand{\dpEffOneTrainMax}{305}
+\newcommand{\dpEffOneTrainMean}{290}
+\newcommand{\dpEffOneHours}{0.103 $\pm$ 0.001}
+\newcommand{\dpEffOneSpeed}{3,449}
+\newcommand{\dpEffOneWall}{371 $\pm$ 3}
+\newcommand{\dpEffTwoParams}{1,254,358}
+\newcommand{\dpEffTwoDeployed}{879,763}
+\newcommand{\dpEffTwoTrain}{343 $\pm$ 1}
+\newcommand{\dpEffTwoTrainMin}{338}
+\newcommand{\dpEffTwoTrainMax}{349}
+\newcommand{\dpEffTwoTrainMean}{343}
+\newcommand{\dpEffTwoHours}{0.118 $\pm$ 0.001}
+\newcommand{\dpEffTwoSpeed}{2,918}
+\newcommand{\dpEffTwoWall}{425 $\pm$ 2}
+\newcommand{\dpEffThreeParams}{1,521,622}
+\newcommand{\dpEffThreeDeployed}{879,763}
+\newcommand{\dpEffThreeTrain}{351 $\pm$ 1}
+\newcommand{\dpEffThreeTrainMin}{349}
+\newcommand{\dpEffThreeTrainMax}{355}
+\newcommand{\dpEffThreeTrainMean}{351}
+\newcommand{\dpEffThreeHours}{0.122 $\pm$ 0.001}
+\newcommand{\dpEffThreeSpeed}{2,846}
+\newcommand{\dpEffThreeWall}{440 $\pm$ 3}
+\newcommand{\dpEffFourParams}{484,117}
+\newcommand{\dpEffFourDeployed}{283,410}
+\newcommand{\dpEffFourTrain}{719 $\pm$ 4}
+\newcommand{\dpEffFourTrainMin}{698}
+\newcommand{\dpEffFourTrainMax}{732}
+\newcommand{\dpEffFourTrainMean}{719}
+\newcommand{\dpEffFourHours}{0.227 $\pm$ 0.001}
+\newcommand{\dpEffFourSpeed}{1,390}
+\newcommand{\dpEffFourWall}{816 $\pm$ 5}
 % --- end 06_efficiency
 % --- 07_architecture_parts
 % --- end 07_architecture_parts
