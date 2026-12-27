@@ -1,17 +1,19 @@
-# Conformance audit of the existing Phase-1 results (TASK-20261226-048, a4)
+# Conformance audit of the Phase-1 results (TASK-20261226-048, a4 and c1)
 
-Written 2026-12-26 by an auditor who ran none of these experiments. No result file was changed and nothing was trained.
+Written 2026-12-26 (a4: existing results), extended 2026-12-27 (c1: block Z, E1 extension, reruns). The auditor ran none of these experiments, changed no result file and trained nothing.
 
-**Outcome: 87 of 126 rows pass, 39 fail.** The paper may quote only rows with verdict `pass`. A failing row is not quoted, not even with a caveat;
+**Outcome: 118 of 158 rows pass, 40 fail.** All 22 rows of the new runs pass; one new comparison fails (`cmp-Z-truck`). The paper may quote only rows with verdict `pass`. A failing row is not quoted, not even with a caveat;
 the P5-contested rows may be named in the deviations section only, as contested. What happens to each failing row is in [RERUN_LIST.md](RERUN_LIST.md).
 
 What this changes for the paper:
 
-* **All TASK-041 numbers fail** (no evaluator commit), and with them every comparison that uses them. They are rerun.
-* **Earlier pooled numbers fail when they mix the PC GPU and the T4:** GRU-TP over 70 seeds, TP1h over 50, G4 over 80, and "GRU-TP minus G4" over 4 blocks. Pools of the T4 blocks replace them (next section).
-* **"Truck is as good as or better than the GRU" cannot be quoted** in any form: rule P9 (equal tuning) was violated and nothing repaired it.
+* **Gates of block Z, recomputed here from the 22 rates per seed with separate code:** G1.0 met, G1.1 relation met (third gate block of that arm), G1.2 not met. They agree with [RESULTS.md](../../../experiments/2026-12-26_phase1_final/RESULTS.md).
+* **Learned and simulator Dyna are quoted from the reruns** (`T048-*`, `cmp-R-*`), never from the TASK-041 files, which stay failed.
+* **The predictor table is quoted from `cmp-E1-4seeds`**; the trees come from Kaggle.
+* **The E3 NO-GO as a verdict against the line 56.5 stays failed.** The lane check ended "not resolved". The E3 values and their differences to the same-lane controls pass (`cmp-E3-E2`).
+* **Truck against the GRU cannot be quoted as a comparison** in any form, block Z included: rule P9 (equal tuning) was violated and nothing repaired it.
+* **Earlier pooled numbers fail when they mix the PC GPU and the T4:** GRU-TP over 70 seeds, TP1h over 50, G4 over 80, and "GRU-TP minus G4" over 4 blocks. Pools of the T4 blocks replace them (below).
 * **The recipe screen of TASK-027 (R1, R3-R6) fails.** Recipe claims must rest on TASK-026. For learning-rate shapes (cosine, knee) and lambda 0.9 no conforming result is left.
-* **The E3 NO-GO as a verdict against the line 56.5 fails** while the lane question is open. The E3 values and their differences to the same-lane controls pass.
 
 Re-check (network needed; exit 1 on any disagreement with the tables):
 
@@ -36,6 +38,22 @@ In the last column, `fails (n)` is found by the script and `judged (n)` by readi
 [COMPLIANCE_AUDIT.md](../../../experiments/2026-12-22_phase1_recovery/COMPLIANCE_AUDIT.md) or in the `RELIABILITY.md` of
 [TASK-046](../../../experiments/2026-12-23_predictor_ab_oracle_limits/RELIABILITY.md) or [TASK-047](../../../experiments/2026-12-26_offpolicy_recurrent/RELIABILITY.md)
 that no later ruling, rerun or correction has closed.
+
+For the runs of TASK-048 the script also checks: the commit is on `origin/main` and contains the pre-registration (reruns: amendment 1), and that text is unchanged; the job file at that commit gives exactly the stored
+settings; the settings equal the source file (block Z) or the original file (reruns); the kernel recorded the same commit and one attempt with exit code 0; compared runs have one code hash, block Z also one commit;
+each parameter file matches `SHA256SUMS` and is on the remote; seeds 192-201 / 574-583 occur in no other result file.
+
+## Block Z, recomputed
+
+Mean, SE (sample SD / sqrt(10)) and mean - 2 SE of the ten seeds, `reward_pct` / `score_pct`. Reference lines: Dedieu et al. 2025, Table 1 (image observation; ours is symbolic).
+
+| row | mean | SE | mean - 2 SE | rule | verdict |
+|---|---|---|---|---|---|
+| T048-Z0 | 33.53 / 9.26 | 0.57 / 0.39 | 32.39 / 8.49 | none | - |
+| T048-Z1 | 47.10 / 16.68 | 0.33 / 0.49 | 46.44 / 15.69 | G1.0: mean >= 42.7 / 9.6 | met |
+| T048-Z2 | 49.26 / 18.57 | 0.40 / 0.57 | 48.47 / 17.44 | G1.1: mean - 2 SE > 47.40 / 10.71, 1,254,358 <= 4.0M parameters | met |
+| T048-Z3 | 49.30 / 19.71 | 0.54 / 0.58 | 48.22 / 18.56 | G1.2: mean - 2 SE > 55.49 / 16.77 | **not met** (reward) |
+| T048-Z4 | 46.46 / 15.99 | 1.60 / 1.54 | 43.25 / 12.91 | none | - |
 
 ## Pools that replace failing ones
 
@@ -187,6 +205,49 @@ Every file has `evaluator_commit` "unknown", an open finding of COMPLIANCE_AUDIT
 | T047-Q7 | `docs/experiments/2026-12-26_offpolicy_recurrent/results/S1/Q7__s*.json` | tune | tuning seeds | pass | U 32, resets |
 | T047-Q8 | `docs/experiments/2026-12-26_offpolicy_recurrent/results/S1/Q8__s*.json` | tune | tuning seeds | pass | U 32 |
 
+## TASK-048: final gate block Z
+
+T4, craftax 1.7.0, one commit (`f9158af4`), seeds 192-201 / 574-583, 10 per arm.
+
+| id | result files | role | evidence level | verdict | failing item or note |
+|---|---|---|---|---|---|
+| T048-Z0 | `docs/experiments/2026-12-26_phase1_final/results/Z/Z0__s*.json` | final | gate block | pass | no gate; early baseline. Config equals the TASK-020 file, whose scores are not quotable |
+| T048-Z1 | `docs/experiments/2026-12-26_phase1_final/results/Z/Z1__s*.json` | final | gate block | pass | G1.0, met |
+| T048-Z2 | `docs/experiments/2026-12-26_phase1_final/results/Z/Z2__s*.json` | final | gate block | pass | G1.1, relation met. Third gate block of this arm: say so each time; whether G1.1 is closed is the owner's ruling |
+| T048-Z3 | `docs/experiments/2026-12-26_phase1_final/results/Z/Z3__s*.json` | final | gate block | pass | G1.2, not met on reward |
+| T048-Z4 | `docs/experiments/2026-12-26_phase1_final/results/Z/Z4__s*.json` | final | gate block | pass | no gate; Truck, for its values only, see cmp-Z-truck |
+
+## TASK-048: predictors on 4 seeds (E1 extension)
+
+`reward_pct` in these files is the score of the logging policy. The predictor scores are in `per_seed[].predictor_score`.
+
+| id | result files | role | evidence level | verdict | failing item or note |
+|---|---|---|---|---|---|
+| T048-translog | `docs/experiments/2026-12-26_phase1_final/results/E1/translog__s*.json` | diag | diagnostic | pass | T4; logs of seeds 7402-7403, score of the logging policy |
+| T048-W0 | `docs/experiments/2026-12-26_phase1_final/results/E1/W0__s*.json` | diag | diagnostic | pass | T4; seeds 7402-7403 |
+| T048-W2 | `docs/experiments/2026-12-26_phase1_final/results/E1/W2__s*.json` | diag | diagnostic | pass | T4; seeds 7402-7403 |
+| T048-X0 | `docs/experiments/2026-12-26_phase1_final/results/E1/X0__s*.json` | diag | diagnostic | pass | Kaggle CPU; all four seeds, replaces T046-X0 |
+| T048-X1 | `docs/experiments/2026-12-26_phase1_final/results/E1/X1__s*.json` | diag | diagnostic | pass | Kaggle CPU; all four seeds, replaces T046-X1; relational features admissible by owner ruling of 2026-12-26 |
+
+## TASK-048: reruns of TASK-041 and TASK-044
+
+T4, craftax 1.7.0, no XLA flag. Every config equals the original file. Quote these values, not the old ones.
+
+| id | result files | role | evidence level | verdict | failing item or note |
+|---|---|---|---|---|---|
+| T048-C0 | `docs/experiments/2026-12-26_phase1_final/results/RERUN/C0__s*.json` | tune | tuning seeds | pass | control of every row below, 4 seeds |
+| T048-L1 | `docs/experiments/2026-12-26_phase1_final/results/RERUN/L1__s*.json` | tune | tuning seeds | pass | learned model v1, 4 seeds |
+| T048-L2 | `docs/experiments/2026-12-26_phase1_final/results/RERUN/L2__s*.json` | tune | tuning seeds | pass | learned model v2, 4 seeds |
+| T048-L3 | `docs/experiments/2026-12-26_phase1_final/results/RERUN/L3__s*.json` | tune | tuning seeds | pass | as L2, horizon 4, 4 seeds |
+| T048-L4 | `docs/experiments/2026-12-26_phase1_final/results/RERUN/L4__s*.json` | tune | tuning seeds | pass | as L2, conditioned on the GRU state, 4 seeds |
+| T048-O1 | `docs/experiments/2026-12-26_phase1_final/results/RERUN/O1__s*.json` | tune | oracle upper-bound control | pass | simulator as model, 1:1, 4 seeds |
+| T048-O2 | `docs/experiments/2026-12-26_phase1_final/results/RERUN/O2__s*.json` | tune | oracle upper-bound control | pass | simulator as model, 2:1, 4 seeds |
+| T048-F_sim_sim | `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_sim_sim__s*.json` | tune | oracle upper-bound control | pass | horizon 1, simulator for all, 2 seeds |
+| T048-F_sim_model | `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_sim_model__s*.json` | tune | oracle upper-bound control | pass | horizon 1, learned reward, 2 seeds |
+| T048-F_model_sim | `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_model_sim__s*.json` | tune | oracle upper-bound control | pass | horizon 1, learned observation, 2 seeds |
+| T048-F_model_model | `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_model_model__s*.json` | tune | oracle upper-bound control | pass | horizon 1, both learned, 2 seeds |
+| T048-F_sim_modelv3 | `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_sim_modelv3__s*.json` | tune | oracle upper-bound control | pass | horizon 1, learned reward with episode memory, 2 seeds |
+
 ## Comparisons across arms or sets
 
 | id | result files | role | evidence level | verdict | failing item or note |
@@ -222,8 +283,42 @@ Every file has `evaluator_commit` "unknown", an open finding of COMPLIANCE_AUDIT
 | cmp-E5 | `docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E5/simmap__s*.json`, `docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E5/simvec__s*.json`, `docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E2/r1__s*.json`, `docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E2/C0__s*.json` | tune and diag | oracle upper-bound control | pass | 2 seeds, seeds 7400-7401 of E2; only "undecided" follows |
 | cmp-T047 | `docs/experiments/2026-12-26_offpolicy_recurrent/results/S1/*.json` | tune | tuning seeds | pass | paired, 2 seeds, T4; unequal tuning is disclosed and works against the Q-learner |
 | cmp-controls | `docs/experiments/2026-10-08_phase1_push/results/finalI/G4TP1__s*.json`, `docs/experiments/2026-10-22_sample_efficiency/results/finalJ/G4TP1__s*.json`, `docs/experiments/2026-10-25_data_scaling_reuse/results/S1M__s*.json`, `docs/experiments/2026-12-22_reuse_equal_steps/results/C0__s*.json`, `docs/experiments/2026-12-22_reward_memory/results/C0__s*.json`, `docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E2/C0__s*.json`, `docs/experiments/2026-12-26_offpolicy_recurrent/results/S1/C0__s*.json` | final and tune | tuning seeds | fail | fails (5): GRU-TP controls of seven experiments, two craftax versions, three kinds of device |
+| cmp-Z-recipe | `docs/experiments/2026-12-26_phase1_final/results/Z/Z1__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/Z/Z0__s*.json` | final | gate block | pass | paired, 10 seeds. Network, recipe and tuning effort differ together: a joint difference of two baselines, attributed to none of them |
+| cmp-Z-tp | `docs/experiments/2026-12-26_phase1_final/results/Z/Z2__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/Z/Z1__s*.json` | final | gate block | pass | paired, 10 seeds; same config, only the auxiliary differs. No line was registered |
+| cmp-Z-lp | `docs/experiments/2026-12-26_phase1_final/results/Z/Z3__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/Z/Z2__s*.json` | final | gate block | pass | paired, 10 seeds; same config, only the latent prediction differs. It had more tuning and still gains no reward; the score difference is a lead, not a result |
+| cmp-Z-truck | `docs/experiments/2026-12-26_phase1_final/results/Z/Z4__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/Z/Z2__s*.json` | final | gate block | fail | judged (6): P9, as cmp-TP1h-GRUTP. The values of both arms may stand in one table, without a difference or a conclusion |
+| cmp-E1-4seeds | `docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/W0__s*.json`, `docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/W2__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/E1/W0__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/E1/W2__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/E1/X0__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/E1/X1__s*.json` | diag | diagnostic | pass | 4 seeds, same logs per seed. Kaggle: networks on T4, trees on CPU as registered; the trees give identical scores on the PC, so their machine does not matter. Seeds 7400-7401 were known before the extension |
+| cmp-R-learned | `docs/experiments/2026-12-26_phase1_final/results/RERUN/C0__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/L1__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/L2__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/L3__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/L4__s*.json` | tune | tuning seeds | pass | paired with the rerun C0, 4 seeds |
+| cmp-R-oracle | `docs/experiments/2026-12-26_phase1_final/results/RERUN/C0__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/O1__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/O2__s*.json` | tune | oracle upper-bound control | pass | paired with the rerun C0, 4 seeds |
+| cmp-R-factorial | `docs/experiments/2026-12-26_phase1_final/results/RERUN/C0__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_sim_sim__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_sim_model__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_model_sim__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_model_model__s*.json` | tune | oracle upper-bound control | pass | paired, 2 seeds (7100-7101 of C0): suggestive only |
+| cmp-R-memory | `docs/experiments/2026-12-26_phase1_final/results/RERUN/C0__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_sim_modelv3__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_sim_model__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_sim_sim__s*.json` | tune | oracle upper-bound control | pass | paired, 2 seeds (7100-7101 of C0): suggestive only |
+| cmp-R-r1-Fsimsim | `docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E2/r1__s*.json`, `docs/experiments/2026-12-26_phase1_final/results/RERUN/F_sim_sim__s*.json` | tune and diag | oracle upper-bound control | pass | horizon-1 oracle on two seed sets, one lane; unpaired, 4 against 2 seeds |
 
-## Judgement calls
+## Listings that are not comparisons
+
+These may be shown side by side. No difference, pool or conclusion may be drawn from them, so they have no row.
+
+* **Earlier gate attempts next to block Z.** The earlier blocks ran with craftax 1.6.1 (jax 0.10.2 on the PC GPU or 0.11.1 on T4), block Z with 1.7.0 (jax 0.12.1). Each block stands on its own row and its own gate reading. All attempts of an arm must be listed, block A of GRU-TP (failed) first.
+* **Old and new values of the reruns** (RESULTS_RERUN.md). Another GPU, partly another XLA flag, and the old files fail item 6. The paper takes the new values; that old values existed and where they are listed belongs in the deviations section.
+* **The lane question.** Its PC half consists of TASK-041 files, which fail. The paper may say that the registered check ended "not resolved", without the PC numbers.
+
+## Judgement calls of c1
+
+* **The two rerun kernels were built from different commits** (`t048-r1` from `c8761cc0`, `t048-r2` from `20858fac`), although amendment 1 asks for one. The rows pass: `src/`, `scripts/` and `code_sha256` are identical in both, the commits between them add
+  only results and reports, and image and packages are the same. It is a departure from the registration and **must be named in the deviations section**.
+* **`cmp-Z-recipe` passes as a joint difference only.** Both arms are baselines, no method is claimed, and the open P9 finding concerns Truck. "Skip connections help" or "the recipe helps" does not follow.
+* **`cmp-Z-tp` and `cmp-Z-lp` pass** by the same reasoning as `cmp-GRUTP-G4-T4` and `cmp-T027-J`: inside each pair the training config is identical.
+* **`cmp-Z-truck` fails** by the same reasoning as `cmp-TP1h-GRUTP`. New seeds do not repair unequal tuning. That Truck scores lower here in spite of more tuning does not turn it into a fair test.
+* **`cmp-E1-4seeds` spans two code versions for W0 and W2.** Read: between them the runners gained only the saving of parameters, the scorer changed one label, and the loss of W0 was moved into a function with the same formulas. Settings are equal in all files.
+* **Reading of failures:** every kernel log shows each run once with exit code 0. That no other kernel version was started rests on the run logs; Kaggle was not queried.
+* **Source of Z0:** its config was compared once with the pulled TASK-020 file (equal). The script skips this one comparison while that file is an LFS pointer.
+
+### Errors in reports (not corrected here)
+
+* `results/RERUN/RUNLOG_1.md` and `RESULTS_RERUN.md` do not say that `t048-r1` came from another commit than `t048-r2`. `RUNLOG_2.md` states the requirement for the kernel that then missed it.
+* `RESULTS.md` (block Z), "Tuning effort was not equal", lists the budgets of Z0 to Z3 and leaves out Z4: Truck had 56 tuning runs against 20 for the GRU arms in TASK-025, and 165 against 30 in TASK-024. The table "Paired differences" shows Z4 - Z2 without this.
+
+## Judgement calls of a4
 
 * **Block B of GRU-TP passes.** Its config was fixed on tuning seeds and the block was registered (TASK-025, amendment 2). After it the arm was promoted to a gate candidate, so block B is a replication and not gate evidence. Leaving it out would hide a block.
 * **TP1h passes per block.** It was added after block B, but its config was fixed before and it was scored on fresh seeds only. Only its comparisons with the GRU arms fail (P9).
@@ -232,7 +327,7 @@ Every file has `evaluator_commit` "unknown", an open finding of COMPLIANCE_AUDIT
   That the project decided NO-GO on this rule is history and can be told as such; "the oracle cannot reach 56.5" cannot.
 * **TASK-044 `F_sim_modelv3` passes on its own files** and against the control of the same lane. It is rerun because its use in the paper is next to the TASK-041 factorial.
 * **W2 passes** although RELIABILITY notes that its optimiser settings have no dated amendment. The audit shows that they precede every score, so nothing is left to close. The same holds for the one early printout of an untrained W0.
-* **X0 and X1 fail** although their files are complete: they are only read in the E1 table, against networks run on Kaggle.
+* **X0 and X1 of TASK-046 fail** although their files are complete: they are only read in the E1 table, against networks run on Kaggle. T048-X0 and T048-X1 replace them.
 * **The wrong G1.1 sentence** in `2026-10-05_truck_scale_study/RESULTS.md` (section 4) and missing source ids in older reports are findings about documents. Quote the files, not those texts.
 * **TASK-043 and TASK-044 have no independent audit.** For them item 6 rests on this check: metrics recomputed, code hash matched, and the stored configs of compared arms differ only in the registered factor.
 
@@ -248,8 +343,9 @@ Every file has `evaluator_commit` "unknown", an open finding of COMPLIANCE_AUDIT
 | TASK-043 | README, section Execution |
 | TASK-046 | `E1_jobs`, `E2_jobs`, `E3_jobs`, `E5_jobs`, `results/E1/jobs*.json`; trees: E1_TREES.md, section Settings |
 | TASK-047 | `jobs/` |
+| TASK-048 | `jobs/t048-*.json`; the trees use `t048-e1x-s<seed>.json` under the kernel name `t048-trees-s<seed>` |
 
 ## Not covered
 
 No row, therefore not quotable: the Truck arms E1, S2, S3, X1, X5 and TP1 of TASK-024/025, everything before TASK-024, the screening stages of TASK-024/025, the 2M-4M runs of TASK-026 (T028-S2M and T028-S5M cover that question),
-TASK-027 R7, and the smoke runs of TASK-047. The checks do not repeat a run: they show that a file fits its code and its rates, not that a GPU produced it.
+TASK-027 R7, and the smoke runs of TASK-047 and TASK-048. The checks do not repeat a run: they show that a file fits its code and its rates, not that a GPU produced it.
