@@ -21,7 +21,8 @@ JOB_SECONDS = 950   # only decides whether kaggle_predab still starts a job befo
 
 def manifest():
     with open(os.path.join(EVIDENCE, "MANIFEST.csv"), newline="", encoding="utf-8") as f:
-        return {(r["arm"], r["seed"]): r for r in csv.DictReader(f)}
+        # block Z only: elsewhere (arm, seed) is not unique
+        return {(r["arm"], r["seed"]): r for r in csv.DictReader(f) if "/results/Z/" in r["result_path"]}
 
 
 def rows(pairs):
