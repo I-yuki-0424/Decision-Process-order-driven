@@ -9,11 +9,18 @@ Reads docs/Latex/phase1_interim/evidence/CONFORMANCE.md. For every row it checks
   (4) seeds: >= 1000 for tune/diag, < 1000 for final; exactly the seeds of the block (BLOCK_SEEDS), each once
   (5) one craftax version and one compute lane (device, or machine for predictors, and package versions) in the row
   (6) evaluator commit recorded; a changed training reward is labelled P5-contested
+For the runs of TASK-20261226-048 (results/{Z,E1,RERUN} of T048) also:
+  (2) commit on origin/main and built after the pre-registration (reruns: after amendment 1), whose text is unchanged; the job file at that
+      commit holds the command, and the command gives the stored settings; settings equal the registered source or original file;
+      the kernel recorded the same commit and one attempt with exit code 0; block Z has one commit, and compared arms have one code hash
+  (3) the parameter file is on the LFS remote and has the sum listed in SHA256SUMS
+  (4) seeds 192-201 / 574-583 occur in no other result file
 and compares the outcome with the table. A `fail` row says in its note which items `fails (n)` (found here) and which are
 `judged (n)` (found by reading, not checkable here). The first list must equal what this script finds; a `pass` row may have neither.
 Every failing row must have an entry in RERUN_LIST.md. Result files are only read.
 Exit 0: the table agrees; 1: a mismatch; 2: something could not be checked (network, git).
 """
+import ast
 import glob
 import hashlib
 import json
@@ -24,7 +31,9 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "scripts"))
+T048 = "docs/experiments/2026-12-26_phase1_final"
+sys.path[:0] = [os.path.join(ROOT, "scripts"), os.path.join(ROOT, T048)]
+import make_jobs  # noqa: E402
 from audit_phase1_results import audit_file  # noqa: E402
 from check_lfs_remote import read_pointers, remote_present  # noqa: E402
 from result_schema import load_result, validate  # noqa: E402
@@ -50,7 +59,12 @@ BLOCK_SEEDS = [(re.compile(p), range(a, b + 1)) for p, a, b in (
     (r"reuse_equal_steps/results/", 7300, 7303),
     (r"reward_memory/results/heads__", 7190, 7191), (r"reward_memory/results/", 7100, 7101),
     (r"oracle_limits/results/E[15]/", 7400, 7401), (r"oracle_limits/results/E[23]/", 7400, 7403),
-    (r"offpolicy_recurrent/results/S1/", 7500, 7501))]
+    (r"offpolicy_recurrent/results/S1/", 7500, 7501),
+    (r"phase1_final/results/Z/", 192, 201),
+    (r"phase1_final/results/E1/X", 7400, 7403), (r"phase1_final/results/E1/", 7402, 7403),
+    (r"phase1_final/results/RERUN/F_", 7100, 7101), (r"phase1_final/results/RERUN/", 7100, 7103))]
+REGISTERED = {"Z": "0885e92", "E1": "0885e92", "RERUN": "52d584b"}   # commit of the README, for the reruns of its amendment 1
+Z_SEEDS = {*range(192, 202), *range(574, 584)}
 # Findings of audit_phase1_results.audit_file, by item. `code_absent` is left out: it knows one runner only, and (2) compares hashes.
 AUDIT_ITEM = {"metric": 1, "granularity": 1, "aggregate": 1, "budget": 1, "eval": 1, "params": 1, "dirty": 1, "no_versions": 1,
               "seeds": 4, "no_eval_commit": 6}
@@ -89,13 +103,14 @@ class Remote:
     """What the git remote and the LFS remote hold."""
 
     def __init__(self):
-        tips = {line.split()[0] for line in git("ls-remote", "--heads", "origin").decode().splitlines()}
+        heads = dict(reversed(line.split()) for line in git("ls-remote", "--heads", "origin").decode().splitlines())
+        tips, self.main = set(heads.values()), heads["refs/heads/main"]
         absent = [t for t in tips if not git_ok("cat-file", "-e", t)]
         if absent:   # objects only; no ref is changed
             git("fetch", "--quiet", "--no-tags", "origin", *absent)
         self.tips, self._on = sorted(tips), {}
-        pointers, _ = read_pointers(ROOT, [os.path.join(ROOT, "output/phase1")])
-        self.objects = dict(pointers.values())
+        self.pointers, _ = read_pointers(ROOT, [os.path.join(ROOT, "output/phase1")])
+        self.objects = dict(self.pointers.values())
         self.present = set()
 
     def has_commit(self, commit):
@@ -177,7 +192,138 @@ def check_file(path, remote):
 
     if (d["config"] or {}).get("rew_small", 1.0) != 1.0 and "P5-contested" not in d["protocol"]:
         found.append((6, f"rew_small {d['config']['rew_small']} under the label {d['protocol']} (COMPLIANCE_AUDIT, P5)"))
+    if t048_name(path):
+        found += check_t048(path, d, remote)
     return found
+
+
+_jobs, _foreign = {}, []
+
+
+def t048_jobs():
+    """{(block, run name): (kernel, job file, command, exit codes in the kernel log, commit in kernel_env)} of the T048 kernels."""
+    if not _jobs:
+        for env_path in glob.glob(f"{T048}/results/*/logs/kernel_env_*.json"):
+            block = env_path.split("/")[-3]
+            kernel = os.path.basename(env_path)[len("kernel_env_"):-len(".json")]
+            if block not in REGISTERED:
+                continue
+            job_file = f"{T048}/jobs/{kernel.replace('trees-s', 'e1x-s')}.json"
+            with open(env_path, encoding="utf-8") as f:
+                commit = json.load(f)["code_commit"]
+            with open(f"{T048}/results/{block}/logs/kernel_{kernel}.log", encoding="utf-8") as f:
+                log = "".join(part["data"] for part in json.load(f))
+            with open(job_file, encoding="utf-8") as f:
+                for job in json.load(f):
+                    codes = re.findall(rf"\b{re.escape(job['name'])}: rc=(-?\d+)", log)
+                    _jobs[block, job["name"]] = (kernel, job_file, job["cmd"], codes, commit)
+    return _jobs
+
+
+def same_text(commit, path, until=None):
+    """Is `path` (up to the line `until`) at `commit` the same as in this checkout?"""
+    with open(path, encoding="utf-8") as f:
+        now = f.read()
+    then = git("show", f"{commit}:{path}").decode()
+    return now.split(until)[0].rstrip() == then.split(until)[0].rstrip() if until else now == then
+
+
+def command_differences(cmd, d, commit):
+    """Settings of the stored file that the command does not give, read with the flags and defaults of the runner at `commit`."""
+    make_jobs.tree_of = lambda path: ast.parse(git("show", f"{commit}:{path}"))
+    args, row = make_jobs.parse(cmd), d["per_seed"][0]
+    if cmd[1] != make_jobs.RUNNER:   # log, W0, W2, trees: the settings are constants of the runner, which code_sha256 fixes
+        want = {"seed": row["seed"]}
+        arm = args.get("arm") or args.get("arms")
+        if arm:
+            want["arm" if "arm" in args else "arms"] = d["predictor"]["arm"]
+        if "rounds" in args:
+            want.update(rounds=d["predictor"]["rounds"], threads=d["predictor"]["threads"])
+        return [k for k, v in want.items() if args[k] != v]
+    config = {k: v for k, v in d["config"].items() if k not in make_jobs.DYNA_KEYS}
+    want = dict(arm=d["arm_key"], seeds=str(row["seed"]), dyna=d["config"].get("dyna", ""), eval_envs=row["eval_episodes"],
+                eval_seed_offset=row["test_seed"] - row["seed"], **{k: d[k] for k in ("role", "protocol", "gate_id", "seed_convention", "tuning_budget")})
+    bad = [k for k, v in want.items() if args[k] != v]
+    bad += [k for k, v in (("arm_kwargs", d["arm_kwargs"]), ("dyna_kwargs", d["config"].get("dyna_kwargs", {}))) if json.loads(args[k]) != v]
+    return bad + (["config"] if make_jobs.config_of(cmd) != config else [])
+
+
+def source_differences(block, name, d):
+    """Block Z against the source file of the README, reruns against the original file of the same arm and seed."""
+    arm, seed = name.split("__s")
+    if block == "Z":
+        src = load_result(make_jobs.SOURCES[arm][0].replace("output/phase1/push_t025/", "docs/experiments/2026-10-08_phase1_push/results/"))
+        if src["kind"] == "lfs_pointer":   # Z0 only: its source has no plain copy; make_jobs.py checks it when the file is pulled
+            return []
+        keys = ("arm_key", "arm_kwargs", "params_total", "params_deployed")
+        return [k for k in keys if src[k] != d[k]] + (["config"] if {**make_jobs.OFF, **src["config"]} != d["config"] else [])
+    if block == "RERUN":
+        folder = next(arms[arm][0] for arms in make_jobs.RERUNS.values() if arm in arms)
+        src = load_result(f"{folder}/{name}.json")
+        keys = ("arm_key", "arm_kwargs", "config", "seeds", "role", "protocol", "gate_id", "seed_convention", "params_total", "params_deployed")
+        return [k for k in keys if src[k] != d[k]] + (["test_seed"] if src["per_seed"][0]["test_seed"] != d["per_seed"][0]["test_seed"] else [])
+    return []
+
+
+def params_pointer(block, name):
+    return f"output/phase1/final_t048/{'E1/' if block == 'E1' else ''}params/{name}__params.pkl"
+
+
+def t048_name(path):
+    """(block, run name) of a result file of TASK-048, else None."""
+    m = re.fullmatch(re.escape(T048) + r"/results/(Z|E1|RERUN)/(\w+)\.json", path)
+    return m and m.groups()
+
+
+def check_t048(path, d, remote):
+    """[(item, message)]: the items that only the runs of TASK-048 can be held to."""
+    block, name = t048_name(path)
+    commit, registered, found = d["git_commit"], REGISTERED[block], []
+    if (block, name) not in t048_jobs():
+        return [(2, "in no job file")]
+    kernel, job_file, cmd, codes, kernel_commit = t048_jobs()[block, name]
+    if not git_ok("merge-base", "--is-ancestor", commit, remote.main):
+        found.append((2, "commit is not on origin/main"))
+    if not git_ok("merge-base", "--is-ancestor", registered, commit):
+        found.append((2, f"commit does not contain the registration {registered}"))
+    if not same_text("0885e92", f"{T048}/README.md", "## Amendments") or not same_text("52d584b", f"{T048}/README.md", "### Amendment 2"):
+        found.append((2, "the README changed after its registration"))
+    if kernel_commit != commit or not same_text(commit, job_file):
+        found.append((2, f"kernel {kernel} or its job file belongs to another commit"))
+    if codes != ["0"]:
+        found.append((2, f"exit codes {codes} in the log of kernel {kernel}"))
+    found += [(2, f"the command does not give the stored {k}") for k in command_differences(cmd, d, commit)]
+    found += [(2, f"{k} differs from the source file") for k in source_differences(block, name, d)]
+    listed = set()
+    for sums in glob.glob(f"{T048}/results/{block}/**/SHA256SUMS", recursive=True):
+        with open(sums, encoding="utf-8") as f:
+            listed |= {line.split()[0] for line in f if line.split()[1].lstrip("*") == f"{name}__params.pkl"}
+    oid = remote.pointers.get(params_pointer(block, name), (None,))[0]
+    if listed != {oid} or oid not in remote.present:
+        found.append((3, "parameter file: SHA256SUMS, LFS object and remote do not agree"))
+    return found
+
+
+def foreign_z_seeds():
+    """Result files outside block Z that carry one of its seeds, by name or by content."""
+    if not _foreign:
+        _foreign.append([])
+        for root in ("docs/experiments", "output"):
+            for path in glob.glob(f"{root}/**/*.json", recursive=True):
+                if path.startswith((f"{T048}/results/Z/", "output/phase1/final_t048/Z/")):
+                    continue
+                named = re.search(r"s(\d+)\.json$", path)
+                seeds = {int(named[1])} if named else set()
+                try:
+                    d = load_result(path)
+                except ValueError:
+                    d = {}
+                for row in d.get("per_seed") or []:
+                    if isinstance(row, dict):
+                        seeds |= {s for s in (row.get("seed"), row.get("test_seed")) if isinstance(s, int)}
+                if seeds & Z_SEEDS:
+                    _foreign[0].append(path)
+    return _foreign[0]
 
 
 class _Discard(dict):
@@ -195,7 +341,7 @@ def lane_of(d, prov):
 
 def check_row(paths, per_file):
     """{item: [messages]} of one row."""
-    found, arms, lanes = {}, {}, set()
+    found, arms, lanes, code = {}, {}, set(), {}
     for path in paths:
         for item, message in per_file[path]:
             found.setdefault(item, []).append(f"{os.path.basename(path)}: {message}")
@@ -203,10 +349,16 @@ def check_row(paths, per_file):
         prov = d["provenance"] or {}
         lanes.add((lane_of(d, prov),) + tuple((prov.get("packages") or {}).get(k) for k in LANE_PACKAGES))
         arms.setdefault(re.sub(r"s\d+\.json$", "", path), []).extend(d["seeds"] or [])
+        if t048_name(path):
+            code.setdefault(t048_name(path)[0], set()).add((d["git_commit"], prov.get("code_sha256")))
     for arm, seeds in arms.items():
         expected = next((r for p, r in BLOCK_SEEDS if p.search(arm)), None)
         if expected is None or sorted(seeds) != list(expected):
             found.setdefault(4, []).append(f"{arm}*: seeds {sorted(seeds)}, block has {expected and list(expected)}")
+    if len(code.get("Z", ())) > 1 or len({sha for _, sha in code.get("RERUN", ())}) > 1:
+        found.setdefault(2, []).append("compared runs come from different code")
+    if "Z" in code and foreign_z_seeds():
+        found.setdefault(4, []).append(f"block Z seeds also in {foreign_z_seeds()[:3]}")
     if len(lanes) > 1:
         found.setdefault(5, []).append("mixed lanes: " + "; ".join(sorted(" ".join(map(str, lane)) for lane in lanes)))
     return found
@@ -235,7 +387,8 @@ def main(verbose):
     unique = sorted({p for paths in files.values() for p in paths})
     try:
         remote = Remote()
-        remote.load_present({sha256(p) for p in unique})
+        params = {params_pointer(*t048_name(p)) for p in unique if t048_name(p)}
+        remote.load_present({sha256(p) for p in unique} | {remote.pointers[p][0] for p in params if p in remote.pointers})
         per_file = {p: check_file(p, remote) for p in unique}
     except (subprocess.CalledProcessError, OSError, KeyError, RuntimeError, json.JSONDecodeError) as error:
         print(f"could not check: {type(error).__name__}: {error}", file=sys.stderr)
