@@ -1733,7 +1733,7 @@ tasks:
 
   - id: "TASK-20261226-048-phase1-final-and-interim-paper"
     created_at: "2026-12-26T00:00:00+09:00"
-    status: "in_progress"
+    status: "done"
     description: >
       Phase 1 close-out (owner decision of 2026-12-26, docs/DECISIONS/ADR-003_PHASE1_CLOSE_OUT.md): ADR-003, the final gate block Z on the
       reserved seeds 192-201 / 574-583 (used once), the evidence package and the interim paper. The pursuit of G1.2 stops and G1.2 is recorded
@@ -1743,10 +1743,54 @@ tasks:
       - "python3 scripts/pre_commit_ban_check.py"
       - "python3 -c \"import yaml; yaml.safe_load(open('docs/core/STATE.yaml'))\""
     result: >
-      a1 (2026-12-26): ADR-003 written and this entry opened; no run, no gate claimed. TASK-20261125-041 has incomplete provenance (no evaluator
-      commit) and is being rerun in this task, so the paper may carry other values.
+      a1 (2026-12-26): ADR-003 written and this entry opened; no run, no gate claimed.
+
+
+      BLOCK Z (done 2026-12-27; docs/experiments/2026-12-26_phase1_final/RESULTS.md). Protocol EP-A, symbolic 1345-d, 999,424 env steps,
+      10 seeds 192-201 / 574-583 (used up), 50 of 50 runs from f9158af4 (clean), Kaggle T4, craftax 1.7.0. reward_pct / score_pct,
+      mean +- SE (every seed in RESULTS.md).
+      Z1 G1.0 (gru256+ln+skip): 47.10 +- 0.33 / 16.68 +- 0.49; mean - 2 SE 46.44 / 15.69; line mean >= 42.7 / 9.6; PASS;
+      params_total 1,012,884, params_deployed 879,763.
+      Z2 G1.1 (gru256+ln+skip+tp1): 49.26 +- 0.40 / 18.57 +- 0.57; mean - 2 SE 48.47 / 17.44; line mean - 2 SE > 47.40 / 10.71,
+      params_total <= 4.0M; PASS (third pre-registered block of this arm: A failed, I passed, Z passes; closing G1.1 is the owner's
+      ruling); params_total 1,254,358, params_deployed 879,763.
+      Z3 G1.2 (gru256+ln+skip+tp1+lp1k3): 49.30 +- 0.54 / 19.71 +- 0.58; mean - 2 SE 48.22 / 18.56; line mean - 2 SE > 55.49 / 16.77;
+      FAIL (reward 7.27 points under the line, score part met); params_total 1,521,622, params_deployed 879,763.
+      No gate: Z0 gru256 33.53 +- 0.57 / 9.26 +- 0.39; Z4 Truck+TP1h 46.46 +- 1.60 / 15.99 +- 1.54. References are image-observation
+      values (Dedieu et al. 2025 Table 1). No arm contains the proposed architecture. current_phase stays 1.
+
+
+      E1 EXTENSION (diagnostics, no gate; RESULTS_E1.md): 4 seeds 7400-7403, no verdict changed from 2 seeds. W2 and X1 sufficient,
+      W0 and X0 not. Reward MSE ratio (line <= 0.30): W0 0.527, W2 0.255, X0 0.385, X1 0.174. E3 stays NO-GO.
+
+
+      RERUNS (tuning seeds, no gate; old PC -> new Kaggle reward_pct; RESULTS_RERUN.md; 38 runs, none failed; the paper uses the new
+      values; O1, O2 and F cells use the simulator and are upper-bound/diagnostic controls only): C0 48.76 -> 49.59, L1 37.81 -> 41.88,
+      L2 43.71 -> 43.13, L3 43.68 -> 44.08, L4 41.80 -> 41.71, O1 56.90 -> 58.86, O2 60.53 -> 60.95, F_sim_sim 55.53 -> 51.81,
+      F_sim_model 41.57 -> 40.81, F_model_sim 49.83 -> 48.64, F_model_model 43.24 -> 42.46, F_sim_modelv3 46.93 -> 46.23.
+      The four main conclusions of TASK-041/044 hold; two side statements do not ("learned observations with true rewards are above
+      the control": -0.74 +- 0.75 now; "model v2 is better than v1": +1.26 +- 2.56 now). The PC/Kaggle lane question is not resolved.
+
+
+      REPRODUCTION: saved-parameter re-evaluation of the 50 block Z runs equals the stored values; of 3 training reruns (seed 192)
+      Z1 is equal, Z2 -2.34 and Z3 +0.55 reward_pct (not results, not in MLflow).
+
+
+      AUDIT (docs/Latex/phase1_interim/evidence/AUDIT.md): 2,577 values checked, 0 mismatches; gate verdicts hold; 11 findings
+      (1 must fix, 5 should fix, 5 notes), all 11 fixed in d2. Paper: docs/Latex/phase1_interim/phase1_interim.pdf.
+
+
+      KAGGLE: about 10.9 GPU session hours (kernel wall: Z 3.46, reruns 1.6 + 1.6, E1 W 3.44, smoke, re-evaluation, E1 logs and
+      reproduction about 0.83); tree arms on Kaggle CPU (no GPU quota).
+      SCIP impact: recorded only for check_numbers.py / build_numbers.py (used by the paper Makefile and tests only; scripts/paper is
+      not in the graph; commits 38ffc4b, 469612e). No impact line is recorded for the other scripts changed in this task. d3 changed
+      no symbol.
+      LFS: output/phase1/final_t048/{Z,E1,RERUN,SMOKE,params,E1/params}; plain copies in
+      docs/experiments/2026-12-26_phase1_final/results/.
+      MLFLOW (d3, main-checkout store): 102 runs under phase1/final_t048 (Z 50, E1 14, RERUN 38), 0 UNREGISTERED; smoke and
+      reproduction runs not ingested.
     blockers:
-      - "Owner ruling: does GRU-TP's second-attempt pass close G1.1?"
+      - "Owner ruling: does GRU-TP's second-attempt pass close G1.1? (block Z, the third registered block, also passes)"
       - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
       - "Owner action: the roadmap edit that follows ADR-003, after reading the interim report"
 
