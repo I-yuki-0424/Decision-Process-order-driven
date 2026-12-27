@@ -1,5 +1,8 @@
 # Reward model with episode memory: results
 
+**Update 2026-12-27 (TASK-20261226-048):** `F_sim_modelv3` and the TASK-041 cells it is compared with were rerun on a Kaggle T4. The conclusion holds: it stays below the control. For comparisons quote
+[RESULTS_RERUN.md](../2026-12-26_phase1_final/RESULTS_RERUN.md).
+
 Pre-registration: README.md (committed before the first head result; no amendment). Owner's PC, RTX 3060 Ti, jax 0.12.1, craftax 1.7.0,
 `--xla_gpu_autotune_level=0`, 999,424 env steps per run, 256 eval episodes. Files: results/. Tuning and diagnostic runs only: no gate id,
 nothing here is gate-eligible.

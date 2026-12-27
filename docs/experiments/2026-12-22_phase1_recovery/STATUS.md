@@ -3,7 +3,7 @@
 **Update 2026-12-27:** Phase 1 is closed out by [ADR-003](../../DECISIONS/ADR-003_PHASE1_CLOSE_OUT.md) (TASK-20261226-048); `current_phase` and the gate definitions are unchanged.
 Interim paper: [phase1_interim.pdf](../../Latex/phase1_interim/phase1_interim.pdf). Final block Z, EP-A, seeds 192-201 / 574-583 (used up), `reward_pct / score_pct`, [RESULTS.md](../2026-12-26_phase1_final/RESULTS.md):
 G1.0 **pass** (47.10 +- 0.33 / 16.68 +- 0.49), G1.1 **pass** (49.26 +- 0.40 / 18.57 +- 0.57; third registered block, owner ruling open), G1.2 **fail** on reward (49.30 +- 0.54 / 19.71 +- 0.58; mean - 2 SE 48.22 against 55.49).
-The tables below describe the state before this block.
+The paper and its evidence are fixed by the tag `phase1-interim-v1` ([TAG.md](../2026-12-26_phase1_final/TAG.md)). The tables below describe the state before this block.
 
 **Update 2026-12-26:** the owner stopped the pursuit of G1.2 (not reached) and Phase 1 is being closed out with an interim report, see [ADR-003](../../DECISIONS/ADR-003_PHASE1_CLOSE_OUT.md) (TASK-20261226-048).
 

@@ -1,5 +1,8 @@
 # TASK-20261008-025 results: Phase-1 push (executed 2026-10-08 18:20 .. 2026-10-10 08:10 JST)
 
+**Update 2026-12-27 (TASK-20261226-048):** the claim below that Truck beats the tuned GRU baseline is no longer upheld: the tuning effort was unequal (rule P9), see `cmp-Z-truck` in
+[CONFORMANCE.md](../../Latex/phase1_interim/evidence/CONFORMANCE.md). GRU-TP met the G1.1 relation again in block Z ([RESULTS.md](../2026-12-26_phase1_final/RESULTS.md)); closing G1.1 is still the owner's ruling.
+
 Pre-registration and amendments 1-9 (each written before the runs it covers): `README.md` in this directory. Tables in sections 3-5 are the
 output of `python scripts/summarize_t025.py` and `python scripts/adhoc/t025_achievements.py` (reading only result files under `output/phase1/`).
 Result files: `output/phase1/push_t025/{K,Kkag,L,M,N,diag,finalA..finalI}/`. Protocol EP-A throughout (Craftax-Classic symbolic 1345-d, default
