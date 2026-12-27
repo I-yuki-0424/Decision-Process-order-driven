@@ -201,6 +201,44 @@ class TestCheck(PaperCase):
         self.conformance(f"| J | `{BLOCK_J}/*.json` | final | gate block | fail | dirty tree |\n")
         self.assertFails("G4TP1__s172.json has a `fail` row")
 
+    def test_failing_comparison_blocks_the_combination_only(self):
+        ok = f"| J | `{BLOCK_J}/G4TP1__s*.json` | final | gate block | pass | |\n| L | `{BLOCK_J}/G_lp1__s*.json` | final | gate block | pass | |\n"
+        cmp_row = f"| cmp-x | `{BLOCK_J}/G4TP1__s*.json`, `{BLOCK_J}/G_lp1__s*.json` | final | gate block | %s | |\n"
+        self.spec["selections"]["L"] = {"sources": f"{BLOCK_J}/G_lp1__s*.json", "seeds": "172-181"}
+        self.conformance(ok + cmp_row % "fail")
+        self.generate()
+        self.assertEqual(cn.check(self.root), ([], []))
+        self.spec["macros"].append({"name": "dpDiff", "select": "L", "select_b": "J", "statistic": "diff_paired_mean",
+                                    "field": "reward_pct", "format": ".2f"})
+        self.generate()
+        self.assertFails("dpDiff combines files of the failing row cmp-x")
+        self.conformance(ok + cmp_row % "pass")
+        self.assertEqual(cn.check(self.root), ([], []))
+
+    def test_source_exemption_is_for_reproductions_only(self):
+        path = self.paper / "numbers" / "allow.json"
+        path.write_text(json.dumps([{"source": f"{BLOCK_J}/*.json", "reason": "x"}]), encoding="utf-8")
+        self.assertFails("only for the reruns under results/REPRO/")
+        repro = self.root / "docs/experiments/x/results/REPRO"
+        repro.mkdir(parents=True)
+        shutil.copy(self.root / BLOCK_J / "G4TP1__s172.json", repro / "REPRO__s172.json")
+        self.spec["selections"]["R"] = {"sources": "docs/experiments/x/results/REPRO/*.json", "seeds": "172"}
+        macro = {"name": "dpDevReproX", "select": "R", "statistic": "mean", "field": "reward_pct", "format": ".2f"}
+        self.spec["macros"].append(macro)
+        self.generate()
+        path.write_text("[]", encoding="utf-8")
+        self.assertFails("REPRO__s172.json has no `pass` row")
+        path.write_text(json.dumps([{"source": "docs/experiments/x/results/REPRO/*.json", "reason": "x"}]), encoding="utf-8")
+        self.assertEqual(cn.check(self.root), ([], []))
+        macro["name"] = "dpOther"
+        self.generate()
+        self.assertFails("REPRO__s172.json has no `pass` row")
+
+    def test_at_position(self):
+        self.assertEqual(self.value(select="J", statistic="at_position", position=2, field="reward_pct", format=".2f"),
+                         self.value(select="J", statistic="at_seed", seed=173, field="reward_pct", format=".2f"))
+        self.assertEqual(self.value(select="J", statistic="at_position", position=11, field="reward_pct", format=".2f"), "--")
+
     def test_missing_conformance_file(self):
         (self.paper / "evidence" / "CONFORMANCE.md").unlink()
         errors, conf = cn.check(self.root)

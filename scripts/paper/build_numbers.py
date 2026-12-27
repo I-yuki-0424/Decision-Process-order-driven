@@ -39,10 +39,10 @@ FACTS = ("protocol", "seeds", "n", "statistic", "evidence")
 UNIFORM = ("protocol", "role", "arm", "arm_key", "arm_kwargs", "config", "env_steps_total", "env_steps_auxiliary",
            "episode_limit", "observation", "params_total", "params_deployed")
 SUFFIX = {"": 1.0, "K": 1e3, "M": 1e6, "B": 1e9}
-STATISTICS = ("mean", "se", "sd", "mean_minus_2se", "min", "max", "n", "mean_se", "at_seed", "value", "seeds",
+STATISTICS = ("mean", "se", "sd", "mean_minus_2se", "min", "max", "n", "mean_se", "at_seed", "at_position", "value", "seeds",
               "diff_paired_mean", "diff_paired_se", "diff_paired_mean_se", "diff_paired_mean_minus_2se")
 SPEC_KEYS = {"name", "select", "select_b", "statistic", "field", "achievement", "format", "divide", "ref", "attr", "gate",
-             "pattern", "derive", "seed", "label", "head", "evidence", "note"}
+             "pattern", "derive", "seed", "position", "label", "head", "evidence", "note"}
 
 
 class SpecError(ValueError):
@@ -382,6 +382,11 @@ class Builder:
                 raise SpecError(f"seed {spec.get('seed')!r} is not in {sel.name}")
             raw = x[sel.seeds.index(spec["seed"])] / scale
             return done(fmt(raw, f), raw)
+        if stat == "at_position":            # k-th seed in ascending order: per-seed tables whose rows have different seeds
+            k = spec.get("position")
+            if not isinstance(k, int) or k < 1:
+                raise SpecError("`at_position` needs `position` >= 1")
+            return done(fmt(x[k - 1] / scale, f), x[k - 1] / scale) if k <= len(x) else done("--")
         if paired:
             other = self.selection(spec["select_b"])
             if other.seeds != sel.seeds:

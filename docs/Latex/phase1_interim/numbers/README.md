@@ -30,6 +30,7 @@ the following space). Exactly one value source:
 | `derive` | `{"op": "sub" or "div", "args": [macro, macro]}`, computed from unrounded values |
 
 Statistics: `mean`, `se` (sample SD / sqrt n), `sd`, `mean_minus_2se`, `min`, `max`, `n`, `seeds`, `mean_se`, `at_seed` (+ `seed`),
+`at_position` (+ `position` k: the k-th seed in ascending order, `--` beyond the last; for per-seed tables whose rows have different seeds),
 `rate` (+ `achievement`), `params` (`params_total`, or `field`), `wall_time` (mean `wall_seconds`), `value` (field of the file, or
 `per_seed.<path>`; must agree in all files: hyperparameters such as `config.lr`), and `diff_paired_mean`, `_se`, `_mean_se`,
 `_mean_minus_2se` (`select` minus `select_b` by seed). `format` is a Python format (`.2f`, `,d`, `g`); `divide` rescales
@@ -57,4 +58,7 @@ a space before the unit, `\texttt{2502.01591}`, `\texttt{v0.4}`, `\texttt{jax==0
 ## Conformance
 
 `evidence/CONFORMANCE.md`: Markdown table `id | result files | role | evidence level | verdict | failing item or note`, globs in
-backticks, verdict `pass` or `fail`. A source file needs a `pass` row and no `fail` row. Without the file only `make draft` works.
+backticks, verdict `pass` or `fail`. A source file needs a `pass` row and no `fail` row. A failing `cmp-*` or `pool-*`
+row does not condemn its files; it forbids a macro that combines two of its file sets (unless one `pass` row covers them all).
+Reruns of a reproduction check are not results and have no row: `{"source": "<glob under results/REPRO/>", "reason": "..."}` in
+`allow.json` admits them for macros named `dpDevRepro*` only. Without the file only `make draft` works.
