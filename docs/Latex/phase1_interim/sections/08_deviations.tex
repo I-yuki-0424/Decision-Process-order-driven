@@ -5,10 +5,15 @@ An audit of the code and of all Phase~1 result files found no fabricated number,
 It did find broken rules, incomplete records and doubts that are not settled. This section lists them. A second check decided for each result, and for each comparison, whether this paper may
 quote it. AI agents made both checks, as they made the experiments; nobody outside the project has repeated them.
 
-\subsection{Rules that were broken}
+\textbf{Audit of this paper.} After the first complete version, an independent audit by an AI agent that had not written the paper compared it with the result files. It found no wrong number and
+confirmed the gate verdicts, but one sentence was false, on the training times of the reference agents. Of its 11 findings, 11 are fixed in this version and none is open. The report, with the
+resolution of each finding, is \srcpath{docs/Latex/phase1\_interim/evidence/AUDIT.md}.
+
+\subsection{Rules that were broken}\label{sec:dev-rules}
 \begin{itemize}
 \item \textbf{Unequal tuning (P9).} Truck had 56 tuning runs against 20 for the GRU arms in one study, and 165 against 30 in the study before. No comparison between Truck and a GRU arm is
-  therefore valid, in either direction, block~Z included. The GRU arms were not tuned equally among themselves either (Section~\ref{sec:methods-stats}).
+  therefore valid, in either direction, block~Z included. An earlier project report claimed that Truck without an auxiliary task
+  beats the tuned GRU baseline. Because of the unequal tuning that claim does not count, and the project no longer upholds it. The GRU arms were not tuned equally among themselves either (Section~\ref{sec:methods-stats}).
 \item \textbf{Mislabelled files (P5).} 72 tuning files of TASK-027 were trained with a changed reward but carry the plain label for tuning runs. None is quoted here.
 \item \textbf{Selection on evaluation seeds (P8).} In TASK-017, an early study, two arms were designed after results on the same seeds had been seen, and were then scored on them. Its claim had
   already been withdrawn and is not used.
@@ -50,7 +55,8 @@ old and new values are the same. E1 was also extended from two to four seeds; no
 \item[Recipe screens of TASK-027.] They came from uncommitted code changes or from a commit that is on no branch of the project's repository, and many used the contested reward. No claim about learning-rate
   schedules rests on them.
 \item[One replay arm of TASK-028.] Four rollouts with the normal number of epochs: two of four runs diverged and scored zero. The failure is a fact; the mean of the arm means nothing.
-\item[Variants of Truck.] No audited result exists for the variants without candidate tokens or with the prediction through the token.
+\item[Variants of Truck.] No audited result exists for Truck without the auxiliary task, without candidate tokens, or with the prediction through the token. The project's report found the
+  last form worse than Truck without the task (Section~\ref{sec:parts-truck}); we quote no value.
 \item[Pooled values across GPUs.] Averages over blocks from the PC and from T4 GPUs, used in earlier reports, are replaced by single blocks or by pools from one GPU type.
 \item[The verdict on imagination.] The filtered oracle arms of Section~\ref{sec:whynot}~(f) were stopped by a comparison with a fixed line. Because of the open question in Section~\ref{sec:dev-lane}, we do not
   quote that comparison as a finding.

@@ -1,14 +1,14 @@
 {
  "selections": {
-  "PredWzero": {"sources": ["docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/W0__s*.json", "docs/experiments/2026-12-26_phase1_final/results/E1/W0__s*.json"], "seeds": "7400-7403"},
-  "PredWtwo": {"sources": ["docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/W2__s*.json", "docs/experiments/2026-12-26_phase1_final/results/E1/W2__s*.json"], "seeds": "7400-7403"},
-  "PredXzero": {"sources": ["docs/experiments/2026-12-26_phase1_final/results/E1/X0__s*.json"], "seeds": "7400-7403"},
-  "PredXone": {"sources": ["docs/experiments/2026-12-26_phase1_final/results/E1/X1__s*.json"], "seeds": "7400-7403"},
-  "PredWone": {"sources": "docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/W1__s*.json", "seeds": "7400-7401"},
-  "PredIronWzero": {"sources": ["docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/W0__s*.json", "docs/experiments/2026-12-26_phase1_final/results/E1/W0__s*.json"], "seeds": "7400-7401,7403", "seeds_subset_reason": "the log of seed 7402 has no successful iron collection in the scored range, so recall is undefined there"},
-  "PredIronWtwo": {"sources": ["docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/W2__s*.json", "docs/experiments/2026-12-26_phase1_final/results/E1/W2__s*.json"], "seeds": "7400-7401,7403", "seeds_subset_reason": "the log of seed 7402 has no successful iron collection in the scored range, so recall is undefined there"},
-  "PredIronXzero": {"sources": ["docs/experiments/2026-12-26_phase1_final/results/E1/X0__s*.json"], "seeds": "7400-7401,7403", "seeds_subset_reason": "the log of seed 7402 has no successful iron collection in the scored range, so recall is undefined there"},
-  "PredIronXone": {"sources": ["docs/experiments/2026-12-26_phase1_final/results/E1/X1__s*.json"], "seeds": "7400-7401,7403", "seeds_subset_reason": "the log of seed 7402 has no successful iron collection in the scored range, so recall is undefined there"}
+  "PredWzero": {"sources": ["docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/W0__s*.json", "docs/experiments/2026-12-26_phase1_final/results/E1/W0__s*.json"], "arm": "gru256+ln+skip+tp1+predab_W0_diag", "seeds": "7400-7403"},
+  "PredWtwo": {"sources": ["docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/W2__s*.json", "docs/experiments/2026-12-26_phase1_final/results/E1/W2__s*.json"], "arm": "gru256+ln+skip+tp1+predab_W2_diag", "seeds": "7400-7403"},
+  "PredXzero": {"sources": ["docs/experiments/2026-12-26_phase1_final/results/E1/X0__s*.json"], "arm": "gru256+ln+skip+tp1+predab_X0_diag", "seeds": "7400-7403"},
+  "PredXone": {"sources": ["docs/experiments/2026-12-26_phase1_final/results/E1/X1__s*.json"], "arm": "gru256+ln+skip+tp1+predab_X1_diag", "seeds": "7400-7403"},
+  "PredWone": {"sources": "docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/W1__s*.json", "arm": "gru256+ln+skip+tp1+predab_W1_diag", "seeds": "7400-7401"},
+  "PredIronWzero": {"sources": ["docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/W0__s*.json", "docs/experiments/2026-12-26_phase1_final/results/E1/W0__s*.json"], "arm": "gru256+ln+skip+tp1+predab_W0_diag", "seeds": "7400-7401,7403", "seeds_subset_reason": "the log of seed 7402 has no successful iron collection in the scored range, so recall is undefined there"},
+  "PredIronWtwo": {"sources": ["docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/W2__s*.json", "docs/experiments/2026-12-26_phase1_final/results/E1/W2__s*.json"], "arm": "gru256+ln+skip+tp1+predab_W2_diag", "seeds": "7400-7401,7403", "seeds_subset_reason": "the log of seed 7402 has no successful iron collection in the scored range, so recall is undefined there"},
+  "PredIronXzero": {"sources": ["docs/experiments/2026-12-26_phase1_final/results/E1/X0__s*.json"], "arm": "gru256+ln+skip+tp1+predab_X0_diag", "seeds": "7400-7401,7403", "seeds_subset_reason": "the log of seed 7402 has no successful iron collection in the scored range, so recall is undefined there"},
+  "PredIronXone": {"sources": ["docs/experiments/2026-12-26_phase1_final/results/E1/X1__s*.json"], "arm": "gru256+ln+skip+tp1+predab_X1_diag", "seeds": "7400-7401,7403", "seeds_subset_reason": "the log of seed 7402 has no successful iron collection in the scored range, so recall is undefined there"}
  },
  "macros": [
   {"name": "dpPredSteps", "select": "PredWtwo", "statistic": "value", "field": "per_seed.predictor_score.headline.steps", "format": ",d"},

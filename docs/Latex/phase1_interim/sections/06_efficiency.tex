@@ -41,6 +41,7 @@ their tuning was unequal (Section~\ref{sec:methods-stats}). Two runs shared one 
 \item \textbf{The inputs differ.} The reference agents receive pixels and need a visual encoder, whose parameters are part of their count. Our agents receive a vector that already names the
   content of each visible cell. Part of the work that the reference networks must learn is done for ours by the environment.
 \item \textbf{The results differ.} None of our arms surpasses \texttt{MFRL\_best} on reward (Table~\ref{tab:gates-z}), so a smaller count against that reference does not stand for the same performance.
-\item \textbf{Parameters are not compute}, as the times above show. We have no training times of the two reference agents to set against ours.
+\item \textbf{Parameters are not compute}, as the times above show. The cited Table~1 also reports training times of both reference agents, but on other hardware (one
+  A100 GPU for \texttt{MFRL\_best}). They cannot be compared with our times on a T4, so we do not set them against ours.
 \end{itemize}
 A fair statement on efficiency would need both networks on the same observation, with equal tuning and measured on the same hardware. We have not done that experiment.

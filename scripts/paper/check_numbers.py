@@ -8,11 +8,16 @@
       its sets, unless one passing row covers them all. Reruns of a reproduction check have no row; allow.json names them
   (d) generated/ equals a fresh build
   (e) every table and figure states its evidence level (enforced while building)
+  (f) a macro takes its value from the arm that its name gives, and a label `Z0` to `Z4` stands on that arm: every
+      selection names its `arm`; a macro name starts with `dp` + its selection (or dpWhyTab + the rest of it), and any other
+      name is bound to a selection in numbers/arms.json
+  (g) no typed integer or number word before "percent", "points" or "seeds", unless allow.json lists that phrase for the file
 With --draft, (c) only warns.
 
     python3 scripts/paper/check_numbers.py [--draft]
 """
 import argparse
+import fnmatch
 import glob
 import json
 import re
@@ -26,6 +31,12 @@ TYPED = re.compile(r"(?<![\w.])(?:\d{1,3}(?:(?:,|\{,\}|\\,)\d{3})+(?:\.\d+)?"   
                    r"|\d*(?:\.|\{\.\}|\{,\})\d+(?:[eE][-+]?\d+)?"                  # 49.33  .5  1.0e-3  49{,}33
                    r"|\d+[eE][-+]?\d+"                                            # 1e-3
                    r"|\d+(?=\s*\\?%))")                                           # 95\%
+_WORD = (r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen"
+         r"|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|hundred|half)")
+_GAP = r"(?:\\[,;!]|\\ |[\s~${}-])"
+# "61 percent", "forty-nine points", "ten fresh training seeds": at most two words between the number and the noun
+COUNTED = re.compile(rf"(?<![\w.\\-])(?:\d+|{_WORD}(?:{_GAP}+(?:and{_GAP}+)?{_WORD})*){_GAP}+(?:(?!and\b|or\b|to\b)[a-z]+{_GAP}+){{0,2}}"
+                     r"(?:percent|per\s+cent|(?:percentage\s+)?points?|seeds?)\b", re.I)
 LENGTH = re.compile(r"(?<![\w.])\d*\.?\d+(?:(?:pt|cm|mm|in|em|ex|bp|pc)\b"
                     r"|\\(?:textwidth|linewidth|columnwidth|textheight|paperheight|paperwidth|baselineskip)\b)")
 ARXIV = r"(?:arXiv:\s?)?\d{4}\.\d{4,5}(?:v\d+)?"
@@ -73,6 +84,44 @@ def typed_numbers(text, where, allow):
             text = text.replace(e["text"], " ") if "text" in e else re.sub(e["regex"], " ", text)
     return [f"{where}:{n}: typed number {m[0]!r}; define a macro in numbers/ (or allow.json with a reason)"
             for n, line in enumerate(text.split("\n"), 1) for m in TYPED.finditer(line)]
+
+
+def typed_counts(text, where, allow):
+    """Typed integers and number words before "percent", "points" or "seeds". An allow.json text must equal the whole phrase."""
+    def norm(s):
+        return re.sub(r"\s+", " ", s)
+    text = NAMES.sub(lambda m: "\n" * m[0].count("\n"), strip_comments(text))
+    known = {norm(e["text"]) for e in allow if "text" in e and e.get("file") == where}
+    return [f"{where}:{text.count(chr(10), 0, m.start()) + 1}: typed count {norm(m[0])!r}; define a macro in numbers/ "
+            "(or allow.json with a reason)" for m in COUNTED.finditer(text) if norm(m[0]) not in known]
+
+
+def arm_problems(specs, paper):
+    """Macros and labels whose name gives another arm than their selection (rule f)."""
+    path = paper / "numbers" / "arms.json"
+    bound = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    selections = {n: s for spec in specs.values() for n, s in (spec.get("selections") or {}).items()}
+    z_arms = {m[1]: s.get("arm") for s in selections.values() if (m := re.search(r"/results/Z/(Z[0-4])__s", str(s.get("sources"))))}
+    problems = [f"selection {n}: no `arm`" for n, s in sorted(selections.items()) if "arm" not in s]
+    problems += [f"numbers/arms.json: unknown selection {n}" for n in sorted(set(bound) - set(selections))]
+    for section, spec in specs.items():
+        for m in spec.get("macros") or []:
+            if "select" not in m:
+                continue
+            stem = re.sub(r"^WhyTab", "Why", m["name"][2:])
+            prefix = max((n for n in selections if re.match(rf"{n}(?![a-z])", stem)), key=len, default=None)
+            want = {prefix} if prefix else {n for n, patterns in bound.items() if any(fnmatch.fnmatchcase(m["name"], p) for p in patterns)}
+            if want != {m["select"]}:
+                named = ", ".join(sorted(want)) or "no selection"
+                problems.append(f"numbers/{section}.json: \\{m['name']} takes {m['select']}, but its name gives {named} (see numbers/arms.json)")
+        for item in (spec.get("tables") or []) + (spec.get("figures") or []):
+            for part in ("rows", "columns", "series"):
+                for x in item.get(part) or []:
+                    ids = re.findall(r"\bZ[0-4]\b", x.get("label") or x.get("head") or "")
+                    for z, name in zip(ids, (x.get("select"), x.get("select_b"))):
+                        if name in selections and selections[name].get("arm") != z_arms.get(z):
+                            problems.append(f"numbers/{section}.json: {item['name']}: label {z} stands on {name}, which is not arm {z_arms.get(z)}")
+    return problems
 
 
 def conformance(path, root):
@@ -157,12 +206,14 @@ def check(root=bn.ROOT, paper=None):
     if errors:
         return errors, []
     errors += bn.stale(built, paper / "generated")
+    errors += arm_problems(builder.specs, paper)
     defined = set(re.findall(r"\\newcommand\{\\(dp\w+)\}", built["numbers.tex"]))
     sources = json.loads(built["sources.json"])
     figures = {n for s in sources.values() for n in s["figures"]}
 
     def text_rules(text, where):
         errors.extend(typed_numbers(text, where, allow))
+        errors.extend(typed_counts(text, where, allow))
         clean = strip_comments(text)
         for name in sorted(set(MACRO.findall(clean)) - defined):
             errors.append(f"{where}: undefined macro \\{name}")

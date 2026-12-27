@@ -1,6 +1,5 @@
 {
  "selections": {
-  "MethZb": {"sources": "docs/experiments/2026-10-08_phase1_push/results/finalH/G4__s*.json", "arm": "gru256+ln+skip", "seeds": "152-161"},
   "MethZc": {"sources": "docs/experiments/2026-10-22_sample_efficiency/results/finalJ/G4TP1__s*.json", "arm": "gru256+ln+skip+tp1", "seeds": "172-181"},
   "MethZd": {"sources": "docs/experiments/2026-10-22_sample_efficiency/results/finalJ/G_lp1__s*.json", "arm": "gru256+ln+skip+tp1+lp1k3", "where": {"config.rew_small": 1.0}, "seeds": "172-181"},
   "MethZe": {"sources": "docs/experiments/2026-10-08_phase1_push/results/finalI/TP1h__s*.json", "arm": "tfgru64x2w128+mem+pa+hs+tp1h", "seeds": "162-171"}
@@ -27,14 +26,16 @@
   {"name": "dpMethLpWeight", "select": "MethZd", "statistic": "value", "field": "arm_kwargs.lp_coef", "format": "g"},
   {"name": "dpMethLpHorizon", "select": "MethZd", "statistic": "value", "field": "arm_kwargs.lp_k"},
   {"name": "dpMethTruckWidth", "select": "MethZe", "statistic": "value", "field": "arm_kwargs.width"},
-  {"name": "dpMethPlusParams", "select": "MethZb", "statistic": "params", "format": ",d"},
-  {"name": "dpMethPlusDeployed", "select": "MethZb", "statistic": "params", "field": "params_deployed", "format": ",d"},
-  {"name": "dpMethTpParams", "select": "MethZc", "statistic": "params", "format": ",d"},
-  {"name": "dpMethTpDeployed", "select": "MethZc", "statistic": "params", "field": "params_deployed", "format": ",d"},
-  {"name": "dpMethLpParams", "select": "MethZd", "statistic": "params", "format": ",d"},
-  {"name": "dpMethLpDeployed", "select": "MethZd", "statistic": "params", "field": "params_deployed", "format": ",d"},
-  {"name": "dpMethTruckParams", "select": "MethZe", "statistic": "params", "format": ",d"},
-  {"name": "dpMethTruckDeployed", "select": "MethZe", "statistic": "params", "field": "params_deployed", "format": ",d"},
+  {"name": "dpMethZeroParams", "select": "GatesZZero", "statistic": "params", "format": ",d"},
+  {"name": "dpMethZeroDeployed", "select": "GatesZZero", "statistic": "params", "field": "params_deployed", "format": ",d"},
+  {"name": "dpMethPlusParams", "select": "GatesZOne", "statistic": "params", "format": ",d"},
+  {"name": "dpMethPlusDeployed", "select": "GatesZOne", "statistic": "params", "field": "params_deployed", "format": ",d"},
+  {"name": "dpMethTpParams", "select": "GatesZTwo", "statistic": "params", "format": ",d"},
+  {"name": "dpMethTpDeployed", "select": "GatesZTwo", "statistic": "params", "field": "params_deployed", "format": ",d"},
+  {"name": "dpMethLpParams", "select": "GatesZThree", "statistic": "params", "format": ",d"},
+  {"name": "dpMethLpDeployed", "select": "GatesZThree", "statistic": "params", "field": "params_deployed", "format": ",d"},
+  {"name": "dpMethTruckParams", "select": "GatesZFour", "statistic": "params", "format": ",d"},
+  {"name": "dpMethTruckDeployed", "select": "GatesZFour", "statistic": "params", "field": "params_deployed", "format": ",d"},
   {"name": "dpMethStepsPerEnv", "derive": {"op": "div", "args": ["dpMethEnvSteps", "dpMethEnvs"]}, "format": ",d"},
   {"name": "dpMethUpdates", "derive": {"op": "div", "args": ["dpMethStepsPerEnv", "dpMethRollout"]}, "format": "d"}
  ],
