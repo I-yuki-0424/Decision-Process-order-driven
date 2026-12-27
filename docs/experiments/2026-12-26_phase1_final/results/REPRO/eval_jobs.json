@@ -1,0 +1,3 @@
+[
+ {"name": "reeval_Z", "cmd": ["python", "scripts/eval_saved_params.py", "/kaggle/input/**/bundle.tar.gz", "/kaggle/input/**/*__params.pkl", "--results", "/kaggle/input", "--out", "-"], "out": "reeval_Z.json", "sec": 3600, "env": {}}
+]
