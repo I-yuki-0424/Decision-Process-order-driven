@@ -1,5 +1,8 @@
 # MLflow store: state on 2026-12-22
 
+**Update 2026-12-27:** TASK-20261226-048 added 102 finished runs (`phase1/final_t048`: `Z` 50, `E1` 14, `RERUN` 38), ingested from `output/` with `--root output`. Active runs now: 1799 (`phase-1` 1763: 1750
+finished, 11 failed, 2 killed; `side-botsystem` 36). UNREGISTERED rows: 0. The smoke and reproduction runs are not ingested.
+
 **Update 2026-12-26:** TASK-20261226-047 added 18 finished runs (`phase1/rq_t047`). Active runs now: 1697 (`phase-1` 1661: 1648 finished, 11 failed, 2 killed; `side-botsystem` 36). Six entries of the same files,
 ingested earlier without `--root output`, were soft-deleted. Always ingest from `output/` with `--root output`: another root gives other source keys, so the duplicate check does not see them.
 
