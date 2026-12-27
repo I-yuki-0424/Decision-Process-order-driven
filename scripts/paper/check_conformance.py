@@ -14,13 +14,17 @@ For the runs of TASK-20261226-048 (results/{Z,E1,RERUN} of T048) also:
       commit holds the command, and the command gives the stored settings; settings equal the registered source or original file;
       the kernel recorded the same commit and one attempt with exit code 0; block Z has one commit, and compared arms have one code hash
   (3) the parameter file is on the LFS remote and has the sum listed in SHA256SUMS
-  (4) seeds 192-201 / 574-583 occur in no other result file
+  (4) seeds 192-201 / 574-583 occur in no other result file. One exception, added 2026-12-27 after this item had failed on them: the ordered
+      reproduction reruns results/REPRO/<run>/REPRO__<arm>__s<seed>.json. Each is accepted only if the original results/Z/<arm>__s<seed>.json
+      exists, every top-level field but the measured ones (RERUN_MAY_DIFFER) and the seeds in per_seed are equal, and neither a row of
+      CONFORMANCE.md nor MANIFEST.csv covers it. A file there that breaks a condition is reported with the reason (rerun_problem)
 and compares the outcome with the table. A `fail` row says in its note which items `fails (n)` (found here) and which are
 `judged (n)` (found by reading, not checkable here). The first list must equal what this script finds; a `pass` row may have neither.
 Every failing row must have an entry in RERUN_LIST.md. Result files are only read.
 Exit 0: the table agrees; 1: a mismatch; 2: something could not be checked (network, git).
 """
 import ast
+import csv
 import glob
 import hashlib
 import json
@@ -65,6 +69,8 @@ BLOCK_SEEDS = [(re.compile(p), range(a, b + 1)) for p, a, b in (
     (r"phase1_final/results/RERUN/F_", 7100, 7101), (r"phase1_final/results/RERUN/", 7100, 7103))]
 REGISTERED = {"Z": "0885e92", "E1": "0885e92", "RERUN": "52d584b"}   # commit of the README, for the reruns of its amendment 1
 Z_SEEDS = {*range(192, 202), *range(574, 584)}
+# Top-level fields in which a reproduction rerun may differ from its original: what was measured.
+RERUN_MAY_DIFFER = {"per_seed", "reward_pct_mean", "reward_pct_se", "score_pct_mean", "score_pct_se"}
 # Findings of audit_phase1_results.audit_file, by item. `code_absent` is left out: it knows one runner only, and (2) compares hashes.
 AUDIT_ITEM = {"metric": 1, "granularity": 1, "aggregate": 1, "budget": 1, "eval": 1, "params": 1, "dirty": 1, "no_versions": 1,
               "seeds": 4, "no_eval_commit": 6}
@@ -304,10 +310,46 @@ def check_t048(path, d, remote):
     return found
 
 
+def quoted_files():
+    """Paths that a row of CONFORMANCE.md or of MANIFEST.csv covers."""
+    patterns = [p for row in read_table(f"{EVIDENCE}/CONFORMANCE.md") for p in re.findall(r"`([^`]+)`", row["result files"])]
+    with open(f"{EVIDENCE}/MANIFEST.csv", encoding="utf-8", newline="") as f:
+        listed = {row["result_path"] for row in csv.DictReader(f)}
+    return listed.union(*(glob.glob(p, recursive=True) for p in patterns))
+
+
+def rerun_problem(path, quoted):
+    """Why the file is not a genuine reproduction rerun of a block Z run; None if it is one."""
+    m = re.fullmatch(re.escape(T048) + r"/results/REPRO/[^/]+/REPRO__(\w+?__s\d+)\.json", path)
+    if not m:
+        return "not a reproduction rerun"
+    original = f"{T048}/results/Z/{m[1]}.json"
+    if not os.path.isfile(original):
+        return f"no original {original}"
+    try:
+        new, old = load_result(path).raw, load_result(original).raw
+    except ValueError:
+        return "unreadable"
+    if not isinstance(new, dict) or not isinstance(old, dict):
+        return "unreadable"
+    absent = object()
+    differ = sorted(k for k in (new.keys() | old.keys()) - RERUN_MAY_DIFFER if new.get(k, absent) != old.get(k, absent))
+    if differ:
+        return "differs from the original in " + ", ".join(differ)
+    try:
+        seeds = [[(row["seed"], row["test_seed"]) for row in d["per_seed"]] for d in (new, old)]
+    except (KeyError, TypeError):
+        return "no seeds in per_seed"
+    if seeds[0] != seeds[1]:
+        return "seeds in per_seed differ from the original"
+    return "covered by CONFORMANCE.md or MANIFEST.csv" if path in quoted else None
+
+
 def foreign_z_seeds():
-    """Result files outside block Z that carry one of its seeds, by name or by content."""
+    """'path (reason)' of the result files outside block Z that carry one of its seeds, by name or by content, and are no genuine rerun."""
     if not _foreign:
         _foreign.append([])
+        quoted = quoted_files()
         for root in ("docs/experiments", "output"):
             for path in glob.glob(f"{root}/**/*.json", recursive=True):
                 if path.startswith((f"{T048}/results/Z/", "output/phase1/final_t048/Z/")):
@@ -321,8 +363,9 @@ def foreign_z_seeds():
                 for row in d.get("per_seed") or []:
                     if isinstance(row, dict):
                         seeds |= {s for s in (row.get("seed"), row.get("test_seed")) if isinstance(s, int)}
-                if seeds & Z_SEEDS:
-                    _foreign[0].append(path)
+                problem = rerun_problem(path, quoted) if seeds & Z_SEEDS else None
+                if problem:
+                    _foreign[0].append(f"{path} ({problem})")
     return _foreign[0]
 
 

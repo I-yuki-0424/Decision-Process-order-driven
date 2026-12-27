@@ -1789,6 +1789,15 @@ tasks:
       docs/experiments/2026-12-26_phase1_final/results/.
       MLFLOW (d3, main-checkout store): 102 runs under phase1/final_t048 (Z 50, E1 14, RERUN 38), 0 UNREGISTERED; smoke and
       reproduction runs not ingested.
+
+
+      CONFORMANCE FIX (d5, 2026-12-27): check_conformance.py had failed on main (9 mismatches, item 4) because the three ordered
+      reproduction reruns (REPRO__Z1/Z2/Z3__s192.json) carry a block Z seed. The check was relaxed after that failure, for genuine reruns
+      only (conditions in evidence/CONFORMANCE.md; README amendment 2); any other file with a block Z seed still fails.
+      Now 158 rows (118 pass, 40 fail), 679 result files, 0 mismatches. Section 8 of the paper names the unchanged labels of the reruns.
+      No result file, verdict or gate changed. A default ingest (output/) does not reach the reruns; an ingest of
+      docs/experiments/2026-12-26_phase1_final/results would add them as phase-1 runs tagged gate_eligible, so do not run that.
+      SCIP impact: scripts/paper is not in the graph; by reading, foreign_z_seeds() has one caller, check_row().
     blockers:
       - "Owner ruling: does GRU-TP's second-attempt pass close G1.1? (block Z, the third registered block, also passes)"
       - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
