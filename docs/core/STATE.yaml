@@ -1798,6 +1798,13 @@ tasks:
       No result file, verdict or gate changed. A default ingest (output/) does not reach the reruns; an ingest of
       docs/experiments/2026-12-26_phase1_final/results would add them as phase-1 runs tagged gate_eligible, so do not run that.
       SCIP impact: scripts/paper is not in the graph; by reading, foreign_z_seeds() has one caller, check_row().
+
+
+      TAG (d6, 2026-12-27): annotated tag phase1-interim-v1 on 147a09a90309338010255722a3e496227000517b (merge of PR #96), pushed.
+      Before it, in a fresh clone: strict make (PDF sha256 fa3e4a30...abf646 equals the committed one, tree clean), check_numbers ok,
+      conformance 158 rows / 679 result files / 0 mismatches, manifest 466 runs / 0 mismatches, LFS remote 334 of 334 present,
+      4 downloaded objects match their oids, 35 manifest commits reachable from origin. Record: TAG.md (added after the tag, so
+      not in the tagged commit). No result, gate definition or current_phase changed; the three blockers below stay open.
     blockers:
       - "Owner ruling: does GRU-TP's second-attempt pass close G1.1? (block Z, the third registered block, also passes)"
       - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
