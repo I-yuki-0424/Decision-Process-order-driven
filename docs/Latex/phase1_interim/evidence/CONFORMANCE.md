@@ -15,6 +15,9 @@ What this changes for the paper:
 * **Earlier pooled numbers fail when they mix the PC GPU and the T4:** GRU-TP over 70 seeds, TP1h over 50, G4 over 80, and "GRU-TP minus G4" over 4 blocks. Pools of the T4 blocks replace them (below).
 * **The recipe screen of TASK-027 (R1, R3-R6) fails.** Recipe claims must rest on TASK-026. For learning-rate shapes (cosine, knee) and lambda 0.9 no conforming result is left.
 
+**Line ends.** Some of the oldest runs (TASK-024, TASK-025) were started from a Windows checkout. Their stored `code_sha256` is matched only when the sources are hashed with CRLF line ends; the
+script tries both forms. The code is the same.
+
 Re-check (network needed; exit 1 on any disagreement with the tables):
 
 ```bash

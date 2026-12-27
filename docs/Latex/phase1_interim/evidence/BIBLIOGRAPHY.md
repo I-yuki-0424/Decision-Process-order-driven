@@ -12,14 +12,12 @@ Companion of `../refs.bib`. All lookups were made on 2026-12-26. arXiv metadata:
 | moon2023achievement | arXiv:2307.03486 | https://arxiv.org/abs/2307.03486 | 2026-12-26 | Achievement Distillation; its PPO baseline is the MFRL baseline that Dedieu et al. reimplement |
 | matthews2024craftax | arXiv:2402.16801 | https://arxiv.org/abs/2402.16801 | 2026-12-26 | Craftax-Classic environment |
 | hafner2021crafter | arXiv:2109.06780 | https://arxiv.org/abs/2109.06780 | 2026-12-26 | Crafter benchmark and score definition |
-| hafner2023dreamerv3 | arXiv:2301.04104 | https://arxiv.org/abs/2301.04104 | 2026-12-26 | DreamerV3, model-based reference |
 | schulman2017ppo | arXiv:1707.06347 | https://arxiv.org/abs/1707.06347 | 2026-12-26 | PPO |
 | cho2014gru | doi:10.3115/v1/D14-1179, arXiv:1406.1078 | https://doi.org/10.3115/v1/D14-1179 | 2026-12-26 | GRU |
 | schwarzer2021spr | arXiv:2007.05929 | https://arxiv.org/abs/2007.05929 | 2026-12-26 | SPR, basis of the latent-prediction auxiliary |
 | sutton1991dyna | doi:10.1145/122344.122377 | https://doi.org/10.1145/122344.122377 | 2026-12-26 | Dyna |
 | nikishin2022primacy | arXiv:2205.07802 | https://arxiv.org/abs/2205.07802 | 2026-12-26 | primacy bias and periodic resets |
 | schwarzer2023bbf | arXiv:2305.19452 | https://arxiv.org/abs/2305.19452 | 2026-12-26 | BBF |
-| gallici2025pqn | arXiv:2407.04811 | https://arxiv.org/abs/2407.04811 | 2026-12-26 | PQN |
 | vaswani2017attention | arXiv:1706.03762 | https://arxiv.org/abs/1706.03762 | 2026-12-26 | Transformer |
 | chen2016xgboost | doi:10.1145/2939672.2939785, arXiv:1603.02754 | https://doi.org/10.1145/2939672.2939785 | 2026-12-26 | XGBoost |
 
@@ -32,9 +30,8 @@ DOI record states it (`note` holds the venue from the arXiv comment).
 
 - `hafner2021crafter`: the arXiv comment says ICLR 2022; the year stays 2021.
 - `schwarzer2021spr`: year 2020 (first version). The comment mentions an ICLR camera-ready without a year.
-- `gallici2025pqn`: year 2024; the latest version is dated 2025 and the API states no venue.
 - `moon2023achievement`: NeurIPS 2023 per arXiv; Dedieu et al. cite it as 2024.
-- `matthews2024craftax`, `hafner2023dreamerv3`, `schulman2017ppo`, `schwarzer2021spr`, `vaswani2017attention`: no publication
+- `matthews2024craftax`, `schulman2017ppo`, `schwarzer2021spr`, `vaswani2017attention`: no publication
   venue confirmed by the sources used, so none is printed.
 
 ## Left out (no DOI or arXiv id resolved)

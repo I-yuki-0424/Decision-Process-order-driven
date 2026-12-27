@@ -9,7 +9,7 @@ within reach, the reward was not: in block Z the G1.2 arm has a reward of $\dpWh
 \dpWhyAZLpLow{}. This section goes through the seven routes that were tried. \autoref{tab:WhyOverview} lists them all; Tables~\ref{tab:AppTuning} and~\ref{tab:AppOracle} in the appendix
 give every seed.
 
-Four points hold throughout.
+The following holds throughout.
 \begin{itemize}
 \item Every arm is compared with GRU-TP, the control, trained on the same seeds and the same compute lane (type of machine and package versions). The experiments ran on
   different hardware and versions of the environment, so differences from two of them are not compared as if they were one.
@@ -85,9 +85,9 @@ final block. For latent prediction the line was G1.2 itself, on fresh seeds.
 
 \textbf{Result.} No single change qualified. Doubling the width (\dpWhyAWideParams{}M instead of \dpWhyARefParams{}M
 parameters) changed the reward by $\dpWhyAWideDiff \pm \dpWhyAWideDiffSe$, a learning rate of \dpWhyALrHigh{} by
-$\dpWhyALrHighDiff \pm \dpWhyALrHighDiffSe$. Twice the epochs changed it by $\dpWhyAEpochsDiff \pm \dpWhyAEpochsDiffSe$. Latent prediction gained
+$\dpWhyALrHighDiff \pm \dpWhyALrHighDiffSe$. Twice the epochs changed it by $\dpWhyAEpochsDiff \pm \dpWhyAEpochsDiffSe$. The best of four settings of latent prediction gained
 $\dpWhyATuneLpDiff \pm \dpWhyATuneLpDiffSe$ on tuning seeds, but only $\dpWhyAJLpDiff \pm \dpWhyAJLpDiffSe$ on block J and
-$\dpWhyAZLpDiff \pm \dpWhyAZLpDiffSe$ on block Z. Its score is higher in both blocks ($\dpWhyAJLpScoreDiff \pm \dpWhyAJLpScoreDiffSe$ and
+$\dpWhyAZLpDiff \pm \dpWhyAZLpDiffSe$ on block Z; the choice of the best setting alone can explain part of this drop. Its score is higher in both blocks ($\dpWhyAJLpScoreDiff \pm \dpWhyAJLpScoreDiffSe$ and
 $\dpWhyAZLpScoreDiff \pm \dpWhyAZLpScoreDiffSe$).
 
 \textbf{Evidence.} Gate blocks for latent prediction; tuning seeds for the rest, two per change and four for width.
@@ -230,10 +230,12 @@ tuned in earlier work. The cause of the gap is not shown. Nothing follows about 
 \textbf{The gap behaves like a sample-efficiency gap.} A larger network and other recipes did not raise the reward on the available seeds. More fresh real steps did, by about the same
 amount for each of the first two doublings. More passes over the same steps did not: replay lost in PPO, and the Q-learner stayed far below the control.
 
-\textbf{Simulator data closes most of it, if there is enough of it.} The control of the reruns is \dpWhyGapD{} points below \texttt{MFRL\_best}. The horizon-16 oracle controls gain more than that,
+\textbf{With enough simulator data, the gain over the control is as large as the gap.} The control of the reruns is \dpWhyGapD{} points below \texttt{MFRL\_best}. The horizon-16 oracle controls gain more than that,
 \dpWhyDOracleOneDiff{} at 1:1 and \dpWhyDOracleTwoDiff{} at 2:1. At horizon 1 the control is \dpWhyGapF{} points below; the oracle gains \dpWhyFTwoDiff{} at 2:1 and
 \dpWhyFFourDiff{} at 4:1, but at 1:1 only \dpWhyFOneDiff{}, about a third. So the statement holds on the rerun values for a long horizon or a high ratio, not for one imagined step at 1:1.
-These are means on tuning seeds, set against a value measured on images, and the arms are upper-bound controls. None of this is a gate result.
+These are means on tuning seeds, set against a value measured on images, and the arms are upper-bound controls.
+Whether oracle arms score differently on the two kinds of machine is also open (Section~\ref{sec:dev-lane}), so the gains over the control on the same machine are firmer than any distance to
+\texttt{MFRL\_best}. None of this is a gate result.
 
 \textbf{No admissible learner tested here closed it.} Learned Dyna, replay in PPO and the Q-learner all ended below their controls. Latent prediction, the only addition with a
 tuning gain that went to gate blocks, added no resolved reward there.

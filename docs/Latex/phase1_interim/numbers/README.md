@@ -1,6 +1,7 @@
 # Numbers of the interim paper
 
-One file per section, `numbers/<section>.json`; `references.json` holds quoted values, `allow.json` the exemptions.
+One file per section, `numbers/<section>.json`; `references.json` holds quoted values, `allow.json` the exemptions,
+`arms.json` the macro names that do not begin with their selection.
 After editing a spec run `python3 scripts/paper/build_numbers.py` and commit the changed files of `generated/` with it.
 Edit only the two files of your section (`sections/<section>.tex`, `numbers/<section>.json`); after a merge conflict in
 `generated/` rerun the command. `make -C docs/Latex/phase1_interim draft` builds `phase1_interim_draft.pdf`.
@@ -36,6 +37,15 @@ Statistics: `mean`, `se` (sample SD / sqrt n), `sd`, `mean_minus_2se`, `min`, `m
 `_mean_minus_2se` (`select` minus `select_b` by seed). `format` is a Python format (`.2f`, `,d`, `g`); `divide` rescales
 (seconds to minutes: 60).
 
+### Names and arms
+
+`check_numbers.py` binds a name to its arm. Every selection states its `arm`. A macro takes its value (`select`) from the selection its name begins with
+(`dpGatesZTwoRewardMean`: `GatesZTwo`; `dpWhyTabXxx` counts as `dpWhyXxx`); any other name needs a pattern under its selection in `arms.json`. A row, column or
+series label with `Z0` to `Z4` must stand on the arm of that block Z agent.
+
+Limits, to be checked by reading: the baseline `select_b` of a macro, labels without a block Z id, two configurations with the same `arm` string (for example two
+learning rates), and a selection whose name, arm and sources are all changed together.
+
 ## Tables and figures
 
 Both need `facts`: `protocol`, `seeds`, `n`, `statistic` (always `mean, SE = sample SD / sqrt(n)`) and `evidence` (`gate block`,
@@ -54,6 +64,10 @@ own `evidence`; then the table gets a column for it.
 `check_numbers.py` rejects typed decimals, `1,234`, `1e-3` and `12\%` in the text and in spec labels. Free: LaTeX lengths without
 a space before the unit, `\texttt{2502.01591}`, `\texttt{v0.4}`, `\texttt{jax==0.4.30}`. Everything else needs an entry in
 `allow.json`: `{"text": "...", "file": "sections/02_methods.tex", "reason": "..."}` or `{"regex": "...", "reason": "..."}`.
+
+An integer or number word before "percent", "points" or "seeds" (at most two words between) is rejected too; here the `text` of an exemption must equal the
+whole phrase in the message and holds for that file only. An exempted phrase passes wherever it stands in the file, and integers before other words ("runs",
+"arms") are not reported: check both by reading.
 
 ## Conformance
 

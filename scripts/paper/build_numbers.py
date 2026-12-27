@@ -229,7 +229,7 @@ class Builder:
         self.achievements = self._achievement_names()
         self.specs = {}
         for path in sorted((self.paper / "numbers").glob("*.json")):
-            if path.name == "allow.json":
+            if path.name in ("allow.json", "arms.json"):
                 continue
             spec = json.loads(path.read_text(encoding="utf-8"))
             unknown = set(spec) - {"selections", "macros", "tables", "figures"}

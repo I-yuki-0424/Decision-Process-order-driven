@@ -15,7 +15,7 @@ Part & Measured in Phase~1 & Where \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Fourth idea}} \\
 Candidate-action tokens & Always as one element of Truck; no audited result isolates their effect & Section~\ref{sec:parts-truck} \\
-Transition prediction through the candidate token & Run, but not audited; no result quoted & Section~\ref{sec:parts-truck} \\
+Transition prediction through the candidate token & Run, but not audited; the project's report found it worse than Truck without the task; no value quoted & Section~\ref{sec:parts-truck} \\
 Truck with transition prediction through a separate head & Values only, no fair comparison; large spread between seeds & Tables~\ref{tab:PartsBlockZ}, \ref{tab:PartsTruckBlocks} \\
 Precondition or validity model & Only offline, as success prediction in E1; never inside an agent & Section~\ref{sec:predictor} \\
 Channel-independent encoder & Nothing measured & --- \\
@@ -53,8 +53,9 @@ the image observation) is exceeded by the mean minus two SE in blocks F and H on
 
 \paragraph{Where the transition is predicted.} The fourth idea predicts the next state from the chosen action's own token. The project trained this form as well as the separate head, next to Truck
 without the auxiliary task, and then kept the separate head. That choice was post hoc: the separate head was added to test an explanation for what had been seen in an earlier block. The runs of
-Truck without the auxiliary task, with the prediction through the token, and without candidate tokens did not go through our conformance audit, so we quote no result from them.
-The gap hides no success: the project's own reports claim no benefit from the candidate tokens, neither as input nor as the place of the prediction.
+Truck without the auxiliary task, with the prediction through the token, and without candidate tokens did not go through our conformance audit, so we quote no value from them.
+The gap hides no success. The project's own report found the prediction through the candidate token \emph{worse} than Truck without the auxiliary task.
+For the candidate tokens as input it claims no benefit.
 
 \subsection{Transition prediction on the GRU}\label{sec:parts-tp}
 Z2 differs from Z1 only by the auxiliary task. On the ten seeds of block~Z (EP-A, gate block, paired by seed) it gains \dpPartTpRewardGain{} points of reward and \dpPartTpScoreGain{} points of

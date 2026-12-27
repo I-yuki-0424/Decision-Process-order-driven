@@ -14,7 +14,8 @@ import check_numbers as cn  # noqa: E402
 
 BLOCK_J = "docs/experiments/2026-10-22_sample_efficiency/results/finalJ"
 FACTS = {"protocol": "EP-A", "seeds": "172-181", "n": 10, "statistic": bn.SPREAD, "evidence": bn.GATE}
-SEL = {"sources": f"{BLOCK_J}/G4TP1__s*.json", "seeds": "172-181"}
+SEL = {"sources": f"{BLOCK_J}/G4TP1__s*.json", "arm": "gru256+ln+skip+tp1", "seeds": "172-181"}
+LP = {"sources": f"{BLOCK_J}/G_lp1__s*.json", "arm": "gru256+ln+skip+tp1+lp1k3", "seeds": "172-181"}
 HEAD = "| id | result files | role | evidence level | verdict | failing item or note |\n|---|---|---|---|---|---|\n"
 
 
@@ -33,6 +34,7 @@ class PaperCase(unittest.TestCase):
         for d in ("numbers", "sections", "evidence"):
             (self.paper / d).mkdir(parents=True)
         shutil.copy(ROOT / bn.PAPER / "numbers" / "allow.json", self.paper / "numbers")
+        self.arms({"J": ["dpReward", "dpScore"], "L": ["dpDiff"], "R": ["dpDevReproX", "dpOther"]})
         self.spec = {"selections": {"J": dict(SEL)}, "macros": [
             {"name": "dpReward", "select": "J", "statistic": "mean_se", "field": "reward_pct", "format": ".2f"},
             {"name": "dpScore", "select": "J", "statistic": "mean_se", "field": "score_pct", "format": ".2f"}],
@@ -48,7 +50,12 @@ class PaperCase(unittest.TestCase):
     def conformance(self, rows):
         (self.paper / "evidence" / "CONFORMANCE.md").write_text("# Conformance\n\n" + HEAD + rows, encoding="utf-8")
 
+    def arms(self, bound):
+        self.bound = bound
+
     def write_spec(self):
+        known = {n: p for n, p in self.bound.items() if n in self.spec["selections"]}
+        (self.paper / "numbers" / "arms.json").write_text(json.dumps(known), encoding="utf-8")
         (self.paper / "numbers" / "03_gates.json").write_text(json.dumps(self.spec), encoding="utf-8")
 
     def generate(self):
@@ -94,7 +101,7 @@ class TestBuild(PaperCase):
         self.assertEqual(self.value(gate="G1.0", pattern=r"reward_pct at least ([0-9.]+[0-9])"), "42.7")
 
     def test_paired_difference_and_negative_sign(self):
-        self.spec["selections"]["LP"] = {**SEL, "sources": f"{BLOCK_J}/G_lp1__s*.json"}
+        self.spec["selections"]["LP"] = dict(LP)
         gain = dict(statistic="diff_paired_mean", field="reward_pct", format=".2f")
         self.assertEqual(self.value(select="LP", select_b="J", **gain), "0.28")
         self.assertEqual(self.value(select="J", select_b="LP", **gain), r"\ensuremath{-}0.28")
@@ -110,7 +117,7 @@ class TestBuild(PaperCase):
 
     def test_mixed_configurations_are_refused(self):
         # G_lp1 and G_rs0_lp1 carry the same arm name but another reward coefficient
-        self.spec["selections"]["J"] = {**SEL, "sources": [f"{BLOCK_J}/G_lp1__s*.json", f"{BLOCK_J}/G_rs0_lp1__s*.json"]}
+        self.spec["selections"]["J"] = {**LP, "sources": [f"{BLOCK_J}/G_lp1__s*.json", f"{BLOCK_J}/G_rs0_lp1__s*.json"]}
         self.write_spec()
         with self.assertRaisesRegex(bn.SpecError, "differs from"):
             bn.Builder(self.root).build()
@@ -148,7 +155,7 @@ class TestCheck(PaperCase):
 
     def test_exempt_numbers(self):
         self.section("\\includegraphics[width=0.95\\textwidth]{}\\vspace{2.5cm} \\texttt{2502.01591} \\texttt{jax==0.4.30} "
-                     "\\texttt{v0.4} G1.2 \\ref{sec:1.2} 10 seeds % 49.33 in a comment\n".replace("\\includegraphics", "\\rule"))
+                     "\\texttt{v0.4} G1.2 \\ref{sec:1.2} 10 runs % 49.33 in a comment\n".replace("\\includegraphics", "\\rule"))
         self.assertEqual(cn.check(self.root), ([], []))
 
     def test_typed_number_in_a_spec_label(self):
@@ -166,6 +173,44 @@ class TestCheck(PaperCase):
         self.assertFails("no reason")
         path.write_text(json.dumps([{"regex": r"\d+\.\d+", "reason": "all"}]))
         self.assertFails("would exempt any plain number")
+
+    def test_typed_counts(self):
+        for text in ("61 percent", "forty-nine points", "Ten fresh\ntraining seeds", "$10$ seeds", "3~points", "one hundred seeds"):
+            with self.subTest(text):
+                self.section(f"about {text} here")
+                self.assertFails(r"03_gates.tex:1: typed count")
+        self.section("\\dpReward{} points, 10 runs, seeds 172--181, the two arms on these seeds")
+        self.assertEqual(cn.check(self.root), ([], []))
+
+    def test_allowed_count_is_the_whole_phrase_in_its_file(self):
+        entry = {"text": "two seeds", "file": "sections/03_gates.tex", "reason": "design"}
+        (self.paper / "numbers" / "allow.json").write_text(json.dumps([entry]))
+        self.section("on two\nseeds")
+        self.assertEqual(cn.check(self.root), ([], []))
+        self.section("on forty-two seeds")
+        self.assertFails("typed count 'forty-two seeds'")
+
+    def test_macro_must_take_the_arm_of_its_name(self):
+        self.spec["selections"]["L"] = dict(LP)
+        self.spec["macros"].append({"name": "dpLReward", "select": "L", "statistic": "mean", "field": "reward_pct", "format": ".2f"})
+        self.generate()
+        self.conformance(f"| J | `{BLOCK_J}/*.json` | final | gate block | pass | |\n")
+        self.assertEqual(cn.check(self.root), ([], []))
+        self.spec["macros"][-1]["select"] = "J"
+        self.generate()
+        self.assertFails("dpLReward takes J, but its name gives L")
+        self.spec["macros"][-1] = {**self.spec["macros"][0], "name": "dpFree"}
+        self.generate()
+        self.assertFails("dpFree takes J, but its name gives no selection")
+        self.spec["macros"].pop()
+        self.spec["macros"][0]["select"] = "L"
+        self.generate()
+        self.assertFails("dpReward takes L, but its name gives J")
+
+    def test_selection_must_name_its_arm(self):
+        del self.spec["selections"]["J"]["arm"]
+        self.generate()
+        self.assertFails("selection J: no `arm`")
 
     def test_undefined_macro_table_and_figure(self):
         self.section("\\dpMissing{} \\input{generated/tables/Nope} \\includegraphics{figures/Nope.pdf} \\dpReward is")
@@ -204,7 +249,7 @@ class TestCheck(PaperCase):
     def test_failing_comparison_blocks_the_combination_only(self):
         ok = f"| J | `{BLOCK_J}/G4TP1__s*.json` | final | gate block | pass | |\n| L | `{BLOCK_J}/G_lp1__s*.json` | final | gate block | pass | |\n"
         cmp_row = f"| cmp-x | `{BLOCK_J}/G4TP1__s*.json`, `{BLOCK_J}/G_lp1__s*.json` | final | gate block | %s | |\n"
-        self.spec["selections"]["L"] = {"sources": f"{BLOCK_J}/G_lp1__s*.json", "seeds": "172-181"}
+        self.spec["selections"]["L"] = dict(LP)
         self.conformance(ok + cmp_row % "fail")
         self.generate()
         self.assertEqual(cn.check(self.root), ([], []))
@@ -222,7 +267,7 @@ class TestCheck(PaperCase):
         repro = self.root / "docs/experiments/x/results/REPRO"
         repro.mkdir(parents=True)
         shutil.copy(self.root / BLOCK_J / "G4TP1__s172.json", repro / "REPRO__s172.json")
-        self.spec["selections"]["R"] = {"sources": "docs/experiments/x/results/REPRO/*.json", "seeds": "172"}
+        self.spec["selections"]["R"] = {"sources": "docs/experiments/x/results/REPRO/*.json", "arm": SEL["arm"], "seeds": "172"}
         macro = {"name": "dpDevReproX", "select": "R", "statistic": "mean", "field": "reward_pct", "format": ".2f"}
         self.spec["macros"].append(macro)
         self.generate()
@@ -256,6 +301,16 @@ class TestCheck(PaperCase):
 
 
 class TestCommittedPaper(unittest.TestCase):
+    def test_swapped_gate_arm_is_refused(self):
+        specs = bn.Builder().specs
+        self.assertEqual(cn.arm_problems(specs, ROOT / bn.PAPER), [])
+        next(m for m in specs["03_gates"]["macros"] if m["name"] == "dpGatesZTwoRewardMean")["select"] = "GatesZThree"
+        table = next(t for t in specs["03_gates"]["tables"] if t["name"] == "GatesZDiff")
+        table["rows"][2]["select"] = "GatesZTwo"
+        problems = "\n".join(cn.arm_problems(specs, ROOT / bn.PAPER))
+        self.assertIn("dpGatesZTwoRewardMean takes GatesZThree, but its name gives GatesZTwo", problems)
+        self.assertIn("GatesZDiff: label Z3 stands on GatesZTwo", problems)
+
     def test_committed_paper_is_consistent(self):
         errors, _ = cn.check()   # conformance is the business of `make`; it may legitimately be pending
         self.assertEqual(errors, [])

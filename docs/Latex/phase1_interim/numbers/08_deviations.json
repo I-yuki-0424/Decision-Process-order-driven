@@ -1,10 +1,10 @@
 {
  "selections": {
-  "DevReproOne": {"sources": "docs/experiments/2026-12-26_phase1_final/results/REPRO/repro-f9158af-1227-004747/REPRO__Z1__s192.json", "seeds": "192"},
-  "DevReproTwo": {"sources": "docs/experiments/2026-12-26_phase1_final/results/REPRO/repro-f9158af-1227-004747/REPRO__Z2__s192.json", "seeds": "192"},
-  "DevReproThree": {"sources": "docs/experiments/2026-12-26_phase1_final/results/REPRO/repro-f9158af-1227-004747/REPRO__Z3__s192.json", "seeds": "192"},
-  "DevLogsFirst": {"sources": "docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/translog__s*.json", "seeds": "7400-7401"},
-  "DevLogsSecond": {"sources": "docs/experiments/2026-12-26_phase1_final/results/E1/translog__s*.json", "seeds": "7402-7403"}
+  "DevReproOne": {"sources": "docs/experiments/2026-12-26_phase1_final/results/REPRO/repro-f9158af-1227-004747/REPRO__Z1__s192.json", "arm": "gru256+ln+skip", "seeds": "192"},
+  "DevReproTwo": {"sources": "docs/experiments/2026-12-26_phase1_final/results/REPRO/repro-f9158af-1227-004747/REPRO__Z2__s192.json", "arm": "gru256+ln+skip+tp1", "seeds": "192"},
+  "DevReproThree": {"sources": "docs/experiments/2026-12-26_phase1_final/results/REPRO/repro-f9158af-1227-004747/REPRO__Z3__s192.json", "arm": "gru256+ln+skip+tp1+lp1k3", "seeds": "192"},
+  "DevLogsFirst": {"sources": "docs/experiments/2026-12-23_predictor_ab_oracle_limits/results/E1/translog__s*.json", "arm": "gru256+ln+skip+tp1+translog_diag", "seeds": "7400-7401"},
+  "DevLogsSecond": {"sources": "docs/experiments/2026-12-26_phase1_final/results/E1/translog__s*.json", "arm": "gru256+ln+skip+tp1+translog_diag", "seeds": "7402-7403"}
  },
  "macros": [
   {"name": "dpDevOrigOneReward", "select": "GatesZOne", "statistic": "at_seed", "seed": 192, "field": "reward_pct", "format": ".2f"},
