@@ -27,7 +27,7 @@ TASK-20261228-051. Times are JST. No score is read or interpreted here.
 * `results/`: 40 result JSONs; the same files in `output/phase5/prechecks_t051/` (LFS).
 * `logs/`: 40 job logs, 2 kernel logs, 2 kernel environments.
 * `results/params_SHA256SUMS`: 40 parameter files (about 200 MB). The files are not committed; they stay in the private output of the two kernels. Do not push a kernel of the same name: it replaces the output.
-* Not ingested into MLflow.
+* Not ingested into MLflow by this task. Ingested at the close-out on 2026-12-29 from `output/phase5/prechecks_t051/` (experiment `phase-5`, 40 runs).
 
 ## Checks (all 40 files)
 

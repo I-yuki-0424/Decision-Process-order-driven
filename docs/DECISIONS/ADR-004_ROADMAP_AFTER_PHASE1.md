@@ -70,3 +70,5 @@ Alternatives not taken:
   be filed under Phase 1. Not changed here, because this task edits documents only.
 * **Added later on 2026-12-28 (TASK-20261228-050):** `run_epa_mini.py` has `--phase` and refuses `rs0` in a final EP-A run; `run_epa_rq.py` still writes
   phase 1. Candidate lines for G5.1 and G5.2 are in [PROPOSAL.md](../experiments/2026-12-28_phase5_lines/PROPOSAL.md), not decided.
+* **Added on 2026-12-29 (TASK-20261228-051):** two pre-checks on tuning seeds were run, no gate run ([RESULTS.md](../experiments/2026-12-28_phase5_prechecks/RESULTS.md)).
+  The lines are still `to_set`; PROPOSAL.md now recommends setting neither for a gate run yet.
