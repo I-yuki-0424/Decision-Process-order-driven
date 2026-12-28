@@ -40,6 +40,44 @@ def load(path):
         return pickle.load(f) if path.endswith(".pkl") else json.load(f)
 
 
+class TestPhaseAndRewardGuards(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = os.path.join(tmp.name, "x.json")
+
+    def run_guarded(self, *argv):
+        """main() up to the first statement after the refusals: nothing is built or trained."""
+        with mock.patch.object(run_epa_mini, "run_provenance", side_effect=AssertionError("passed the refusals")):
+            run_mini("--arm", "ppo_mlp", "--seeds", "1", "--out", self.out, *argv)
+
+    def test_gate_and_phase_must_match(self):
+        final = ["--role", "final", "--protocol", "EP-A"]
+        for extra in (["--gate-id", "G5.1"], ["--gate-id", "G1.2", "--phase", "5"]):
+            with self.assertRaisesRegex(SystemExit, "--gate-id .*--phase"):
+                self.run_guarded(*final, *extra)
+        for bad in ("5.1", "G5", "G.1", "G5.1.2", ""):
+            with self.assertRaisesRegex(SystemExit, "--gate-id must have the form"):
+                self.run_guarded(*final, "--gate-id", bad)
+        for extra in (["--gate-id", "G5.1", "--phase", "5"], ["--gate-id", "G1.2"], ["--gate-id", "G1.S"]):
+            with self.assertRaisesRegex(AssertionError, "passed the refusals"):
+                self.run_guarded(*final, *extra)
+
+    def test_rs0_is_refused_only_for_final_ep_a(self):
+        for value in ("0", "0.5"):
+            with self.assertRaisesRegex(SystemExit, "--rew-small"):
+                self.run_guarded("--role", "final", "--protocol", "EP-A", "--rew-small", value)
+        for extra in (["--role", "final", "--protocol", "EP-A", "--rew-small", "1"],
+                      ["--role", "final", "--protocol", "EP-A-rs0-diag", "--rew-small", "0"],
+                      ["--role", "diag", "--protocol", "EP-A", "--seeds", "7001", "--rew-small", "0"]):
+            with self.assertRaisesRegex(AssertionError, "passed the refusals"):
+                self.run_guarded(*extra)
+
+    def test_phase_reaches_the_written_record(self):
+        run_mini("--arm", "ppo_mlp", "--seeds", "7001", "--eval-envs", "8", "--phase", "5", "--out", self.out)
+        self.assertEqual(load(self.out)["phase"], 5)
+
+
 class TestSavedParams(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

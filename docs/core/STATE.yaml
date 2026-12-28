@@ -1819,6 +1819,28 @@ tasks:
     blockers:
       - "Owner: set the lines, the number of seeds and the commit length of G5.1 and G5.2 before the first gate run"
       - "Owner ruling under P5: map memory; needed only before use in a candidate"
+  - id: "TASK-20261228-050-phase5-preparation"
+    created_at: "2026-12-28T17:56:00+09:00"
+    status: "blocked"
+    description: >
+      Prepare Phase 5 in two parts, each in its own pull request. (1) Write the roadmap phase of a run into its result file (--phase of
+      scripts/run_epa_mini.py) and add the rs0 guard of ADR-004 decision 2. (2) A proposal for the G5.1 and G5.2 lines,
+      docs/experiments/2026-12-28_phase5_lines/PROPOSAL.md, written on a separate branch.
+    spec_ref: "docs/DECISIONS/ADR-004_ROADMAP_AFTER_PHASE1.md"
+    validation_commands:
+      - "python -m unittest tests.test_run_tooling.TestPhaseAndRewardGuards tests.test_epa_harness.TestDiagnosticsAndProvenance.test_provenance_fields tests.test_epa_rq.TestRunScript.test_gate_id_is_refused_outside_final_ep_a (in volume dpod-cpu-venv, CPU)"
+      - "python3 scripts/pre_commit_ban_check.py"
+    result: >
+      Part 1 DONE. make_record takes phase=1 (last argument) and writes it; run_epa_mini.py has --phase (default 1), refuses a --gate-id that is not
+      G<number>.<name> or whose number differs from --phase, and refuses --rew-small other than 1 with --role final --protocol EP-A.
+      RESULT_SCHEMA.md updated. Tests: the 5 named tests pass (3 new, make_record default phase, the earlier gate-id refusal); pre_commit_ban_check
+      passes. No training or evaluation beyond the unit tests. mlflow_ingest.py files a record under phase-<phase>, so phase-5 records go to phase-5
+      (read in the code, not run). scripts/run_epa_rq.py accepts --gate-id but still writes phase 1 and has no such gate/phase check: it must not be
+      used for a Phase 5 gate run before it gets the same option.
+      Impact (scip-neo4j, main@6cedb2a): make_record and run_epa_mini.main ALLOWED, no locked symbol; make_record 19 transitive dependents checked
+      (all callers keep the default), main only its module.
+    blockers:
+      - "Owner: set the lines, the number of seeds and the commit length of G5.1 and G5.2 from the proposal before the first gate run"
 
 hazards:
   - "<condition to watch for>: <what breaks if it's ignored>"  # Example
