@@ -68,3 +68,5 @@ Alternatives not taken:
 * The interim paper and the tag `phase1-interim-v1` are not changed. They describe the state before these rulings.
 * Before the first Phase 5 run: `src/pipeline/epa_harness.py` writes `phase=1` into every result file. It needs a phase option first, or Phase 5 runs would
   be filed under Phase 1. Not changed here, because this task edits documents only.
+* **Added later on 2026-12-28 (TASK-20261228-050):** `run_epa_mini.py` has `--phase` and refuses `rs0` in a final EP-A run; `run_epa_rq.py` still writes
+  phase 1. Candidate lines for G5.1 and G5.2 are in [PROPOSAL.md](../experiments/2026-12-28_phase5_lines/PROPOSAL.md), not decided.
