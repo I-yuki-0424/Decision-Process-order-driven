@@ -1845,6 +1845,25 @@ tasks:
       same arm and settings. `summary` separates the experiments. Fix this before quoting `top` or `ach` for Phase 5.
     blockers:
       - "Owner: set the lines, the number of seeds and the commit length of G5.1 and G5.2 from the proposal before the first gate run"
+  - id: "TASK-20261228-051-phase5-prechecks"
+    created_at: "2026-12-28T18:59:00+09:00"
+    status: "in_progress"
+    description: >
+      Two diagnostics on tuning seeds before the owner sets the Phase 5 lines. C1 (upper bound for G5.1): GRU-TP told the simulator's true success of
+      every action (P1) against GRU-TP (P0). C2 (for G5.2): GRU-TP committing 2 or 4 actions with random acceptance (P2, P4) against P0. Train seeds
+      8000-8009, evaluation 8382-8391, 40 runs of 999,424 env steps on Kaggle. No gate run, no gate id, no line set.
+    spec_ref: "docs/experiments/2026-12-28_phase5_prechecks/README.md"
+    validation_commands:
+      - "python3 scripts/pre_commit_ban_check.py"
+    result: >
+      Pre-registration written before any code or run. No result yet. Seed check: none of 8000-8009, 8382-8391, 8090, 8472 in use; Git LFS pointers
+      checked by name only.
+      Objections recorded (README section 8): P1 breaks P3 on purpose and also knows the random draw of the real step, so it is a labelled oracle control
+      and HELPS does not show that a learned predictor helps; P2 and P4 measure the loss of the whole agent (fewer decisions to learn from, new head,
+      executed actions not fed to the GRU), not of open-loop acting alone; with 10 seeds small effects will mostly end UNRESOLVED. No arm STOPPED.
+      Assumptions fixed there: adjustment 3 x tanh(4 s) on 11 of the 17 actions; a decision is left out of the loss by its planned length, not by whether
+      it finished; an achievement on the tick that ends the episode stays invisible in all four arms.
+    blockers: []
 
 hazards:
   - "<condition to watch for>: <what breaks if it's ignored>"  # Example
