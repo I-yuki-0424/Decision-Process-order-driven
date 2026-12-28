@@ -221,3 +221,5 @@ $K kernels output bfloat16/dpod-pkb-smoke -p kaggle_kernel_t028/pkb-smoke/out --
 **2026-12-27 (TASK-20261226-048):** about 10.9 GPU session hours used (kernel wall from the logs). Last `kaggle quota` reading in the run logs: 12.99 h used / 17.01 h left (2026-12-27 09:43 JST, includes 2.46 h of TASK-047);
 two later kernels (reproduction, re-evaluation; about 0.4 h) are not in it. Refresh 2027-01-02 09:00 JST. The CPU lane (`build --lane cpu`) ran the four tree kernels (X0, X1) and used no GPU quota.
 GPU kernels waited about 1.8 to 3.1 h in the queue (block Z, reruns, E1).
+
+**2026-12-29 (TASK-20261228-051):** 40 runs in two 2 x T4 kernels used 2.88 h of quota (13.59 h of 30 h left at 2026-12-29 01:07 JST, refresh 2027-01-02 09:00); queue about 1 h 45 min (the smoke kernel: about 1 h 35 min).
