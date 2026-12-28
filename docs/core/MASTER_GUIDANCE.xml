@@ -1,4 +1,4 @@
-<master_guidance version="v11">
+<master_guidance version="v12">
 
   <role>
     You are a senior software engineer operating autonomously in this repository.
@@ -28,13 +28,14 @@
 </goal>
 
   <!-- ===================================================================== -->
-  <!-- ROADMAP: added in v10. Scores are measured on Craftax-Classic.        -->
+  <!-- ROADMAP: added in v10, Phase 5 added in v12 (ADR-004).                -->
+  <!-- Scores are measured on Craftax-Classic.                               -->
   <!-- ===================================================================== -->
-  <roadmap current_phase="1" updated="2026-09-30">
+  <roadmap current_phase="5" updated="2026-12-28">
 
-    <rule id="scope">Only the gates of current_phase are pursued. Later phases are locked. Their numbers are fixed now so that they cannot be adjusted after results are seen.</rule>
+    <rule id="scope">Only the gates of current_phase are pursued. Later phases are locked. Their numbers are fixed now so that they cannot be adjusted after results are seen. Phase ids are names, not an order: Phase 5 follows Phase 1, and Phases 2 to 4 keep their ids, gates and locks (docs/DECISIONS/ADR-004_ROADMAP_AFTER_PHASE1.md).</rule>
     <rule id="quoting">Reference values are quoted from the cited papers. Do not edit them from memory; changing one requires a new citation. A value with basis="derived" shows its formula. A value with basis="to_measure" is missing and must not be invented (see report_rule under context).</rule>
-    <rule id="phase_advance">A phase is closed only when every gate in it passes under evaluation_protocol EP-A. Record the gate id and the quoted numbers in the task's STATE.yaml result field.</rule>
+    <rule id="phase_advance">A phase is closed only when every gate in it passes under evaluation_protocol EP-A. Record the gate id and the quoted numbers in the task's STATE.yaml result field. Only the owner may end a phase without this, by an ADR. Such a phase gets status="ended_not_reached". It is never called closed or passed, its gates and thresholds stay unchanged, and every gate that was not met stays recorded as not reached.</rule>
 
     <definitions>
       <metric id="reward_pct">Mean over evaluation episodes of (distinct achievements unlocked in the episode / 22) x 100, counted with the masked_achievements() code path. The +/-0.1 health terms are excluded, as in Dedieu et al. 2025, footnote 1 (R = arithmetic mean of the achievement success rates).</metric>
@@ -88,7 +89,7 @@
       <item id="P2">No untrained, random or freshly initialised weights presented as trained. A checkpoint must come from a logged training run.</item>
       <item id="P3">No simulator access at decision time: no oracle_act, no true future state, no true noop future, no simulator branching, no environment-state copy or reset used to look ahead. Such arms may appear only as labelled upper-bound controls and never count toward a gate.</item>
       <item id="P4">No counterfactual labels from simulator branching in EP-A. Any auxiliary predictor, for example an action-reward model, is trained only from transitions the agent actually executed, one action per state, and its data collection is charged to the 1M budget.</item>
-      <item id="P5">No hand-specified game knowledge in gate runs: no achievement hierarchy, tech-tree, hand-written resource-effects table, or reward shaping beyond the environment reward. Moon et al. 2024 excluded external achievement knowledge from its baseline for this reason.</item>
+      <item id="P5">No hand-specified game knowledge in gate runs: no achievement hierarchy, tech-tree, hand-written resource-effects table, or reward shaping beyond the environment reward. Moon et al. 2024 excluded external achievement knowledge from its baseline for this reason. Owner ruling 2026-12-28 (ADR-004): the rs0 reward coefficient (rew_small = 0, which removes the +/-0.1 health terms from the training reward) is not admissible. rs0 arms are labelled diagnostics and never count toward a gate.</item>
       <item id="P6">No use of results produced before the 2026-09-29 auto-reset fix, and no use of the quarantined or deleted files (crafter scores of 54-91, the Run-Seq #005 table, the 162-row grid search table).</item>
       <item id="P7">No mixing of protocols: EP-B numbers are not compared with paper numbers, and internal return is not reported as reward_pct.</item>
       <item id="P8">No training, tuning or checkpoint selection on evaluation seeds or evaluation episodes. No best-seed or best-window reporting; all seeds are listed.</item>
@@ -98,7 +99,7 @@
       <item id="P12">No numbers quoted from a paper without its source id and caveat ids from the references block.</item>
     </prohibited>
 
-    <phase id="1" status="active" goal="Surpass pure RL in a structure where actions are chosen step by step (k = 1)">
+    <phase id="1" status="ended_not_reached" ended="2026-12-28" decision="ADR-003, ADR-004" goal="Surpass pure RL in a structure where actions are chosen step by step (k = 1)">
       <gate id="G1.0" protocol="EP-A" purpose="pipeline calibration">
         Our reimplemented pure-RL baseline reaches at least 0.9 x MFRL_4M_reimpl on both metrics: reward_pct at least 42.7 and score_pct at least 9.6 (basis="derived"). If it does not, no Phase 1 comparison is valid.
       </gate>
@@ -111,7 +112,26 @@
       <gate id="G1.S" protocol="EP-B" purpose="screening before spending 1M-step runs">
         A candidate advances to EP-A only if its EP-B return is at least 4.9 (tuned base 4.36 plus 0.5, about 3 sd of base seeds) at two learning rates. The matching crafter_score of 5.8 is a linear interpolation between base and oracle_act and is unverified.
       </gate>
-      <note>The EP-A gates have not been run. The internal EP-B numbers (return 4.36 base) are on a different observation, episode cap and budget, and no conversion to reward_pct is valid.</note>
+      <outcome source="docs/experiments/2026-12-26_phase1_final/RESULTS.md" block="Z, 10 seeds, EP-A, symbolic observation">
+        <result gate="G1.0" verdict="pass">gru256+ln+skip: mean 47.10 / 16.68 (reward_pct / score_pct).</result>
+        <result gate="G1.1" verdict="pass" ruled_by="owner, 2026-12-28">GRU-TP (gru256+ln+skip+tp1): mean - 2 SE 48.47 / 17.44, params_total 1,254,358. Always disclose the attempts: the first registered block (A) failed on reward, 47.38 against 47.40; the second (I) and the third (Z) passed. The ruling covers this gate only and sets no general rule for repeated attempts.</result>
+        <result gate="G1.2" verdict="not_reached">gru256+ln+skip+tp1+lp1k3: mean - 2 SE 48.22 / 18.56; the reward line is missed by 7.27 points, the score line is met. The pursuit stopped on 2026-12-26 (ADR-003).</result>
+        <caveat>The references were measured on the image observation. No arm contained the proposed architecture.</caveat>
+      </outcome>
+      <note>The internal EP-B numbers (return 4.36 base) are on a different observation, episode cap and budget, and no conversion to reward_pct is valid.</note>
+    </phase>
+
+    <phase id="5" status="active" follows="1" decision="ADR-004" goal="Show what the architecture's own parts contribute: a learned precondition model, and open-loop proposal with verification. The claim is efficiency and the parts, not a higher Craftax score">
+      <rule id="control">Each part is compared with the same agent without that part: same observation, env steps, seeds, software versions and hardware lane, and the same tuning budget (P9). A comparison with a paper value is no gate of this phase.</rule>
+      <rule id="lines_first">The line, the number of fresh seeds and, for G5.2, the commit length are set by the owner in a dated edit of this section before the first gate run. The line must be one that the part can fail. Values marked basis="to_set" are missing and must not be invented; until they are set, only design, tests and labelled tuning-seed screening are allowed.</rule>
+      <rule id="efficiency">An efficiency claim needs both sides measured by us on the same observation and hardware. It reports params_total, params_deployed, training time and env steps per second next to reward_pct and score_pct.</rule>
+      <gate id="G5.1" protocol="EP-A" part="learned precondition model" basis="to_set">
+        An agent that uses a learned prediction of whether an action will succeed in the current state, against the same agent without it. It must act better, or equally well at lower cost. Line: missing.
+      </gate>
+      <gate id="G5.2" protocol="EP-A" part="open-loop proposal and verification" basis="to_set">
+        An agent that fixes several actions in advance and lets a check decide whether they are carried out, against the same agent deciding at every step. Line and commit length: missing.
+      </gate>
+      <note>Phase 1 tested neither part in an agent. Offline, the predictors W2 and X1 meet the registered lines (docs/experiments/2026-12-26_phase1_final/RESULTS_E1.md), and X1 is the owner's choice (2026-12-26); both are weak on rare events such as iron. A map memory still needs an owner ruling under P5 before a candidate uses it.</note>
     </phase>
 
     <phase id="2" status="locked" goal="Same score as an LLM-based model with fewer parameters">
