@@ -22,6 +22,7 @@ import numpy as np  # noqa: E402
 
 import eval_saved_params  # noqa: E402
 import kaggle_predab as kp  # noqa: E402
+import result_schema  # noqa: E402
 import run_epa_mini  # noqa: E402
 import run_predictor_trees  # noqa: E402
 from src.pipeline.saved_params import params_path  # noqa: E402
@@ -383,6 +384,89 @@ class TestPushedCheck(unittest.TestCase):
         self.assertFalse(self.check([], ["main"]))
         self.assertFalse(self.check(["origin/gone"], ["main"]))    # deleted on origin, stale local ref
         self.assertFalse(self.check(["other/main"], ["main"]))
+
+
+class TestPhase5PrecheckWiring(unittest.TestCase):
+    """TASK-20261228-051: --oracle-success and --commit-k in the runner, and the job files."""
+
+    DIR = "docs/experiments/2026-12-28_phase5_prechecks"
+    Z2_ARM = ["--arm", "ppo_gru", "--arm-kwargs", '{"ln": true, "skip": true, "tp_coef": 1.0}', "--adv-norm", "batch", "--value-norm", "0.99",
+              "--seeds", "8090", "--phase", "5", "--eval-envs", "2"]
+    ORACLE = ["--oracle-success", "--protocol", "oracle-diag-phase5-precheck"]
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.d = tmp.name
+
+    def test_guards(self):
+        def run(*argv):
+            with mock.patch.object(run_epa_mini, "run_provenance", side_effect=AssertionError("passed the refusals")):
+                run_mini("--arm", "ppo_gru", "--seeds", "8090", "--out", self.d + "/x.json", *argv)
+
+        commit = ["--commit-k", "2"]
+        bad = [["--oracle-success"], self.ORACLE + ["--role", "final", "--seeds", "1"], self.ORACLE + ["--role", "replication", "--protocol", "oracle-replication"],
+               commit + ["--role", "final", "--seeds", "1"], self.ORACLE + commit, ["--commit-accept", "0.5"], ["--commit-k", "1"],
+               commit + ["--commit-accept", "1.5"]]
+        for new in (self.ORACLE, commit):
+            bad += [new + extra for extra in (["--dyna", "learned"], ["--replay-k", "2"], ["--rew-small", "0"], ["--eval-at", "100"],
+                                              ["--arm", "ppo_mlp"])]
+        for argv in bad:
+            with self.subTest(argv), self.assertRaisesRegex(SystemExit, "--"):
+                run(*argv)
+        for argv in (self.ORACLE, self.ORACLE + ["--role", "tune"], commit, commit + ["--commit-accept", "0"]):
+            with self.subTest(argv), self.assertRaisesRegex(AssertionError, "passed the refusals"):
+                run(*argv)
+
+    def test_tiny_runs_write_valid_records(self):
+        with open("docs/experiments/MODEL_REGISTRY.yaml", encoding="utf-8") as f:
+            registry = f.read()
+        steps = 256
+        arms = {"oracle": (self.ORACLE, "+oracle_succ", 17 * steps, (1254375, 879780)),
+                "commit2": (["--commit-k", "2"], "+commit2rand", 0, (1324519, 949924)),
+                "commit4": (["--commit-k", "4"], "+commit4rand", 0, (1329127, 954532))}
+        for name, (extra, suffix, aux, params) in arms.items():
+            with self.subTest(name):
+                out = f"{self.d}/{name}.json"
+                run_mini(*self.Z2_ARM, *extra, "--save-params", self.d + "/params", "--out", out)
+                r = load(out)
+                self.assertEqual(result_schema.validate(r), [])
+                self.assertEqual((r["phase"], r["gate_id"], r["gate_eligible"]), (5, None, False))
+                self.assertEqual((r["env_steps_total"], r["env_steps_auxiliary"]), (steps, aux))
+                self.assertEqual((r["params_total"], r["params_deployed"]), params)
+                self.assertEqual(r["arm"], "gru256+ln+skip+tp1" + suffix)
+                self.assertIn(f'arms: ["{r["arm"]}"]', registry)
+                row = r["per_seed"][0]
+                self.assertIn("precheck", row)
+                if name == "oracle":
+                    self.assertEqual((r["arm_key"], r["config"]["oracle_success"], row["branch_match"]), ("ppo_gru_oracle_succ", True, 1.0))
+                    self.assertGreater(row["eval_branch_steps"], 0)
+                else:
+                    k = int(name[-1])
+                    self.assertEqual((r["arm_key"], r["config"]["commit_k"], r["config"]["commit_accept"]), ("ppo_gru_commit", k, 1 / (k + 1)))
+                    for field in ("commit_f", "decisions_per_env_step", "acting_macs_rel", "train_commit_f", "train_decisions_left_out"):
+                        self.assertIn(field, row)
+                saved = load(f"{self.d}/params/{name}__params.pkl")
+                self.assertEqual((saved["arm_key"], saved["arm"]), (r["arm_key"], r["arm"]))
+
+    def test_job_files(self):
+        jobs = {n: kp.load_jobs(f"{self.DIR}/jobs/t051-{n}.json") for n in ("smoke", "a", "b")}
+        seen = {}
+        for n, js in jobs.items():
+            for j in js:
+                a = run_epa_mini.build_parser().parse_args(j["cmd"][2:])
+                arm = "P1" if a.oracle_success else f"P{a.commit_k}" if a.commit_k else "P0"
+                self.assertEqual((j["name"], j["out"], a.phase, a.role, a.gate_id), (f"{arm}__s{a.seeds}", j["name"] + ".json", 5, "diag", None))
+                self.assertEqual(a.steps, 100000 if n == "smoke" else 1000000)
+                seen.setdefault(n, []).append((arm, int(a.seeds)))
+        self.assertEqual(sorted(seen["smoke"]), [(p, 8090) for p in ("P0", "P1", "P2", "P4")])
+        runs = seen["a"] + seen["b"]
+        self.assertEqual(sorted(runs), sorted((p, s) for p in ("P0", "P1", "P2", "P4") for s in range(8000, 8010)))
+        with mock.patch.object(sys, "path", [self.DIR, *sys.path]):
+            import make_jobs
+        make_jobs.main(self.d)
+        for n in jobs:
+            self.assertEqual(load(f"{self.d}/t051-{n}.json"), load(f"{self.DIR}/jobs/t051-{n}.json"))
 
 
 if __name__ == "__main__":

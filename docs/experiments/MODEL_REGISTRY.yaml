@@ -583,6 +583,21 @@ models:
     description: "DIAGNOSTIC (TASK-20261223-046 E1): offline predictor A/B, predictor arm X1; reward_pct is that of the logging policy, not of the predictor (P5: admissible (owner ruling 2026-12-26)); never EP-A"
     status: provisional
     proper_name: null
+  Base_O02_D09_S36:
+    arms: ["gru256+ln+skip+tp1+oracle_succ"]
+    description: "ORACLE upper-bound control (TASK-20261228-051 C1, arm P1): GRU-TP + the simulator's true success of every action as a bounded learned score adjustment; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S37:
+    arms: ["gru256+ln+skip+tp1+commit2rand"]
+    description: "DIAGNOSTIC (TASK-20261228-051 C2, arm P2): GRU-TP committing 2 actions, accepted at random with probability 1/3; never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S38:
+    arms: ["gru256+ln+skip+tp1+commit4rand"]
+    description: "DIAGNOSTIC (TASK-20261228-051 C2, arm P4): GRU-TP committing 4 actions, accepted at random with probability 1/5; never EP-A"
+    status: provisional
+    proper_name: null
   Base_O03_D00_S00:
     arms: ["gru256+ln+skip+rq_u128+reset+tp1"]
     description: "RQ Q1 (TASK-047): off-policy recurrent Q-learner baseline on the GRU-TP torso, U=128, resets on, auxiliary on"

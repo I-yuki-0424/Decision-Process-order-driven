@@ -345,4 +345,4 @@ Expected if no episode ends inside a commit: 1.0802 x 0.75 = **0.810** (k = 2), 
 
 ## Amendments
 
-None yet.
+* **2026-12-28, before any run (runner wiring).** Sections 1 and 9 name `ppo_gru_oracle_succ` and `ppo_gru_commit` as `--arm` values in `ARM_BUILDERS`. The runner instead takes `--arm ppo_gru` with `--oracle-success` or `--commit-k K` (acceptance default 1/(K+1)); `epa_policies.py` is unchanged. The two names are the `arm_key` of the record and of the saved parameters. `eval_saved_params.py` cannot rebuild them and stops. Arm names, parameter counts and settings are as registered. P1 may also run with role `tune`.
