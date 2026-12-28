@@ -13,6 +13,10 @@ with the same number as `--phase`.
 Protocol label EP-A-mini = EP-A rules with a training budget below 1M steps (never gating, never comparable to papers).
 Every result file records run provenance (git commit, dirty flag, evaluator commit, code hash, package versions); final runs
 refuse to start from a tree with uncommitted changes unless --allow-dirty (TASK-20261004-022).
+Phase 5 pre-checks (TASK-20261228-051), both off by default and only with --arm ppo_gru: `--oracle-success` (arm P1, simulator
+branching, oracle upper-bound control) and `--commit-k K [--commit-accept P]` (arms P2, P4). Their records and saved parameters
+carry arm_key ppo_gru_oracle_succ / ppo_gru_commit, which ARM_BUILDERS does not rebuild: eval_saved_params.py stops on them
+instead of evaluating them as plain ppo_gru.
 """
 import argparse
 import json
@@ -30,6 +34,8 @@ from src.model.epa_policies import ARM_BUILDERS  # noqa: E402
 from src.pipeline.epa_harness import PPOConfig, Trainer, curve_summary, diag_summary, make_record, run_provenance, write_json  # noqa: E402
 from src.pipeline.epa_dyna import GATE_STATS, DynaTrainer  # noqa: E402
 from src.pipeline.epa_replay import ReplayTrainer  # noqa: E402
+from src.pipeline.epa_commit import CommitTrainer  # noqa: E402
+from src.pipeline.epa_oracle_success import OracleSuccessTrainer  # noqa: E402
 from src.pipeline.saved_params import params_path, to_numpy, write_params  # noqa: E402
 
 
@@ -45,12 +51,17 @@ def git_commit():
 def save_params(directory, a, arm_name, cfg, seed, params, prov, several_seeds=False, world_model=None):
     """Final parameters of one seed with everything needed to rebuild the policy (scripts/eval_saved_params.py and
     scripts/diagnose_phase1_deaths.py load it), plus the trained world model of a --dyna run."""
-    payload = dict(kind="policy", arm_key=a.arm, arm_kwargs=json.loads(a.arm_kwargs), arm=arm_name, config=cfg._asdict(), seed=seed,
+    payload = dict(kind="policy", arm_key=record_arm_key(a), arm_kwargs=json.loads(a.arm_kwargs), arm=arm_name, config=cfg._asdict(), seed=seed,
                    test_seed=seed + a.eval_seed_offset, role=a.role, provenance=prov, result_file=os.path.basename(a.out),
                    params=to_numpy(params))
     if world_model is not None:
         payload.update(world_model=to_numpy(world_model), dyna=a.dyna, dyna_kwargs=json.loads(a.dyna_kwargs))
     write_params(params_path(directory, a.out, seed if several_seeds else None), payload)
+
+
+def record_arm_key(a):
+    """arm_key of the record and the saved parameters: --arm, or the pre-registered id of a Phase 5 pre-check arm."""
+    return a.arm + ("_oracle_succ" if a.oracle_success else "_commit" if a.commit_k else "")
 
 
 def keep_world_model(tr):
@@ -88,7 +99,8 @@ def train_with_evals(tr, seed, eval_at, test_seed, n_envs):
     return st["params"], np.asarray(jax.numpy.stack(curve)), time.time() - t0 - t_eval, mid
 
 
-def main():
+def build_parser():
+    """The runner's flags (also used to parse job files back)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--arm", required=True, choices=list(ARM_BUILDERS))
     ap.add_argument("--arm-kwargs", default="{}", help="JSON kwargs for the arm builder, e.g. '{\"hist\": 4}'")
@@ -138,7 +150,16 @@ def main():
                     "and its phase number must equal --phase")
     ap.add_argument("--out", required=True)
     ap.add_argument("--log-every", type=int, default=0)
-    a = ap.parse_args()
+    ap.add_argument("--oracle-success", action="store_true", help="TASK-051 arm P1: the simulator's true success of every action adjusts the "
+                    "scores (src/pipeline/epa_oracle_success.py); oracle upper-bound control, role tune/diag only, never EP-A")
+    ap.add_argument("--commit-k", type=int, default=0, help="TASK-051 arms P2/P4: propose K actions, commit them all with probability "
+                    "--commit-accept (src/pipeline/epa_commit.py); 0 = off")
+    ap.add_argument("--commit-accept", type=float, default=None, help="with --commit-k K: acceptance probability (default 1/(K+1))")
+    return ap
+
+
+def main():
+    a = build_parser().parse_args()
 
     seeds = [int(s) for s in a.seeds.split(",") if s != ""]
     if a.role in ("tune", "diag") and min(seeds) < 1000:
@@ -157,6 +178,21 @@ def main():
             raise SystemExit(f"--gate-id {a.gate_id} belongs to phase {int(gate.group(1))}, but --phase is {a.phase}")
     if a.rew_small != 1.0 and a.role == "final" and a.protocol == "EP-A":
         raise SystemExit("--rew-small other than 1 is refused with --role final and --protocol EP-A (P5, ADR-004 decision 2)")
+    new = a.oracle_success or a.commit_k != 0
+    if a.commit_accept is not None and not a.commit_k:
+        raise SystemExit("--commit-accept needs --commit-k")
+    if a.commit_k and (a.commit_k < 2 or (a.commit_accept is not None and not 0.0 <= a.commit_accept <= 1.0)):
+        raise SystemExit("--commit-k must be >= 2 and --commit-accept in [0, 1]")
+    if a.oracle_success and a.commit_k:
+        raise SystemExit("--oracle-success and --commit-k are exclusive")
+    if new and (a.dyna or a.replay_k or a.rew_small != 1.0 or a.eval_at):
+        raise SystemExit("--oracle-success / --commit-k are exclusive with --dyna, --replay-k, --eval-at and --rew-small other than 1")
+    if new and a.arm != "ppo_gru":
+        raise SystemExit("--oracle-success / --commit-k need --arm ppo_gru")
+    if a.oracle_success and ("oracle" not in a.protocol or a.role not in ("tune", "diag")):
+        raise SystemExit("--oracle-success uses simulator branching (P3): protocol label must contain 'oracle' and the role must be tune or diag")
+    if a.commit_k and a.role == "final":
+        raise SystemExit("--commit-k is refused with --role final (diagnostic arm)")
     prov = run_provenance(extra_files=[os.path.relpath(__file__)])
     if a.role == "final" and prov["git_dirty"] is not False and not a.allow_dirty:
         raise SystemExit(f"final run from a tree with uncommitted changes (git_dirty={prov['git_dirty']}): commit first "
@@ -172,7 +208,11 @@ def main():
         raise SystemExit("--dyna and --replay-k are exclusive")
     if a.replay_equal_steps and not a.replay_k:
         raise SystemExit("--replay-equal-steps needs --replay-k >= 1")
-    if a.dyna:
+    if a.oracle_success:
+        tr = OracleSuccessTrainer(arm, cfg)
+    elif a.commit_k:
+        tr = CommitTrainer(arm, cfg, a.commit_k, a.commit_accept)
+    elif a.dyna:
         tr = DynaTrainer(arm, cfg, model=a.dyna, **json.loads(a.dyna_kwargs))
     else:
         tr = ReplayTrainer(arm, cfg, a.replay_k, a.rho_bar, a.replay_equal_steps) if a.replay_k else Trainer(arm, cfg)
@@ -181,6 +221,8 @@ def main():
         arm_name += f"_oracle_obs{tr.hybrid_obs}_rew{tr.hybrid_rew}"
     if a.dyna and tr.im_gate:   # TASK-20261223-046 E3
         arm_name += f"+gate{tr.im_gate}"
+    if new:
+        arm_name += tr.name_suffix
     eval_at = sorted({int(x) for x in a.eval_at.split(",") if x})
     print(f"arm={arm_name} backend={jax.default_backend()} updates={tr.n_updates} env_steps={tr.env_steps_total} cfg={cfg}")
     print(f"provenance: commit={prov['git_commit'][:8]} dirty={prov['git_dirty']} code={prov['code_sha256'][:12]} "
@@ -195,7 +237,7 @@ def main():
             params, curve, train_s = tr.train(s, log_every=a.log_every)
         ev = tr.evaluate(params, s + a.eval_seed_offset, a.eval_envs)
         if not per_seed:
-            p_total, p_dep = arm.param_counts(params)
+            p_total, p_dep = (tr.arm if new else arm).param_counts(params)   # the new trainers add parameters to the arm
             p_total += getattr(tr, "model_params", 0)   # Dyna model: trained, counted in params_total (P11), not deployed
         row = dict(seed=s, test_seed=s + a.eval_seed_offset, reward_pct=ev["reward_pct"], score_pct=ev["score_pct"], eval_episodes=ev["eval_episodes"],
                    eval_censored=ev["eval_censored"], eval_mean_length=ev["eval_mean_length"],
@@ -216,17 +258,30 @@ def main():
                     row["dyna_diag"][k] = [float(col[b].mean()) if len(b) else None for b in act_b]
                     row["dyna_diag"][k + "_mean"] = float(col[tr.im_start_u:].mean())
                 row["dyna_diag"]["gate_effective_ratio"] = row["dyna_diag"]["gate_kept_mean"] * tr.im_envs * tr.im_h / tr.steps_per_update   # kept imagined : real
+        if new:
+            row.update(tr.run_fields(params))
+            row["precheck"] = ev["precheck"]
+        if a.oracle_success:
+            row["eval_branch_steps"] = ev["precheck"]["eval_branch_steps"]
+        if a.commit_k:   # field names of the pre-registration, sections 5.6 and 9
+            pc = ev["precheck"]
+            row.update(commit_f=pc["f"], decisions_per_env_step=pc["decisions_per_env_step"], acting_macs_rel=pc["macs_ratio_to_control"],
+                       **tr.train_fields(curve))
         per_seed.append(row)
         print(f"seed {s}: reward_pct={row['reward_pct']:.2f} score_pct={row['score_pct']:.2f} "
               f"len={row['eval_mean_length']:.0f} censored={row['eval_censored']} train={train_s:.0f}s wall={row['wall_seconds']:.0f}s",
               flush=True)
         if a.save_params:
-            save_params(a.save_params, a, arm.name, cfg, s, params, prov, several_seeds=len(seeds) > 1, world_model=model_kept.get("wm"))
+            save_params(a.save_params, a, arm_name if new else arm.name, cfg, s, params, prov, several_seeds=len(seeds) > 1, world_model=model_kept.get("wm"))
         cfg_rec = dict(tr.cfg._asdict(), replay_k=a.replay_k, rho_bar=a.rho_bar) if a.replay_k else cfg._asdict()
         if a.dyna:
             cfg_rec = dict(cfg_rec, dyna=a.dyna, dyna_kwargs=json.loads(a.dyna_kwargs), imagined_steps_total=tr.im_steps_total,
                            model_params=tr.model_params)
-        record = make_record(arm_name, a.arm, json.loads(a.arm_kwargs), cfg_rec, per_seed, a.role, a.protocol,
+        if a.oracle_success:
+            cfg_rec = dict(cfg_rec, oracle_success=True, succ_bound=tr.bound)
+        if a.commit_k:
+            cfg_rec = dict(cfg_rec, commit_k=tr.k, commit_accept=tr.accept_p)
+        record = make_record(arm_name, record_arm_key(a), json.loads(a.arm_kwargs), cfg_rec, per_seed, a.role, a.protocol,
                              tr.env_steps_total, p_total, p_dep, a.tuning_budget, git_commit(), provenance=prov, phase=a.phase)
         record["gate_id"] = a.gate_id
         record["seed_convention"] = a.seed_convention
@@ -234,6 +289,9 @@ def main():
         record["gate_eligible"] = a.protocol == "EP-A" and a.role == "final"
         if a.dyna in ("oracle", "hybrid"):   # imagined steps came from the simulator: not budget-clean, upper-bound control only
             record["env_steps_auxiliary"] = tr.im_steps_total
+            record["gate_eligible"] = False
+        if a.oracle_success:   # branched training steps (P3); evaluation branches are in per_seed eval_branch_steps
+            record["env_steps_auxiliary"] = tr.aux_steps_total
             record["gate_eligible"] = False
         if a.role == "final" and a.allow_dirty:
             record["allow_dirty"] = True
