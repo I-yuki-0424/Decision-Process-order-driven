@@ -1495,7 +1495,6 @@ tasks:
       (DynaTrainer is a new subclass in a new module); run_epa_mini main gains --dyna/--dyna-kwargs, mlflow_ingest build_phase1 gains a
       Dyna arm label, both inert for earlier result files (re-ingest: all 250 earlier phase-1 runs kept their model ids).
     blockers:
-      - "Operator decision still open from TASK-026: does GRU-TP's second-attempt G1.1 pass (block I 48.72 +- 0.36 / 18.82) close G1.1?"
       - "Kaggle: kaggle.json in the repo returns 401 Unauthorized (kaggle 1.7.4.5 CLI; the newest CLI asks for KAGGLE_API_TOKEN); the credential broker has no Kaggle service (audit 684, denied not_allowed) and the PC holds no Kaggle token. Operator must issue a new Kaggle API token. PC (RTX 3060 Ti, WSL Ubuntu-22.04, venv ~/dpodvenv: jax 0.12.1, craftax 1.7.0) is used instead."
     notes: >
       No validation_commands supplied (missing); used: pre_commit_ban_check, the S1 smoke runs, audit/ingest after results.
@@ -1619,8 +1618,6 @@ tasks:
       block 49.61 +- 0.55 / 19.88 against 55.49 / 16.77 (MFRL_best, Dedieu et al. 2025 Table 1). Outcome: REDESIGN_PROPOSAL.md (TASK-20261222-045, queued)
       and STATUS.md section 8. MLflow: the 14 files of TASK-043/044 were already ingested, 0 added, no UNREGISTERED row.
     blockers:
-      - "Owner ruling: does GRU-TP's second-attempt pass close G1.1?"
-      - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
       - "Kaggle: the kaggle/main record is refused by the credential broker (KAGGLE_COMPUTE.md)"
 
   - id: "TASK-20261222-043-reuse-equal-steps"
@@ -1698,8 +1695,6 @@ tasks:
       reports must say so. (3) P5 ruling: the relational features of X1 (cell in front of the agent, per-class counts of cells in view, latch-style episode
       memory) are admissible; X1 is the selected predictor for the later open-loop phases. No ruling on rs0 or on a map memory.
     blockers:
-      - "Owner ruling: does GRU-TP's second-attempt pass close G1.1?"
-      - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
       - "Owner ruling under P5: map memory (E3 gate); needed only before use in a candidate"
       - "Kaggle: the repository's kaggle.json was replaced on 2026-12-23 and the lane works; the broker record kaggle/main was not touched and is still refused"
 
@@ -1727,8 +1722,6 @@ tasks:
       branch, so read from the diff): new files plus one existing function with new behaviour, run_epa_mini.main (option --gate-id, default none; a script entry point); no locked symbol found.
       Next step: the owner decides whether G1.2 is pursued further; no G1.2 run before that.
     blockers:
-      - "Owner ruling: does GRU-TP's second-attempt pass close G1.1? Phase 1 cannot close without it"
-      - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
       - "Kaggle: the broker record kaggle/main is still refused"
 
   - id: "TASK-20261226-048-phase1-final-and-interim-paper"
@@ -1805,10 +1798,27 @@ tasks:
       conformance 158 rows / 679 result files / 0 mismatches, manifest 466 runs / 0 mismatches, LFS remote 334 of 334 present,
       4 downloaded objects match their oids, 35 manifest commits reachable from origin. Record: TAG.md (added after the tag, so
       not in the tagged commit). No result, gate definition or current_phase changed; the three blockers below stay open.
+    blockers: []
+
+  - id: "TASK-20261228-049-roadmap-after-phase1"
+    created_at: "2026-12-28T15:29:00+09:00"
+    status: "done"
+    description: >
+      Record the owner rulings of 2026-12-28 and edit the roadmap after ADR-003: G1.1 passes, rs0 is not admissible under P5, Phase 1 ends as not
+      reached, and Phase 5 (the architecture's own parts) becomes the current phase.
+    spec_ref: "docs/DECISIONS/ADR-004_ROADMAP_AFTER_PHASE1.md"
+    validation_commands: []
+    result: >
+      DONE, documents only, no run. MASTER_GUIDANCE v12: current_phase 5; Phase 1 status ended_not_reached with its outcome (G1.0 pass, G1.1 pass by owner
+      ruling with the failed first block disclosed, G1.2 not reached); rs0 ruling under P5; Phase 5 with G5.1 and G5.2, lines basis="to_set". Unchanged:
+      reference values, every Phase 1 threshold, Phases 2 to 4. The ruling blockers on G1.1 and rs0 were removed from the earlier entries (TASK-041, 042,
+      046, 047, 048) because they are answered here.
+      No validation_commands supplied (missing); used: XML and YAML parse, pre_commit_ban_check, aggregate_phase1_final.py --check.
+      Impact: no symbol changed. Scripts read only the reference values from MASTER_GUIDANCE. Open point for the first Phase 5 run: epa_harness.py writes
+      phase=1 into every result file and needs a phase option first.
     blockers:
-      - "Owner ruling: does GRU-TP's second-attempt pass close G1.1? (block Z, the third registered block, also passes)"
-      - "Owner ruling: is the rs0 reward coefficient admissible under P5?"
-      - "Owner action: the roadmap edit that follows ADR-003, after reading the interim report"
+      - "Owner: set the lines, the number of seeds and the commit length of G5.1 and G5.2 before the first gate run"
+      - "Owner ruling under P5: map memory; needed only before use in a candidate"
 
 hazards:
   - "<condition to watch for>: <what breaks if it's ignored>"  # Example

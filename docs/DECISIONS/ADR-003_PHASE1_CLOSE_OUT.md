@@ -83,4 +83,5 @@ Owner decision of 2026-12-26:
 * The TASK-041 values in section 3 and the `F_sim_model` value in section 4 are the old ones. The rerun values are in
   [RESULTS_RERUN.md](../experiments/2026-12-26_phase1_final/RESULTS_RERUN.md); the conclusions used here hold.
 * The interim report is `docs/Latex/phase1_interim/phase1_interim.pdf`, tag `phase1-interim-v1`
-  ([TAG.md](../experiments/2026-12-26_phase1_final/TAG.md)). The three owner decisions above are still open.
+  ([TAG.md](../experiments/2026-12-26_phase1_final/TAG.md)). The three owner decisions above were still open on 2026-12-27.
+* **2026-12-28:** the owner took all three, see [ADR-004](ADR-004_ROADMAP_AFTER_PHASE1.md).
