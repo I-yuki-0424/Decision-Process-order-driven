@@ -13,7 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 Z2_FILE = "docs/experiments/2026-12-26_phase1_final/jobs/t048-z-a.json"
 BUDGET = "TASK-051: config of block Z arm Z2 (t048-z-a.json) unchanged, no tuning"
 ARMS = {"P0": [], "P1": ["--oracle-success"], "P2": ["--commit-k", "2"], "P4": ["--commit-k", "4"]}
-SEC = {"P0": 480, "P1": 900, "P2": 900, "P4": 900}   # to be updated after the smoke
+SEC = {"P0": 450, "P1": 1050, "P2": 650, "P4": 450}   # 1M-step runs: the projection of SMOKE.md, rounded up
+SMOKE_SEC = {"P0": 480, "P1": 900, "P2": 900, "P4": 900}   # as the smoke kernel was built
 SMOKE_STEPS = 100000
 # what may differ from Z2 in P0 (parsed flag names)
 CHANGED = {"seeds", "phase", "role", "protocol", "tuning_budget", "gate_id"}
@@ -63,7 +64,7 @@ def make(z2, seeds, steps):
     for seed in seeds:   # by seed, then P0, P1, P2, P4: a kernel cut short leaves complete seeds first
         for arm in ARMS:
             name = f"{arm}__s{seed}"
-            job = dict(name=name, cmd=command(z2, arm, seed, steps), out=name + ".json", sec=SEC[arm], env={})
+            job = dict(name=name, cmd=command(z2, arm, seed, steps), out=name + ".json", sec=(SMOKE_SEC if steps == SMOKE_STEPS else SEC)[arm], env={})
             check(z2, job, arm, seed, steps)
             jobs.append(job)
     return jobs
