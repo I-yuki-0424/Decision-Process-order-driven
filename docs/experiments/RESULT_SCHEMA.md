@@ -1,6 +1,6 @@
 # Result-file schema v2
 
-One format for Phase-1 result files. Reader and validator: `scripts/result_schema.py` (standard library only).
+One format for the result files of roadmap runs. Reader and validator: `scripts/result_schema.py` (standard library only).
 Stored files are never rewritten: older shapes are normalised in memory when read.
 
 ## Reading
@@ -23,7 +23,7 @@ failure fields, everything else against the run fields. `gate_id` and `steps_com
 | field | meaning |
 |---|---|
 | `schema_version` | 2 when written by a current writer; inferred as 1 when not stored |
-| `phase` | roadmap phase |
+| `phase` | roadmap phase (default 1; set by `--phase` of `run_epa_mini.py`) |
 | `gate_id` | roadmap gate, null when the run targets none |
 | `protocol` | `EP-A`, `EP-A-tuning`, `diag-*`, `oracle-*`, ... |
 | `role` | `final`, `tune`, `replication`, `diag` |

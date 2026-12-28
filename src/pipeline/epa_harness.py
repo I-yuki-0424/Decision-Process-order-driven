@@ -401,12 +401,12 @@ def run_provenance(extra_files=()):
 
 
 def make_record(arm_name, arm_key, arm_kwargs, cfg_dict, per_seed, role, protocol, env_steps_total, params_total,
-                params_deployed, tuning_budget, git_commit, provenance=None):
+                params_deployed, tuning_budget, git_commit, provenance=None, phase=1):
     """Result-file fields required by roadmap <reporting>. Everything numeric is passed in from executed runs.
     `provenance` (run_provenance()) adds the evaluator commit, a dirty-tree flag, a code hash and package versions."""
     rm, rs = mean_se([r["reward_pct"] for r in per_seed])
     sm, ss = mean_se([r["score_pct"] for r in per_seed])
-    rec = dict(phase=1, gate_id=None, protocol=protocol, role=role, arm=arm_name, arm_key=arm_key,
+    rec = dict(phase=phase, gate_id=None, protocol=protocol, role=role, arm=arm_name, arm_key=arm_key,
                arm_kwargs=arm_kwargs, config=cfg_dict, git_commit=git_commit,
                evaluator="masked_achievements (post 2026-09-29 auto-reset fix)", observation="symbolic_1345",
                episode_limit=EPISODE_LIMIT, env_steps_total=env_steps_total, env_steps_auxiliary=0,

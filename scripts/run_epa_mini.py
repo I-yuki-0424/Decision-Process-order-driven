@@ -4,7 +4,10 @@
 
 Arms: ppo_mlp | ppo_gru | tf | tf_wm | tf_wm_random.  `--role tune` uses tuning seeds only (>= 1000) and is what config selection may read;
 `--role final` uses evaluation seeds 0..9 and must be run with a config that was fixed BEFORE looking at any final-seed number.
-`--gate-id` names the roadmap gate of a result; accepted only with `--role final --protocol EP-A`.
+`--phase` is the roadmap phase written into the result file (default 1).
+`--gate-id` names the roadmap gate of a result; accepted only with `--role final --protocol EP-A`, in the form G<number>.<name>
+with the same number as `--phase`.
+`--rew-small` other than 1 is refused with `--role final --protocol EP-A` (not admissible under P5, ADR-004).
 `--role replication` re-runs an earlier config on its earlier seeds to test reproducibility (never selected, never a gate result);
 `--role diag` trains on a tuning seed for diagnostics only (e.g. with --save-params; never selected).
 Protocol label EP-A-mini = EP-A rules with a training budget below 1M steps (never gating, never comparable to papers).
@@ -14,6 +17,7 @@ refuse to start from a tree with uncommitted changes unless --allow-dirty (TASK-
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -129,7 +133,9 @@ def main():
     ap.add_argument("--seed-convention", default="legacy", help="recorded in the result file (legacy | mlflow_v11)")
     ap.add_argument("--protocol", default="EP-A-mini")
     ap.add_argument("--tuning-budget", default="unspecified")
-    ap.add_argument("--gate-id", default=None, help="roadmap gate of this result (e.g. G1.2); only with --role final --protocol EP-A")
+    ap.add_argument("--phase", type=int, default=1, help="roadmap phase written into the result file")
+    ap.add_argument("--gate-id", default=None, help="roadmap gate of this result (e.g. G1.2); only with --role final --protocol EP-A, "
+                    "and its phase number must equal --phase")
     ap.add_argument("--out", required=True)
     ap.add_argument("--log-every", type=int, default=0)
     a = ap.parse_args()
@@ -143,6 +149,14 @@ def main():
         raise SystemExit("replication runs need a protocol label containing 'replication' (they never count as results)")
     if a.gate_id is not None and (a.role != "final" or a.protocol != "EP-A"):
         raise SystemExit("--gate-id is only accepted with --role final and --protocol EP-A")
+    if a.gate_id is not None:
+        gate = re.fullmatch(r"G([0-9]+)\.[A-Za-z0-9]+", a.gate_id)
+        if gate is None:
+            raise SystemExit(f"--gate-id must have the form G<number>.<name>, got {a.gate_id!r}")
+        if int(gate.group(1)) != a.phase:
+            raise SystemExit(f"--gate-id {a.gate_id} belongs to phase {int(gate.group(1))}, but --phase is {a.phase}")
+    if a.rew_small != 1.0 and a.role == "final" and a.protocol == "EP-A":
+        raise SystemExit("--rew-small other than 1 is refused with --role final and --protocol EP-A (P5, ADR-004 decision 2)")
     prov = run_provenance(extra_files=[os.path.relpath(__file__)])
     if a.role == "final" and prov["git_dirty"] is not False and not a.allow_dirty:
         raise SystemExit(f"final run from a tree with uncommitted changes (git_dirty={prov['git_dirty']}): commit first "
@@ -213,7 +227,7 @@ def main():
             cfg_rec = dict(cfg_rec, dyna=a.dyna, dyna_kwargs=json.loads(a.dyna_kwargs), imagined_steps_total=tr.im_steps_total,
                            model_params=tr.model_params)
         record = make_record(arm_name, a.arm, json.loads(a.arm_kwargs), cfg_rec, per_seed, a.role, a.protocol,
-                             tr.env_steps_total, p_total, p_dep, a.tuning_budget, git_commit(), provenance=prov)
+                             tr.env_steps_total, p_total, p_dep, a.tuning_budget, git_commit(), provenance=prov, phase=a.phase)
         record["gate_id"] = a.gate_id
         record["seed_convention"] = a.seed_convention
         record["schema_version"] = 2   # docs/experiments/RESULT_SCHEMA.md

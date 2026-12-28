@@ -324,6 +324,7 @@ class TestDiagnosticsAndProvenance(unittest.TestCase):
         rec = eh.make_record("a", "a", {}, {}, [dict(seed=1000, reward_pct=1.0, score_pct=1.0)], "tune", "x", 1, 2, 1, "b",
                              prov["git_commit"], provenance=prov)
         self.assertEqual(rec["evaluator_commit"], prov["evaluator_commit"])
+        self.assertEqual(rec["phase"], 1)
         self.assertNotIn("provenance", eh.make_record("a", "a", {}, {}, [dict(seed=1000, reward_pct=1.0, score_pct=1.0)], "tune",
                                                       "x", 1, 2, 1, "b", "c"))   # old callers (run_epa_chunkppo) unchanged
 
