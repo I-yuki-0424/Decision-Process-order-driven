@@ -1,0 +1,17 @@
+arm=gru256+ln+skip+tp1+commit4rand backend=gpu updates=244 env_steps=999424 cfg=PPOConfig(total_steps=1000000, num_envs=64, num_steps=64, epochs=4, minibatches=8, lr=0.001, anneal_lr=True, gamma=0.97, lam=0.625, clip=0.2, ent=0.01, vf=1.0, max_grad_norm=0.5, value_norm=0.99, adv_norm='batch', warmup=0.05, remat=False, ent_final=-1.0, lr_sched='linear', lr_knee=0.25, lr_knee_frac=0.3, rew_small=1.0)
+provenance: commit=1d02ebe3 dirty=False code=31649f3db794 packages={'jax': '0.12.1', 'jaxlib': '0.12.1', 'jax-cuda12-plugin': '0.12.1', 'flax': '0.12.12', 'optax': '0.2.9', 'craftax': '1.7.0', 'numpy': '2.5.5'} xla_flags=''
+  update 20/244 steps=81920 ep_return=2.93 episodes=29 ent=3.413 wm=0.273
+  update 40/244 steps=163840 ep_return=3.96 episodes=22 ent=3.336 wm=0.712
+  update 60/244 steps=245760 ep_return=3.73 episodes=24 ent=3.126 wm=0.504
+  update 80/244 steps=327680 ep_return=4.26 episodes=25 ent=3.421 wm=0.645
+  update 100/244 steps=409600 ep_return=4.10 episodes=21 ent=3.082 wm=0.856
+  update 120/244 steps=491520 ep_return=4.94 episodes=25 ent=3.153 wm=0.763
+  update 140/244 steps=573440 ep_return=5.83 episodes=22 ent=2.847 wm=0.837
+  update 160/244 steps=655360 ep_return=5.32 episodes=18 ent=2.759 wm=0.865
+  update 180/244 steps=737280 ep_return=6.10 episodes=22 ent=2.710 wm=0.817
+  update 200/244 steps=819200 ep_return=6.35 episodes=20 ent=2.689 wm=0.807
+  update 220/244 steps=901120 ep_return=6.65 episodes=22 ent=2.540 wm=0.852
+  update 240/244 steps=983040 ep_return=7.73 episodes=24 ent=2.321 wm=0.842
+seed 8008: reward_pct=34.16 score_pct=10.70 len=170 censored=0 train=452s wall=550s
+saved params -> /tmp/results/params/P4__s8008__params.pkl
+DONE reward_pct=34.16+-nan score_pct=10.70+-nan params_total=1329127 deployed=954532
