@@ -1839,6 +1839,10 @@ tasks:
       used for a Phase 5 gate run before it gets the same option.
       Impact (scip-neo4j, main@6cedb2a): make_record and run_epa_mini.main ALLOWED, no locked symbol; make_record 19 transitive dependents checked
       (all callers keep the default), main only its module.
+      Part 2 DONE. The proposal is merged (pull request #100), status "PROPOSAL, not decided"; MASTER_GUIDANCE unchanged, the lines stay to_set.
+      Open, read in the code and not run: `top` and `ach` of scripts/mlflow_report.py select by tags.family = "phase1" (the file format, not the
+      roadmap phase) and do not group by experiment, so Phase 5 runs would appear on the "phase-1 EP-A" board and be pooled with Phase 1 runs of the
+      same arm and settings. `summary` separates the experiments. Fix this before quoting `top` or `ach` for Phase 5.
     blockers:
       - "Owner: set the lines, the number of seeds and the commit length of G5.1 and G5.2 from the proposal before the first gate run"
 
