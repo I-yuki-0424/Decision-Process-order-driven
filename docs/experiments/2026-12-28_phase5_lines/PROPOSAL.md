@@ -2,6 +2,8 @@
 
 2026-12-28. For the owner, who sets the lines in `MASTER_GUIDANCE.xml`. Until then they stay `to_set` and no gate run is allowed. Nothing was run for this file.
 
+**Update 2026-12-29:** the two pre-checks were run. The recommendation is now to set neither line for a gate run yet, see [Pre-check results](#pre-check-results-2026-12-29). The table below is the state before them.
+
 | gate | recommended line | runs | Kaggle cost |
 |---|---|---|---|
 | G5.1 | **A1:** better than the control **and** better than the same agent with a predictor trained on shuffled labels; 20 seeds | 60 | about 130 to 137 GPU-hours (assumption, not measured) |
