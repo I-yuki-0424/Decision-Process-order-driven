@@ -93,6 +93,74 @@ Decisions per env step are 1 - f + f / k. At f = 0.5 this is 0.75 for k = 2 and 
 2. G5.2: line, seeds, k, margin, the floor on f and the limit on decision work.
 3. Whether the two cheap tuning-seed checks run first (recommended). Their results may inform the lines, but only before the first gate run.
 
+## Pre-check results (2026-12-29)
+
+The two checks of point 3 above were run (40 runs, tuning seeds 8000-8009, 5.36 GPU-hours): [RESULTS.md](../2026-12-28_phase5_prechecks/RESULTS.md). **Still a proposal. The lines are the owner's decision and stay `to_set`.** The text above is unchanged; where numbers differ, this section is newer.
+
+| check | label | mean d, `reward_pct` | SD of d |
+|---|---|---|---|
+| C1: the agent is told the true success of every action | **UNRESOLVED** | +0.14 (-1.35 to +1.62) | 2.35 |
+| C2: commits of 2, random acceptance, f = 0.50 | **OUTSIDE** the 2.0 margin | -8.91 (-10.32 to -7.50) | 2.23 |
+| C2: commits of 4, random acceptance, f = 0.50 | **OUTSIDE** the 2.0 margin | -13.48 (-14.90 to -12.06) | 2.24 |
+
+In brackets: mean -+ 2 SE, n = 10. These are not EP-A results and not comparable with block Z or papers.
+
+**Updated recommendation: set neither line for a gate run yet.**
+* **G5.1: do not start A1 now.** The oracle did not show the gain that was its precondition. First repair the success label and repeat the oracle check.
+* **G5.2: keep the form of B3, but do not start it yet.** A check must win back almost the whole loss. Show first, on tuning seeds, that a learned check can do that.
+
+### Detectable effects with the measured SD
+
+80 % power, 2.84 x SD / sqrt(n). The SDs come from stand-ins (true success, random acceptance). The SD with a learned predictor or check is still missing.
+
+| SD of d | from | n = 10 | n = 20 | n = 30 |
+|---|---|---|---|---|
+| 2.35 `reward_pct` | C1 | 2.11 | 1.49 | 1.22 |
+| 3.62 `score_pct` | C1 | 3.25 | 2.30 | 1.88 |
+| 2.23 `reward_pct` | C2, k = 2 | 2.00 | 1.41 | 1.15 |
+| 2.24 `reward_pct` | C2, k = 4 | 2.01 | 1.42 | 1.16 |
+
+### G5.1
+
+C1 HELPS would have been necessary, not sufficient: the oracle knows more than any predictor can, including the luck of the coming step. It is not NO HELP either, so the gate is not ruled out.
+
+| line | what the results mean |
+|---|---|
+| **A1** | With 20 seeds it now detects a gain of 1.49, not 1.09. The oracle's mean gain is +0.14 and its upper end +1.62, so only a gain near the top of that range would be found. Detecting 1.09 takes 38 seeds, about 246 to 261 GPU-hours with the assumed X1 cost |
+| A2 | Needs a true gain of 2.11 `reward_pct` and 3.25 `score_pct`. The oracle's `score_pct` **fell** by 4.59 +- 1.14 (SE). With this label a fail is to be expected |
+| A3 | Needs d >= +0.49 against the control at full steps. With the 1.9 points that 10 % fewer steps cost (estimate above), the part must gain about 2.4 at equal steps. That is above the oracle's upper end |
+
+**The label is a likely reason** (post hoc). It counts every hit on a zombie as a failure, also the killing one. The oracle agent killed zombies in 0.27 % of the episodes, the control in 23.09 %. That alone costs 1.04 `reward_pct`. A predictor trained on this label would learn the same.
+
+**Next step for G5.1:** the owner rules on a success label that does not punish hits (P5). Then a new, pre-registered oracle check on fresh tuning seeds, read on its own and not pooled with this one. Twenty pairs cost about 5 GPU-hours, against 130 or more for A1. If it ends NO HELP, the G5.1 gate should not start as proposed.
+
+### G5.2
+
+| line | what the results mean |
+|---|---|
+| B1 (k = 4, margin 2.0) | Passes with 80 % power if the true d is at least -0.58. Random acceptance loses 13.48, so a check must win back about 12.9 points |
+| B2 (k = 2, margin 1.0) | Needs a true d of at least +0.15 with 30 seeds. Random acceptance loses 8.91, so the agent would have to be slightly better than the control |
+| **B3** (k = 4, B1 and better than random) | The last condition is no longer the problem: 1.42 points over random are detectable (assuming the same SD) and 13.48 were lost. The margin is, as in B1 |
+
+* **The fear of "no room for a check" is settled for f = 0.5:** the loss is large, not small. A small loss would have left little for a check to win under B3.
+* **A pass of the last condition alone would show little.** A check can beat random by many points and still lose far more than 2.
+* **Floor on f:** random acceptance with p = 1 / (k + 1) gives f = 0.496 for k = 4, just under 0.50. The random arm of B3 must match the f of the check, so its p must be set from there. The loss at another f is not known.
+* **Decision work:** 0.696 for k = 4 and 0.812 for k = 2 without a check. Under the limits, a check may cost about 75,000 (k = 4) or 102,000 (k = 2) multiply-adds per decision, against 872,960 for the control's network.
+* **Cost:** B1 5.2, B2 7.6, B3 8.2 GPU-hours, plus the cost of the check, which is missing.
+
+**Next steps for G5.2, on tuning seeds:**
+1. Find out where the loss comes from: acting without looking, or learning from fewer decisions. The trained commit agents can be evaluated with acceptance 0, without new training. That gives a hint, not a clean split, because they were trained with commits. It needs a small evaluation tool; the parameter files are in the private output of the two Kaggle kernels.
+2. Tell the agent which actions were executed, as this proposal planned. The pre-check did not, and may overstate the loss.
+3. Specify what the check predicts, then screen one learned check at k = 2 and k = 4 against random acceptance at the same f. Fix in advance how much of the loss it must win back to justify the gate.
+
+**The margin should not be widened just because the loss is large.** A margin of 10 points would no longer mean "equally well".
+
+### What the owner has to decide now
+
+1. Whether G5.1 waits for a repaired label and a second oracle check, and which label is admissible under P5.
+2. Whether G5.2 waits for the screening of a learned check. k, margin, floor and limit can stay open until then.
+3. Or whether to drop a part of the phase. That is an owner decision by ADR; these results do not force it.
+
 ## Sources
 
 Paths are relative to `docs/experiments/` unless they start with `src/`. Values marked [Z], [H] and [X] were recomputed from the JSON files on 2026-12-28.
