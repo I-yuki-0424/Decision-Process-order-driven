@@ -62,3 +62,7 @@ Null fields: `gate_id` everywhere, `train_thr_f` in R2 and R4. Both are expected
 Refresh 2027-01-02 09:00 JST. The 4.70 projected hours fit. A repeated smoke costs about 0.2 h.
 
 Pushed 13:59:54, first seen running 14:03:04 (queued about 2 to 3 min), complete 14:15:23. Jobs took 627 s of kernel time after set-up. No kernel named `dpod-t052-*` existed before the push.
+
+## Note, 2026-12-30: the "probable cause" above is wrong
+
+Theta is not late: it is computed with the parameters that act in the next rollout. Measured cause: theta is taken on the states the check was just trained on, where its predictions are lower than on fresh states. See [DIAGNOSIS.md](DIAGNOSIS.md), sections 3 and 4. The text above is left as it was.
