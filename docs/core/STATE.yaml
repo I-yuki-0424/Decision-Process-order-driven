@@ -1883,7 +1883,7 @@ tasks:
 
   - id: "TASK-20261230-052-phase5-g52-screening"
     created_at: "2026-12-30T12:50:00+09:00"
-    status: "in_progress"
+    status: "done"
     description: >
       Phase 5 G5.2 screening on tuning seeds: can a LEARNED check win back the reward lost when GRU-TP commits 2 or 4 actions? Arms P0 (GRU-TP),
       R2 / R4 (coin accepts), L2 / L4 (learned check accepts), f held at 0.52, both told the executed actions and both training the same check.
@@ -1893,20 +1893,35 @@ tasks:
       - "python3 scripts/pre_commit_ban_check.py"
       - "python -m unittest tests.test_epa_commit_check tests.test_epa_commit   # in the dpod-cpu-venv container, once the code exists"
     result: >
-      Pre-registration written 2026-12-30, before any code or run. Verdicts: P0, R2, L2, R4, L4 GO, none STOPPED. Seed search at 7fc26f2: no use of
-      the 22 seeds in names, readable files or documents (4,292 LFS pointers checked by name only).
-      Settled: (1) an action enters the ratio and the entropy if it was executed or was read by a threshold decision; (2) a commit cut by an episode
-      end stays in the PPO loss but gets no harm label, one that crosses the rollout end is left out of both, and a threshold decision counts only if
-      t + k <= T; (3) the threshold is the p-quantile of the predicted harm on the last rollout, recomputed after each update with the new
-      parameters; the evaluation uses the mean of the last 10, frozen.
-      Objections: the harm label is the disagreement of two policies of one agent, not lost reward, small where both are near uniform, and blind to
-      death; L's selection feeds back into its own label; the ratio rule gives L more noise and entropy bonus than R, which mostly works against L,
-      so TOO SMALL or OUTSIDE hold for this learner only; the recipe was tuned for P0 only.
-      Assumptions: SD of the differences about 2.23 as in the pre-check (not measured for a learned check); projected 3.6 to 5.5 Kaggle session
-      hours (not measured).
+      Closed 2026-12-30 with NO READING: 0 of the 50 runs exist (missing: seeds 8100-8109 x P0, R2, L2, R4, L4; t052-a and t052-b were never pushed).
+      So for k = 2 and k = 4 there is no mean, mean -+ 2 SE, SD or label (n = 0; this is not UNRESOLVED), and nothing speaks for or against a
+      learned check. Write-up: docs/experiments/2026-12-30_phase5_g52_screening/RESULTS.md; dated section in
+      docs/experiments/2026-12-28_phase5_lines/PROPOSAL.md (no line set).
+      Smoke (kernel dpod-t052-smoke, 2 x T4, commit 088ee750, clean, seed 8091 / test 8473, 98,304 env steps per arm; scores decide nothing):
+      P0, R2, L2, R4 pass, L4 FAILS the training-f rule. Training f (R: train_commit_f_post, L: train_thr_f): R2 0.522, L2 0.477, R4 0.520,
+      L4 0.466 (target 0.52 +-0.05). Evaluation f: 0.516, 0.469, 0.514, 0.458. GPU-hours per smoke run (wall_seconds / 3600): P0 0.053, R2 0.062,
+      L2 0.061, R4 0.064, L4 0.056. Kaggle quota: 0.19 h; 13.40 h of 30 h left 2026-12-30 14:15 JST (refresh 2027-01-02 09:00); queue about
+      3 min. Projection for the 50 runs: 4.70 session hours, all 10 seeds kept. Failures: no full run failed; one smoke arm failed its rule. No
+      crash, no MLflow failure record.
+      Recomputation 2026-12-30 (own scratch script from results/SMOKE/*.json and the job files, report.py not imported): smoke table, f values,
+      parameters, decisions and acting work, README 3.4 figures, time projection and sec values agree; the pre-check figures quoted agree with its
+      RESULTS.md; no mismatch, nothing corrected. There are no run tables or labels to recompute; report.py stops on 50 missing files (exit 1) and
+      its --self-check passes.
+      MLflow: nothing ingested (output/phase5/g52_t052/ does not exist; the smoke is not ingested by README section 8), so 0 runs of this task
+      instead of 10 per arm. `report summary` on the main checkout's store: 0 UNREGISTERED; phase-5 holds the pre-check arms only.
+      Impact checks (PRs of t052/trainer and t052/wiring): scip-neo4j answered "requires re-authentication", so callers were read instead: no
+      existing symbol of epa_commit was edited (importers: scripts/run_epa_mini.py, tests/test_epa_commit.py); main() of run_epa_mini.py:
+      __main__, tests/test_run_tooling.py, tests/test_epa_rq.py. No locked symbol was reported (none could be queried). Close-out: documents only.
+      Objections (README section 9): the harm label is the disagreement of two policies of one agent, not lost reward, small where both are near
+      uniform, and blind to death; L's selection feeds back into its own label; the ratio rule gives L more noise and entropy bonus than R, which
+      mostly works against L, so TOO SMALL or OUTSIDE would hold for this learner only; the recipe was tuned for P0 only; a check can predict harm
+      perfectly and still win back no reward.
+      Assumptions: SD of the differences about 2.23 as in the pre-check (still not measured for a learned check).
       Changed default: the label drops commits cut by an episode end instead of summing their executed steps, because dying would look harmless.
-      Impact checks: no code changed yet.
-    blockers: []
+      Knowledge-DB: LLM-records/2026-12-30-dpod-phase-5-g5-2-screening-task-20261230-052-no-reading-l4-failed-the-smoke-s.md
+    blockers:
+      - "Owner's decision on G5.2 (no line set)."
+      - "Before any of the 50 runs: a dated README amendment with a new threshold rule, its code and review, and a passing smoke (README section 10)."
 
 hazards:
   - "<condition to watch for>: <what breaks if it's ignored>"  # Example
