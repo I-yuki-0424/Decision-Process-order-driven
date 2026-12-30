@@ -64,7 +64,7 @@ Gate: [SMOKE2.md](SMOKE2.md) on `origin/main` says that P0, R2, L2, R4 and L4 pa
 * `results/`: 50 result JSONs; the same files in `output/phase5/g52_t052/` (LFS).
 * `logs/`: 50 job logs, 2 kernel logs, 2 kernel environments, `params_SHA256SUMS`.
 * `logs/params_SHA256SUMS`: 50 parameter files (about 260 MB; `sha256sum -c` passed on the fetched files). The files are not committed; they stay in the private output of the two kernels. Do not push a kernel of the same name: it replaces the output.
-* Not ingested into MLflow (a later task).
+* Not ingested into MLflow by this task. Ingested at the close-out on 2026-12-30 (experiment `phase-5`, 50 runs).
 
 ### Checks (all 50 files)
 

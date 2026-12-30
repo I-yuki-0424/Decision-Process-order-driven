@@ -4,7 +4,7 @@
 
 **Update 2026-12-29:** the two pre-checks were run. The recommendation is now to set neither line for a gate run yet, see [Pre-check results](#pre-check-results-2026-12-29). The table below is the state before them.
 
-**Update 2026-12-30:** the screening of a learned check for G5.2 has no result yet; its 50 runs were not started. The recommendation is unchanged: set neither line, see [G5.2 screening](#g52-screening-2026-12-30).
+**Update 2026-12-30:** the screening of a learned check for G5.2 is done (50 runs on tuning seeds). The check won nothing back, and both commit lengths are far outside the margin. **The recommendation for G5.2 is now to drop it in its present form.** For G5.1 nothing changes. See [G5.2 screening](#g52-screening-2026-12-30). Not decided.
 
 | gate | recommended line | runs | Kaggle cost |
 |---|---|---|---|

@@ -52,7 +52,7 @@ failure fields, everything else against the run fields. `gate_id` and `steps_com
 Extra stored keys (for example `allow_dirty`) are passed through. The Phase 5 pre-check arms (`--oracle-success`, `--commit-k`) add keys to `config` and to
 each `per_seed` row (`succ_*`, `branch_match`, `eval_branch_steps`; `commit_*`, `decisions_per_env_step`, `acting_macs_rel`), defined in
 `2026-12-28_phase5_prechecks/README.md`. The G5.2 screening arms (`--commit-k` with `--commit-check`) add further ones
-(`commit_check`, `commit_f_target`, `commit_coin_*`; `train_*`, `chk_*`, `eval_harm_*`, `eval_accept0`), defined in `2026-12-30_phase5_g52_screening/README.md`, section 8.
+(`commit_check`, `commit_f_target`, `commit_coin_*`; `train_*`, `chk_*`, `eval_harm_*`, `eval_accept0`), defined in `2026-12-30_phase5_g52_screening/README.md`, section 8 and amendment 2 (`chk_level`, `chk_level_curve`).
 With `--oracle-success`, `env_steps_auxiliary` is the number of branched simulator steps in training. `kind` is set by the reader and replaces a stored key of
 that name in the returned dict; `.raw` keeps the stored one.
 
