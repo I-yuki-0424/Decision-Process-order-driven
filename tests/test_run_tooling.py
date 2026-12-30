@@ -463,10 +463,82 @@ class TestPhase5PrecheckWiring(unittest.TestCase):
         runs = seen["a"] + seen["b"]
         self.assertEqual(sorted(runs), sorted((p, s) for p in ("P0", "P1", "P2", "P4") for s in range(8000, 8010)))
         with mock.patch.object(sys, "path", [self.DIR, *sys.path]):
+            sys.modules.pop("make_jobs", None)
             import make_jobs
+            sys.modules.pop("make_jobs", None)
         make_jobs.main(self.d)
         for n in jobs:
             self.assertEqual(load(f"{self.d}/t051-{n}.json"), load(f"{self.DIR}/jobs/t051-{n}.json"))
+
+
+class TestPhase5CheckWiring(unittest.TestCase):
+    """TASK-20261230-052: --commit-check in the runner, and the job files."""
+
+    DIR = "docs/experiments/2026-12-30_phase5_g52_screening"
+    COMMIT = ["--commit-k", "2", "--commit-check", "learned"]
+    SEED_FIELDS = ("commit_f", "decisions_per_env_step", "acting_macs_rel", "train_commit_f", "train_decisions_left_out",
+                   "train_commit_f_post", "train_thr_f", "train_coin_share", "chk_threshold", "chk_threshold_curve",
+                   "chk_labels_total", "chk_cut_share", "chk_loss_curve", "chk_grad_norm_curve", "head_entropy_curve",
+                   "eval_harm_rank_corr", "eval_harm_pred_mean", "eval_harm_actual_mean", "eval_harm_commits", "eval_accept0")
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.d = tmp.name
+
+    def test_guards(self):
+        def run(*argv):
+            with mock.patch.object(run_epa_mini, "run_provenance", side_effect=AssertionError("passed the refusals")):
+                run_mini("--arm", "ppo_gru", "--seeds", "8092", "--out", self.d + "/x.json", *argv)
+
+        c = self.COMMIT
+        bad = [["--commit-check", "random"], ["--commit-f", "0.5"], ["--commit-k", "2", "--commit-coin-updates", "3"],
+               ["--commit-k", "2", "--commit-coin-share", "0.1"], c + ["--commit-accept", "0.5"], c + ["--protocol", "EP-A"],
+               c + ["--role", "final", "--seeds", "1"], c + ["--gate-id", "G5.2"], c + ["--oracle-success"],
+               c + ["--commit-f", "1.5"], c + ["--commit-coin-updates", "0"], c + ["--commit-coin-share", "-0.1"]]
+        bad += [c + extra for extra in (["--dyna", "learned"], ["--replay-k", "2"], ["--rew-small", "0"], ["--eval-at", "100"],
+                                        ["--arm", "ppo_mlp"])]
+        for argv in bad:
+            with self.subTest(argv), self.assertRaisesRegex(SystemExit, "--"):
+                run(*argv)
+        for argv in (c, ["--commit-k", "4", "--commit-check", "random", "--commit-f", "0.4"]):
+            with self.subTest(argv), self.assertRaisesRegex(AssertionError, "passed the refusals"):
+                run(*argv)
+
+    def test_tiny_runs_write_valid_records(self):
+        with open("docs/experiments/MODEL_REGISTRY.yaml", encoding="utf-8") as f:
+            registry = f.read()
+        for check, k, suffix, params in (("learned", 2, "+commit2chk_learned", (1368297, 993702)),
+                                         ("random", 4, "+commit4chk_rand", (1383785, 1009190))):
+            with self.subTest(check):
+                out = f"{self.d}/{check}.json"
+                run_mini(*TestPhase5PrecheckWiring.Z2_ARM, "--seeds", "8092", "--commit-k", str(k), "--commit-check", check, "--commit-coin-updates", "1",
+                         "--save-params", self.d + "/params", "--out", out)
+                r = load(out)
+                self.assertEqual(result_schema.validate(r), [])
+                self.assertEqual((r["phase"], r["gate_id"], r["gate_eligible"], r["env_steps_total"]), (5, None, False, 256))
+                self.assertEqual((r["params_total"], r["params_deployed"]), params)
+                self.assertEqual((r["arm"], r["arm_key"]), ("gru256+ln+skip+tp1" + suffix, "ppo_gru_commit_chk"))
+                self.assertIn(f'arms: ["{r["arm"]}"]', registry)
+                self.assertEqual([r["config"][x] for x in ("commit_k", "commit_check", "commit_f_target", "commit_coin_updates",
+                                                           "commit_coin_share")], [k, check, 0.52, 1, 0.1])
+                self.assertAlmostEqual(r["config"]["commit_accept"], 0.52 / (k - 0.52 * (k - 1)))
+                self.assertEqual([x for x in self.SEED_FIELDS if x not in r["per_seed"][0]], [])
+                self.assertEqual(r["per_seed"][0]["eval_accept0"]["commit_f"], 0)
+                saved = load(f"{self.d}/params/{check}__params.pkl")
+                self.assertEqual((saved["arm_key"], saved["arm"]), (r["arm_key"], r["arm"]))
+
+    def test_job_files(self):
+        with mock.patch.object(sys, "path", [self.DIR, *sys.path]):
+            sys.modules.pop("make_jobs", None)
+            import make_jobs
+            sys.modules.pop("make_jobs", None)
+        make_jobs.main(self.d)
+        for n, count in (("smoke", 5), ("a", 25), ("b", 25)):
+            made = load(f"{self.d}/t052-{n}.json")
+            self.assertEqual(len(made), count)
+            self.assertEqual(made, load(f"{self.DIR}/jobs/t052-{n}.json"))
+            kp.load_jobs(f"{self.DIR}/jobs/t052-{n}.json")
 
 
 if __name__ == "__main__":

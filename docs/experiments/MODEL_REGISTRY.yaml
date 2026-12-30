@@ -598,6 +598,26 @@ models:
     description: "DIAGNOSTIC (TASK-20261228-051 C2, arm P4): GRU-TP committing 4 actions, accepted at random with probability 1/5; never EP-A"
     status: provisional
     proper_name: null
+  Base_O02_D09_S39:
+    arms: ["gru256+ln+skip+tp1+commit2chk_rand"]
+    description: "DIAGNOSTIC (TASK-20261230-052, arm R2): GRU-TP committing 2 actions, told what was executed, accepted by a coin (target share of committed steps 0.52); never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S40:
+    arms: ["gru256+ln+skip+tp1+commit2chk_learned"]
+    description: "DIAGNOSTIC (TASK-20261230-052, arm L2): GRU-TP committing 2 actions, told what was executed, accepted by a learned harm check (target share of committed steps 0.52); never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S41:
+    arms: ["gru256+ln+skip+tp1+commit4chk_rand"]
+    description: "DIAGNOSTIC (TASK-20261230-052, arm R4): GRU-TP committing 4 actions, told what was executed, accepted by a coin (target share of committed steps 0.52); never EP-A"
+    status: provisional
+    proper_name: null
+  Base_O02_D09_S42:
+    arms: ["gru256+ln+skip+tp1+commit4chk_learned"]
+    description: "DIAGNOSTIC (TASK-20261230-052, arm L4): GRU-TP committing 4 actions, told what was executed, accepted by a learned harm check (target share of committed steps 0.52); never EP-A"
+    status: provisional
+    proper_name: null
   Base_O03_D00_S00:
     arms: ["gru256+ln+skip+rq_u128+reset+tp1"]
     description: "RQ Q1 (TASK-047): off-policy recurrent Q-learner baseline on the GRU-TP torso, U=128, resets on, auxiliary on"
