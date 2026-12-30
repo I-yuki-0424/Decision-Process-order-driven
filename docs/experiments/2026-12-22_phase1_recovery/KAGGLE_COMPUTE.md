@@ -223,3 +223,5 @@ two later kernels (reproduction, re-evaluation; about 0.4 h) are not in it. Refr
 GPU kernels waited about 1.8 to 3.1 h in the queue (block Z, reruns, E1).
 
 **2026-12-29 (TASK-20261228-051):** 40 runs in two 2 x T4 kernels used 2.88 h of quota (13.59 h of 30 h left at 2026-12-29 01:07 JST, refresh 2027-01-02 09:00); queue about 1 h 45 min (the smoke kernel: about 1 h 35 min).
+
+**2026-12-30 (TASK-20261230-052):** the smoke kernel `dpod-t052-smoke` (2 x T4, five jobs) used 0.19 h of quota (13.40 h of 30 h left at 14:15 JST, refresh 2027-01-02 09:00); queue about 3 min. The 50 runs were not pushed.
