@@ -4,6 +4,8 @@
 
 **Update 2026-12-29:** the two pre-checks were run. The recommendation is now to set neither line for a gate run yet, see [Pre-check results](#pre-check-results-2026-12-29). The table below is the state before them.
 
+**Update 2026-12-30:** the screening of a learned check for G5.2 has no result yet; its 50 runs were not started. The recommendation is unchanged: set neither line, see [G5.2 screening](#g52-screening-2026-12-30).
+
 | gate | recommended line | runs | Kaggle cost |
 |---|---|---|---|
 | G5.1 | **A1:** better than the control **and** better than the same agent with a predictor trained on shuffled labels; 20 seeds | 60 | about 130 to 137 GPU-hours (assumption, not measured) |
@@ -162,6 +164,27 @@ C1 HELPS would have been necessary, not sufficient: the oracle knows more than a
 1. Whether G5.1 waits for a repaired label and a second oracle check, and which label is admissible under P5.
 2. Whether G5.2 waits for the screening of a learned check. k, margin, floor and limit can stay open until then.
 3. Or whether to drop a part of the phase. That is an owner decision by ADR; these results do not force it.
+
+## G5.2 screening (2026-12-30)
+
+Next step 3 for G5.2 above was specified, coded and reviewed, but **its 50 runs were not started**: [RESULTS.md](../2026-12-30_phase5_g52_screening/RESULTS.md). **Still a proposal. The lines are the owner's decision and stay `to_set`.** The text above is unchanged.
+
+**Why.** In the short test run before the 50 runs, the agent with the learned check at k = 4 committed too rarely. Its share of steps under a commit in training was 0.466; the target was 0.52 and the limit 0.05 ([SMOKE.md](../2026-12-30_phase5_g52_screening/SMOKE.md)). By the registered rule, no run may start before a new threshold rule is written. No code defect is known.
+
+**Updated recommendation: unchanged. Set no line for G5.2 yet, and do not start a gate run.** There is also **no evidence for dropping or redesigning G5.2**: the learned check was not tested. What needs a new design is the rule that sets the acceptance threshold.
+
+| line | what is known now |
+|---|---|
+| B1 (k = 4, margin 2.0, 20 seeds) | Nothing new on the score. It still needs a true d of -0.58 or more |
+| B2 (k = 2, margin 1.0, 30 seeds) | Nothing new on the score. It still needs a true d of +0.15 or more |
+| B3 (B1, and better than random acceptance) | As B1. Whether a learned check beats random acceptance at the same f is still open |
+
+* **Detectable effects:** not recomputed. They need the SD with a learned check, which is still missing. The figures above rest on the pre-check SDs of 2.23 (k = 2) and 2.24 (k = 4), from random acceptance.
+* **The share f needs attention in every line.** All three ask for f >= 0.50. A check with a learned threshold does not hit its target share by itself: in the test run the evaluation f was 0.469 (k = 2) and 0.458 (k = 4). These are single short runs, so they do not predict a full run.
+* **Decision work depends on f.** With this check, the limit of 0.75 at k = 4 is met only from f = 0.478 on, and the limit of 0.90 at k = 2 from f = 0.408 on ([README.md](../2026-12-30_phase5_g52_screening/README.md), section 3.4). The floor of 0.50 is the stricter condition in both cases.
+* **Cost of a check in GPU-hours:** still missing for full runs.
+
+**Next steps:** a dated amendment with a new threshold rule, its code and review, the test run again, then the 50 runs. They are projected at 4.70 session hours of 2 x T4 (SMOKE.md). Decide on B1, B2, B3, or on dropping or redesigning G5.2, only after that.
 
 ## Sources
 
