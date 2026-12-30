@@ -132,7 +132,7 @@ def check(ok, name, what):
 def load():
     folder = HERE / "results"
     names = {f"{a}__s{s}.json": (a, s) for a in ARMS for s in SEEDS}
-    found = {p.name for p in folder.iterdir() if p.name != "SMOKE"} if folder.is_dir() else set()
+    found = {p.name for p in folder.iterdir() if p.name not in ("SMOKE", "SMOKE2")} if folder.is_dir() else set()
     missing, extra = sorted(set(names) - found), sorted(found - set(names))
     if missing:
         sys.exit(f"STOP: missing {len(missing)} of {len(names)} result files in {folder}: {', '.join(missing[:5])}"

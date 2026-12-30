@@ -1,6 +1,8 @@
 """The probes of epa_commit_diag.py change nothing in the training (needs craftax; run in the dpod-cpu-venv container).
 
   python -m unittest tests.test_epa_commit_diag
+
+The probes were written for the threshold rule before Amendment 2, so both trainers run with level gain 0, which is that rule.
 """
 import unittest
 
@@ -18,7 +20,11 @@ if base.HAVE:
 @unittest.skipUnless(base.HAVE, "craftax/jax not importable")
 class TestProbes(unittest.TestCase):
     def test_training_is_unchanged(self):
-        make = lambda cls: cls(GRUArm(**base.ARM), base.config(), 2, "learned", coin_updates=2, coin_share=0.25)
+        def make(cls):
+            tr = cls(GRUArm(**base.ARM), base.config(), 2, "learned", coin_updates=2, coin_share=0.25)
+            tr.level_gain = 0.0
+            return tr
+
         tr = make(CommitDiagTrainer)
         p0, c0, _ = make(CommitCheckTrainer).train(3)
         p1, c1, _ = tr.train(3)

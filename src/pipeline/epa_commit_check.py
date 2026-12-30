@@ -5,7 +5,8 @@ Built on epa_commit.py, which stays unchanged together with GRUArm, Trainer and 
   * told: the k actions of the previous accepted commit enter the GRU input of the next decision (zero-initialised, 3.2);
   * check: a small network predicts at the decision the harm of the proposal = the summed KL between what a shadow agent that
     looks would do and what the head fixed in advance (4.1, 4.2). Own top-level key params["chk"] = own gradient clip and Adam;
-  * acceptance: R by a coin, L by "predicted harm < theta" (3.3). theta is a quantile over the last training rollout and is
+  * acceptance: R by a coin, L by "predicted harm < theta" (3.3). theta is a quantile over the last training rollout (its
+    level follows the share of decisions that lay below the theta in force, Amendment 2) and is
     frozen for the evaluation in params["thr"] (4.4).
 The shadow state only makes labels and evaluation statistics; it is kept apart from the acting carry.
 """
@@ -25,9 +26,12 @@ CHECK_HIDDEN = 64
 KIND_STREAM = 101   # coin or threshold decision: fold_in(k1, 101); the coin itself stays fold_in(k1, 100)
 NONE = N_ACT        # stored index of "nothing told"; its one-hot is all zeros
 THETA_TAIL = 0.04   # share of the last updates whose thresholds are averaged for the evaluation
+LEVEL_GAIN = 0.25   # Amendment 2: level a <- clip(a + LEVEL_GAIN (p - b), LEVEL_MIN p, LEVEL_MAX p)
+LEVEL_MIN, LEVEL_MAX = 0.5, 2.0
 
 # curve columns after those of CommitTrainer (0-11; column 8, grad_norm, covers params["pi"] only)
-(C_THETA, C_LABELS, C_COMMITS, C_CHK_SUM, C_CHK_N, C_CHK_GRAD, C_HEAD_ENT, C_COIN, C_THR, C_THR_ACC) = range(12, 22)
+(C_THETA, C_LABELS, C_COMMITS, C_CHK_SUM, C_CHK_N, C_CHK_GRAD, C_HEAD_ENT, C_COIN, C_THR, C_THR_ACC,
+ C_LEVEL) = range(12, 23)
 
 
 class CheckCarry(NamedTuple):
@@ -141,6 +145,7 @@ class CommitCheckTrainer(CommitTrainer):
         self.all_coin = check == "random" or accept_p is not None
         self.name_suffix = f"+commit{self.k}chk_" + ("rand" if check == "random" else "learned")
         self.chk_coef = 1.0   # pre-registered; 0 only in the test that the check's loss changes nothing else
+        self.level_gain = LEVEL_GAIN   # pre-registered (Amendment 2); 0 = the rule before it, level p throughout (tests)
 
     # -- acting --------------------------------------------------------------------------------------------------------
     def init_commit(self, n) -> CheckCarry:
@@ -151,7 +156,8 @@ class CommitCheckTrainer(CommitTrainer):
         return Shadow(self.arm.init_carry(n), jnp.zeros((n, self.k - 1, N_ACT)), z, z, jnp.zeros((n,), jnp.bool_))
 
     def init(self, key):
-        return dict(super().init(key), theta=jnp.zeros(()))   # not read before the first update has set it
+        # neither is read before the first update has set it
+        return dict(super().init(key), theta=jnp.zeros(()), level=jnp.asarray(self.accept_p, jnp.float32))
 
     def _act(self, params, c: CheckCarry, sh: Shadow, obs, k1, rule: Rule):
         """One tick before the env step: (executed action, carry with that action consumed, shadow, decision record). One
@@ -186,7 +192,7 @@ class CommitCheckTrainer(CommitTrainer):
         # full: this tick executes the k-th action of an accepted commit (also if it ends the episode)
         full = nxt.accepted & (nxt.left == 0) & sh.valid
         return a, nxt, sh, dict(dec=dec, planned=planned, acts=acts, lps=jnp.stack(lps, -1), val=value, acc=nxt.accepted,
-                                by_coin=by_coin, told=c.told, full=full)
+                                by_coin=by_coin, told=c.told, full=full, pred=sh.pred)   # pred: at a decision the new one
 
     def _end(self, c: CheckCarry, done):
         """As CommitTrainer; a finished commit is told to the next decision if it was accepted and the episode goes on."""
@@ -259,6 +265,14 @@ class CommitCheckTrainer(CommitTrainer):
         head_ent = _wmean(fwd[3][..., 1:].mean(-1), mb["inc"].astype(jnp.float32))
         return loss + self.chk_coef * err / jnp.maximum(y.sum(), 1.0), jnp.concatenate([aux, jnp.stack([err, y.sum(), head_ent])])
 
+    def _next_level(self, st, traj):
+        """Level of the quantile after this update (Amendment 2). b = share of all decisions of the rollout, coin decisions
+        included, whose acting-time prediction lay below the theta in force. The first rollout had no theta: level p."""
+        dec, p = traj["dec"], self.accept_p
+        b = (dec & (traj["pred"] < st["theta"])).sum() / jnp.maximum(dec.sum(), 1)
+        a = jnp.clip(st["level"] + self.level_gain * (p - b), LEVEL_MIN * p, min(LEVEL_MAX * p, 1.0))   # a level is a share: <= 1
+        return jnp.where(st["u"] == 0, p, a).astype(jnp.float32)
+
     def _update(self, st):
         cfg, nmb, N = self.cfg, self.cfg.minibatches, self.cfg.num_envs
         key, kr, ku = jax.random.split(st["key"], 3)
@@ -283,7 +297,8 @@ class CommitCheckTrainer(CommitTrainer):
             return jax.lax.scan(mb_step, po, mbs)
 
         (params, opt), aux = jax.lax.scan(epoch, (st["params"], st["opt"]), jax.random.split(ku, cfg.epochs))
-        theta = quantile_threshold(self._forward_all(params, batch)[4], traj["dec"], self.accept_p)   # parameters after the update
+        level = self._next_level(st, traj)
+        theta = quantile_threshold(self._forward_all(params, batch)[4], traj["dec"], level)   # parameters after the update
         m = aux.mean((0, 1))   # [pg, vl, ent, wl, kl, clipfrac, check error sum, labels, head entropy, grad norm pi, grad norm chk]
         share = lambda x: x.astype(jnp.float32).mean()
         total = lambda x: x.sum().astype(jnp.float32)
@@ -292,8 +307,9 @@ class CommitCheckTrainer(CommitTrainer):
             m[:4], jnp.stack([traj["fin_ret"].sum(), total(traj["done"])]), m[4:6], m[9:10],
             jnp.stack([share(traj["acc"]), share(dec), share(dec & ~traj["inc"]),
                        theta, total(traj["lab"]), total(traj["inc"] & traj["acc"]), m[6], m[7], m[10], m[8],
-                       share(dec & traj["by_coin"]), share(thr), share(thr & traj["acc"])])])
-        return dict(params=params, opt=opt, env=env_st, obs=obs, carry=carry, ep_ret=ep_ret, key=key, vn=vn, u=st["u"] + 1, theta=theta), stats
+                       share(dec & traj["by_coin"]), share(thr), share(thr & traj["acc"]), level])])
+        return dict(params=params, opt=opt, env=env_st, obs=obs, carry=carry, ep_ret=ep_ret, key=key, vn=vn, u=st["u"] + 1,
+                    theta=theta, level=level), stats
 
     def train(self, seed: int, log_every: int = 0, log_fn=print):
         """Trainer.train; the frozen threshold joins the returned parameters, so --save-params stores it too."""
@@ -373,7 +389,8 @@ class CommitCheckTrainer(CommitTrainer):
                     train_commit_f_post=float(post[:, 9].mean()) if len(post) else None,
                     train_thr_f=None if q is None else self.k * q / (self.k * q + 1.0 - q),
                     train_coin_share=per(post, C_COIN, 10),
-                    chk_threshold_curve=binned(C_THETA), chk_labels_total=int(round(float(curve[:, C_LABELS].sum(dtype=np.float64)))),
+                    chk_threshold_curve=binned(C_THETA), chk_level_curve=binned(C_LEVEL), chk_level=float(curve[-1, C_LEVEL]),
+                    chk_labels_total=int(round(float(curve[:, C_LABELS].sum(dtype=np.float64)))),
                     chk_cut_share=None if uncut is None else 1.0 - uncut,
                     chk_loss_curve=[per(b, C_CHK_SUM, C_CHK_N) for b in bins], chk_grad_norm_curve=binned(C_CHK_GRAD),
                     head_entropy_curve=binned(C_HEAD_ENT))

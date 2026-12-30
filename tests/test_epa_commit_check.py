@@ -317,7 +317,7 @@ class TestThreshold(Case):
         n, t, updates = 32, 32, 30
         tr = trainer(config(n, t, total_steps=n * t * updates, epochs=2), 2, "learned")
         params, curve, _ = tr.train(0)
-        self.assertEqual(curve.shape, (updates, 22))
+        self.assertEqual(curve.shape, (updates, 23))
         self.assertTrue(np.isfinite(curve).all())
         self.assertTrue((curve[:12, cc.C_THR] == 0).all() and (curve[12:, cc.C_THR] > 0).all())
         f = tr.train_fields(curve)
@@ -326,16 +326,117 @@ class TestThreshold(Case):
         self.assertAlmostEqual(f["train_coin_share"], 0.1, delta=0.02)
         self.assertGreater(f["chk_labels_total"], 1000)
         self.assertTrue(0.0 <= f["chk_cut_share"] < 0.1)
-        self.assertEqual({len(f[x]) for x in ("chk_threshold_curve", "chk_loss_curve", "chk_grad_norm_curve", "head_entropy_curve")}, {10})
+        self.assertEqual({len(f[x]) for x in ("chk_threshold_curve", "chk_level_curve", "chk_loss_curve", "chk_grad_norm_curve", "head_entropy_curve")}, {10})
         self.assertAlmostEqual(float(params["thr"]["theta"]), float(curve[-1, cc.C_THETA]), places=6)   # round(0.04 x 30) = 1
         self.assertAlmostEqual(tr.run_fields(params)["chk_threshold"], float(params["thr"]["theta"]))
+        self.assertEqual(f["chk_level"], float(curve[-1, cc.C_LEVEL]))
 
     def test_final_threshold_is_the_mean_of_the_last_ten(self):
         tr = trainer(config(total_steps=4 * 8 * 244), 2, "learned")
-        curve = np.random.RandomState(0).normal(size=(244, 22)).astype(np.float32)   # made-up columns, not a score
+        curve = np.random.RandomState(0).normal(size=(244, 23)).astype(np.float32)   # made-up columns, not a score
         with mock.patch.object(eh.Trainer, "train", lambda *a: ({"pi": 0, "chk": 0}, curve, 0.0)):
             params = tr.train(0)[0]
         self.assertAlmostEqual(float(params["thr"]["theta"]), float(curve[-10:, cc.C_THETA].mean()), places=6)
+
+
+@unittest.skipUnless(HAVE, "craftax/jax not importable")
+class TestLevel(Case):
+    """Amendment 2: the quantile level follows the share of decisions below the theta in force."""
+
+    OTHER = [i for i in range(23) if i not in (cc.C_THETA, cc.C_LEVEL)] if HAVE else []
+
+    def test_constants(self):
+        tr = trainer(config(), 2, "learned")
+        self.assertEqual((tr.level_gain, cc.LEVEL_GAIN, cc.LEVEL_MIN, cc.LEVEL_MAX), (0.25, 0.25, 0.5, 2.0))
+
+    def test_update_equals_a_plain_loop(self):
+        """Made-up predictions: 1st update, free steps, upper and lower bound; ticks without a decision do not count."""
+        tr, rs = trainer(config(), 4, "learned"), np.random.RandomState(0)
+        p = tr.accept_p
+        level, want, seen = tr.init(jax.random.PRNGKey(0))["level"], None, set()
+        for u, theta in enumerate([9.0, 0.0, -0.5] + 8 * [-9.0] + [0.3] + 8 * [9.0]):
+            pred, dec = rs.normal(size=(8, 4)).astype(np.float32), rs.rand(8, 4) < 0.6
+            level = tr._next_level(dict(u=jnp.asarray(u), theta=jnp.float32(theta), level=level), dict(pred=jnp.asarray(pred), dec=jnp.asarray(dec)))
+            if u == 0:
+                want = p
+            else:
+                below = [pred[t, i] < theta for t in range(8) for i in range(4) if dec[t, i]]
+                want = want + 0.25 * (p - sum(below) / len(below))
+                seen.add("low" if want < p / 2 else "high" if want > 2 * p else "free")
+                want = max(p / 2, min(2 * p, want))
+            self.assertAlmostEqual(float(level), want, places=6)
+        self.assertEqual(seen, {"low", "high", "free"})
+
+    def test_real_updates(self):
+        """What _update records, against its own rollout repeated outside it; b counts the coin phase and coin decisions."""
+        self.use(base.FakeEnv(16, done={(0, 1), (3, 4), (5, 6)}))
+        tr = trainer(config(16, 8), 2, "learned", coin_updates=2, coin_share=0.5)
+        st, want, p = self.start(tr), None, tr.accept_p
+        for u in range(5):
+            traj = self.rollout_of_update(tr, st)
+            dec, pred, theta = np.asarray(traj["dec"]), np.asarray(traj["pred"]), float(st["theta"])
+            thr = dec & ~np.asarray(traj["by_coin"])
+            self.assertEqual(bool(thr.any()), u >= 2)
+            np.testing.assert_array_equal(np.asarray(traj["acc"])[thr], (pred < theta)[thr])
+            b = (pred[dec] < theta).mean()
+            want = p if u == 0 else max(p / 2, min(2 * p, want + 0.25 * (p - b)))
+            old, (st, stats) = st, tr.update(st)
+            self.assertAlmostEqual(float(stats[cc.C_LEVEL]), want, places=5)
+            self.assertEqual((float(stats[cc.C_LEVEL]), float(stats[cc.C_THETA])), (float(st["level"]), float(st["theta"])))
+            # theta is the quantile at that level of the predictions with the new parameters
+            g = tr._forward_all(st["params"], dict(traj, h0=old["carry"].h[None]))[4]
+            self.assertAlmostEqual(float(st["theta"]), float(cc.quantile_threshold(g, traj["dec"], st["level"])), places=5)
+
+    def rollout_of_update(self, tr, st):
+        return jax.jit(tr._rollout)(st["params"], st, jax.random.split(st["key"], 3)[1])[4]
+
+    def test_steady_bias_is_removed(self):
+        """The sample the quantile is taken from lies 0.3 below the next one, as in DIAGNOSIS.md (made-up predictions)."""
+        def share(gain, k):
+            tr, rs = trainer(config(), k, "learned"), np.random.RandomState(1)
+            tr.level_gain = gain
+            dec, st, out = jnp.ones((64, 64), bool), dict(theta=jnp.zeros(()), level=jnp.float32(tr.accept_p)), []
+            for u in range(120):
+                pred = jnp.asarray(rs.normal(size=(64, 64)), jnp.float32)
+                out.append(float((pred < st["theta"]).mean()))
+                level = tr._next_level(dict(st, u=jnp.asarray(u)), dict(pred=pred, dec=dec))
+                st = dict(theta=cc.quantile_threshold(pred - 0.3, dec, level), level=level)
+            return np.mean(out[40:]) - tr.accept_p
+
+        for k in (2, 4):
+            self.assertLess(share(0.0, k), -0.05)
+            self.assertAlmostEqual(share(0.25, k), 0.0, delta=0.003)
+
+    def both_gains(self, kind, updates, **kw):
+        out = []
+        for gain in (0.0, 0.25):
+            tr = trainer(config(16, 8, total_steps=16 * 8 * 6), 2, kind, **kw)
+            tr.level_gain = gain
+            st, rows = tr.init(jax.random.PRNGKey(4)), []
+            for _ in range(updates):
+                st, stats = tr.update(st)
+                rows.append(np.asarray(stats))
+            out.append((tr, st, np.stack(rows)))
+        (_, s0, c0), (_, s1, c1) = out
+        np.testing.assert_array_equal(c0[:, self.OTHER], c1[:, self.OTHER])
+        same = lambda s: {n: v for n, v in s.items() if n not in ("theta", "level")}
+        jax.tree_util.tree_map(np.testing.assert_array_equal, same(s0), same(s1))   # parameters, Adam, env, carry, key
+        self.assertTrue((c0[:, cc.C_LEVEL] == np.float32(out[0][0].accept_p)).all())
+        self.assertNotEqual(float(s0["level"]), float(s1["level"]))
+        self.assertNotEqual(float(s0["theta"]), float(s1["theta"]))
+        return out
+
+    def test_r_trains_as_before(self):
+        self.both_gains("random", 6)
+
+    def test_no_random_stream_changes(self):
+        """L: identical through the coin phase; the first threshold rollout still draws the same coins and proposals."""
+        (t0, s0, _), (t1, s1, _) = self.both_gains("learned", 4, coin_updates=4, coin_share=0.5)
+        a, b = self.rollout_of_update(t0, s0), self.rollout_of_update(t1, s1)
+        for name in ("by_coin", "acts", "pred"):
+            np.testing.assert_array_equal(a[name][0], b[name][0])
+        np.testing.assert_array_equal(a["by_coin"], b["by_coin"])
+        self.assertTrue(bool((a["dec"] & ~a["by_coin"]).any()))
 
 
 @unittest.skipUnless(HAVE, "craftax/jax not importable")

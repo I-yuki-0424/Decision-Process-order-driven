@@ -478,7 +478,7 @@ class TestPhase5CheckWiring(unittest.TestCase):
     COMMIT = ["--commit-k", "2", "--commit-check", "learned"]
     SEED_FIELDS = ("commit_f", "decisions_per_env_step", "acting_macs_rel", "train_commit_f", "train_decisions_left_out",
                    "train_commit_f_post", "train_thr_f", "train_coin_share", "chk_threshold", "chk_threshold_curve",
-                   "chk_labels_total", "chk_cut_share", "chk_loss_curve", "chk_grad_norm_curve", "head_entropy_curve",
+                   "chk_level_curve", "chk_level", "chk_labels_total", "chk_cut_share", "chk_loss_curve", "chk_grad_norm_curve", "head_entropy_curve",
                    "eval_harm_rank_corr", "eval_harm_pred_mean", "eval_harm_actual_mean", "eval_harm_commits", "eval_accept0")
 
     def setUp(self):
