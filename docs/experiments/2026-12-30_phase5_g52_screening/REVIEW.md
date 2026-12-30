@@ -123,3 +123,44 @@ Yes, within section 9 of README.md. The points below follow from the registered 
 * Learning over a full run: whether the check learns to predict harm, and whether f settles at 0.52.
 * The seed check of README section 2 was not repeated.
 * The own version calls the same `craftax` environment and the same JAX random functions, so an error in those would not show.
+
+# Review of amendment 2 (2026-12-30, before the second smoke)
+
+Only the diff `a751af5..590f0e3` (`src`, `scripts`, `tests`, README.md, `report.py`) against amendment 2. The reviewer wrote neither the rule nor the code. The rest was reviewed above and is not repeated.
+
+| item | verdict |
+|---|---|
+| P0, R2, L2, R4, L4 | **GO** for each |
+| `report.py` | **GO** |
+
+**No defect was found and no code was changed.** GO covers the code only; the second smoke still has to pass.
+
+Runs: real Craftax, CPU, GRU width 16, 16 envs x 24 ticks, 2 epochs x 2 minibatches, 10 updates, coin phase 4, coin share 0.3, seed 9401. `train` and evaluation: 50 updates of 8 x 8, registered coin settings, seeds 9402-9404. "Old" is `src/` of `a751af5`.
+
+| point | how checked | finding |
+|---|---|---|
+| level a, share b | own plain-Python loops over ticks and envs, L2 and L4, 10 updates each: predictions recomputed with the acting parameters, b over all decisions | a equal within 7e-8 in every update; a = p after update 1; b counts the coin phase and coin decisions |
+| bounds | the real update, 16 more per arm, with theta set to +9, then -9 | a stops at exactly p / 2 and 2 p; same agreement |
+| theta | own sort at level a over predictions recomputed with the new parameters | equal within 4e-9 in all 52 updates |
+| theta in force | 8,065 threshold decisions | each accepted if and only if the acting-time prediction is below it |
+| R2, R4 old against new | 10 updates, and `train` over 50 | parameters, Adam, env, carry, key, whole rollouts and the 21 other old curve columns **bit-identical**; only theta differs, from update 2 on |
+| L2, L4 old against new | same | bit-identical through the coin phase (4 updates; 12 in the longer run). Coins of the first tick equal in all 10 rollouts, so the random stream is the same afterwards too |
+| P0 | `git diff` | no change in `epa_harness.py`, `epa_policies.py`, `epa_commit.py`, `src/environment`, `run_epa_mini.py` |
+| evaluation | `train` over 50 updates; old and new evaluator on the same parameters | frozen theta = mean of the last 2 (4 % of 50). Results identical, parameters unchanged by it. Theta and a are written in the training update only, so no evaluation episode enters |
+| new fields | `train_fields` old against new | `chk_level_curve` and `chk_level` added, none removed. The level is column 22; columns 0-21 keep their index |
+| `report.py` | `git diff` | one line: `SMOKE2` is skipped besides `SMOKE` |
+| limits, labels, seeds, target | `git diff` | none changed. `make_jobs.py`, the smoke and 50-run job files, `result_schema.py` and the registry have no diff; README.md only gains lines |
+| authors' tests | `TestLevel` and `test_epa_commit_diag` run; the other changed tests read | 7 pass. The others only take the new column and fields |
+| diagnosis code | read | a subclass in its own file, used by its own script; no arm imports it |
+
+**Numbers.** `diagnosis/analyse.py` was run again. The f values 0.487, 0.529, 0.449, 0.519, the gaps +0.031 +- 0.011 and +0.050 +- 0.009, and "0.026 low" for L4 on seed 8093 agree with it and with DIAGNOSIS.md. The four bounds are right.
+
+**Honesty about the limit: yes.** The amendment says that training f is now fed back, that its check is therefore weak evidence, and that evaluation f is not fed back and is the independent evidence. It also says that the replay is open loop and that the scatter stays.
+
+**To keep in mind, none of it a defect**
+
+* The evaluation theta is taken at the corrected level, so it carries over the correction learned on training rollouts. Whether that fits first episodes is open; only evaluation f shows it.
+* The result file's `config` does not hold gain and bounds; the commit identifies them. `report.py` neither requires nor prints the new fields, as the amendment says.
+* `planned` in a rollout can differ between old and new at ticks that are not decisions. It is read at decisions only.
+
+**Not checked:** the GPU, the registered network size, whether a full run settles at 0.52, and that "no other value was tried" (only the stored replay, with gain 0.25 and 0, can be seen).
