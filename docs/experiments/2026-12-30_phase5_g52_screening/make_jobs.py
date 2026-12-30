@@ -15,7 +15,7 @@ BUDGET = "TASK-052: config of block Z arm Z2 (t048-z-a.json) unchanged, no tunin
 PROTOCOL = "diag-phase5-g52-screening"
 ARMS = {"P0": (0, ""), "R2": (2, "random"), "L2": (2, "learned"), "R4": (4, "random"), "L4": (4, "learned")}   # (commit k, check)
 F, COIN_UPDATES, COIN_SHARE = 0.52, 12, 0.1   # README.md sections 1 and 3.3
-SEC = {arm: 450 if arm == "P0" else 900 for arm in ARMS}         # 1M-step runs
+SEC = {"P0": 450, "R2": 800, "L2": 750, "R4": 850, "L4": 600}   # 1M-step runs: projection of SMOKE.md, rounded up to 50 s
 SMOKE_SEC = {arm: 480 if arm == "P0" else 900 for arm in ARMS}
 SMOKE_STEPS = 100000
 # what may differ from Z2 in P0 (parsed flag names)
