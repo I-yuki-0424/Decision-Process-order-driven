@@ -167,24 +167,55 @@ C1 HELPS would have been necessary, not sufficient: the oracle knows more than a
 
 ## G5.2 screening (2026-12-30)
 
-Next step 3 for G5.2 above was specified, coded and reviewed, but **its 50 runs were not started**: [RESULTS.md](../2026-12-30_phase5_g52_screening/RESULTS.md). **Still a proposal. The lines are the owner's decision and stay `to_set`.** The text above is unchanged.
+**Second version, 2026-12-30, after the 50 runs.** It replaces the first version of this section and the "Update 2026-12-30" at the top of this file, which were written before the runs. Next step 3 for G5.2 above is now done: [RESULTS.md](../2026-12-30_phase5_g52_screening/RESULTS.md). **Still a proposal. The lines are the owner's decision and stay `to_set`.**
 
-**Why.** In the short test run before the 50 runs, the agent with the learned check at k = 4 committed too rarely. Its share of steps under a commit in training was 0.466; the target was 0.52 and the limit 0.05 ([SMOKE.md](../2026-12-30_phase5_g52_screening/SMOKE.md)). By the registered rule, no run may start before a new threshold rule is written. No code defect is known.
+**Recommendation: drop G5.2 in its present form. Set none of B1, B2, B3, and start no gate run.** The learned check won back nothing, and the loss is five to seven times the largest margin proposed. Dropping the gate needs an ADR by the owner.
 
-**Updated recommendation: unchanged. Set no line for G5.2 yet, and do not start a gate run.** There is also **no evidence for dropping or redesigning G5.2**: the learned check was not tested. What needs a new design is the rule that sets the acceptance threshold.
+Tuning seeds 8100-8109, `reward_pct`, 10 pairs, mean (mean -+ 2 SE). P0 decides at every step, R commits by a coin, L commits when a learned check predicts little harm. f is the share of steps under a commit.
 
-| line | what is known now |
-|---|---|
-| B1 (k = 4, margin 2.0, 20 seeds) | Nothing new on the score. It still needs a true d of -0.58 or more |
-| B2 (k = 2, margin 1.0, 30 seeds) | Nothing new on the score. It still needs a true d of +0.15 or more |
-| B3 (B1, and better than random acceptance) | As B1. Whether a learned check beats random acceptance at the same f is still open |
+| reading | k = 2 | k = 4 |
+|---|---|---|
+| 1. Does the check help? L - R | **TOO SMALL**: -1.532 (-2.613 to -0.452) | **TOO SMALL**: -0.112 (-1.015 to +0.792) |
+| 2. Is the 2.0-point margin in reach? L - P0 | **OUTSIDE**: -10.485 (-12.063 to -8.906) | **OUTSIDE**: -14.395 (-15.492 to -13.298) |
+| 3. Would a gate be worth running? L - P0 | **NOT JUSTIFIED** | **NOT JUSTIFIED** |
+| 4. Share of the loss won back | -0.171 | -0.008 |
+| f of L / of R, evaluation | 0.5070 / 0.5191 | 0.5022 / 0.5156 |
+| acting work of L (P0 = 1) | 0.8449 | 0.7306 |
 
-* **Detectable effects:** not recomputed. They need the SD with a learned check, which is still missing. The figures above rest on the pre-check SDs of 2.23 (k = 2) and 2.24 (k = 4), from random acceptance.
-* **The share f needs attention in every line.** All three ask for f >= 0.50. A check with a learned threshold does not hit its target share by itself: in the test run the evaluation f was 0.469 (k = 2) and 0.458 (k = 4). These are single short runs, so they do not predict a full run.
-* **Decision work depends on f.** With this check, the limit of 0.75 at k = 4 is met only from f = 0.478 on, and the limit of 0.90 at k = 2 from f = 0.408 on ([README.md](../2026-12-30_phase5_g52_screening/README.md), section 3.4). The floor of 0.50 is the stricter condition in both cases.
-* **Cost of a check in GPU-hours:** still missing for full runs.
+L commits slightly less often than R, so the difference in f does not explain the missing gain.
 
-**Next steps:** a dated amendment with a new threshold rule, its code and review, the test run again, then the 50 runs. They are projected at 4.70 session hours of 2 x T4 (SMOKE.md). Decide on B1, B2, B3, or on dropping or redesigning G5.2, only after that.
+### What this means for the lines
+
+"Needs" = true d for 80 % power, now with the SD of L - P0 measured here (2.50 for k = 2, 1.73 for k = 4).
+
+| line | needs a true d of | measured d | expected result of a gate run | GPU-hours, now measured |
+|---|---|---|---|---|
+| B1 (k = 4, margin 2.0, 20 seeds) | -0.90 or more | -14.395 | fail on the margin | 5.7 |
+| B2 (k = 2, margin 1.0, 30 seeds) | +0.29 or more | -10.485 | fail on the margin | 8.2 |
+| B3 (B1, and better than random acceptance) | as B1, and L - R of 0.91 or more | -14.395; L - R = -0.112 | fail on both conditions | 8.9 |
+
+* **More seeds do not change this.** The distance to the margin is far larger than the uncertainty.
+* **The floor on f would also be at risk.** All lines ask for f - 2 SE >= 0.50. With these 10 seeds it is 0.495 (k = 2) and 0.481 (k = 4). The limits on decision work are met, for k = 4 only just: work + 2 SE is 0.749, the limit 0.75.
+* **The margin should not be widened to fit the result.** 10 or 14 points worse is not "equally well".
+
+### Why not simply a better check?
+
+* **The check already does its job by its own measure.** Its predictions rank harm with a correlation of 0.55 (k = 2) and 0.65 (k = 4) on commits it did not select, and L's accepted commits have less harm than R's. This gave no reward.
+* **The loss seems to sit mostly in learning.** With every commit rejected in the evaluation, L is still 9.78 (k = 2) and 13.99 (k = 4) points below P0. A check at acting time cannot repair that. This is a hint, not a clean split, because the agents then meet conditions they did not train in.
+* **It does not follow that no check can help.** One harm label, one f, one budget and one learner were tried, and the learning rules work somewhat against L.
+
+### If the owner prefers a redesign
+
+It should be a new, pre-registered screening on fresh tuning seeds, not a change of this one. Suggested order; none of it is tested:
+1. **First the learning.** Show that an agent trained with commits, but evaluated without them, comes within the margin of P0. If not, stop: no check can then reach the line.
+2. **Then the check,** with a label tied to lost reward instead of disagreement. It may use executed commits only (P4).
+
+### What the owner has to decide now
+
+1. Drop G5.2 by ADR (recommended), or order a redesign.
+2. If it is dropped: how Phase 5 is to be closed, because a phase closes only when every gate passes.
+
+G5.1 is not affected by this screening.
 
 ## Sources
 
