@@ -72,3 +72,5 @@ Alternatives not taken:
   phase 1. Candidate lines for G5.1 and G5.2 are in [PROPOSAL.md](../experiments/2026-12-28_phase5_lines/PROPOSAL.md), not decided.
 * **Added on 2026-12-29 (TASK-20261228-051):** two pre-checks on tuning seeds were run, no gate run ([RESULTS.md](../experiments/2026-12-28_phase5_prechecks/RESULTS.md)).
   The lines are still `to_set`; PROPOSAL.md now recommends setting neither for a gate run yet.
+* **Added on 2026-12-30 (TASK-20261230-052):** a tuning-seed screening of a learned check for G5.2 was specified, coded and reviewed, but its 50 runs were not
+  started, because the smoke failed for one arm ([RESULTS.md](../experiments/2026-12-30_phase5_g52_screening/RESULTS.md)). No reading; the lines are still `to_set`.
