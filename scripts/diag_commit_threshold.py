@@ -4,6 +4,8 @@
 
 Takes extra env steps for the probes, evaluates nothing, writes its own JSON format: a diagnosis, NOT a result (never into output/, results/
 or MLflow). Definitions: docs/experiments/2026-12-30_phase5_g52_screening/DIAGNOSIS.md; trainer: src/pipeline/epa_commit_diag.py.
+It belongs to commit bfeb0065 (kernel dpod-t052-diag) and measured the threshold rule of that commit: quantile at level p. Since Amendment 2
+of the README there the trainer moves the level, so a run at a later commit does not repeat DIAGNOSIS.md: "A" is then not the acting theta.
 """
 import json
 import sys

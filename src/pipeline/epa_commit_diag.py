@@ -13,7 +13,7 @@ from src.pipeline.epa_commit_check import CommitCheckTrainer, quantile_threshold
 
 PROBES = ("A", "B", "C", "E")             # carried to the next rollout; O is computed from that rollout itself
 KEY_B, KEY_C, KEY_E = 0xD1A6B, 0xD1A6C, 0xD1A6E   # fold_in constants on st["key"]
-BASE_COLS = 22                            # curve columns of CommitCheckTrainer
+BASE_COLS = 23                            # curve columns of CommitCheckTrainer
 N_LEVELS = 31                             # levels p/2 .. 2p, the range of the planned feedback rule
 # columns after BASE_COLS. below_*: decisions of THIS rollout under the threshold computed after the PREVIOUS update
 COLS = ("decisions",) + tuple("below_" + x for x in PROBES + ("O",)) + tuple("thr_" + x for x in PROBES + ("O",)) + (

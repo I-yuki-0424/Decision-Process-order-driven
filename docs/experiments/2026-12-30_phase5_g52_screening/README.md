@@ -410,3 +410,54 @@ Source: [SMOKE.md](SMOKE.md).
 * **`sec`** of the 1M-step jobs: P0 450, R2 800, L2 750, R4 850, L4 600 (`make_jobs.py`; `jobs/t052-a.json`, `jobs/t052-b.json`).
 * **The smoke failed for L4** on one rule of section 10: `train_thr_f` = 0.466, 0.054 below the target 0.52 (limit 0.05). P0, R2, L2 and R4 pass. No code defect is known.
 * By section 10, **none of the 50 runs may be pushed** until a further amendment gives a new threshold rule. This amendment does not give one, and no code was changed.
+
+### 2 (2026-12-30, after the diagnosis, before the second smoke and before any of the 50 runs)
+
+Source: [DIAGNOSIS.md](DIAGNOSIS.md). This is the new threshold rule that amendment 1 asks for. It replaces "at p" in step 2 of 4.4. Everything else in 4.4 stays.
+
+**Cause of the miss, measured.** Theta is a quantile over the states the check has just been trained on. There its predictions are lower than on fresh states, so theta is too low for the next rollout.
+
+| pooled over seeds 8091 and 8093, rollouts 13-24 | target | share below the registered theta, as f | share below a theta taken from an independent fresh rollout, as f |
+|---|---|---|---|
+| L2 | 0.52 | 0.487 | 0.529 |
+| L4 | 0.52 | 0.449 | 0.519 |
+
+* The fit to the same data accounts for the whole gap: +0.031 +- 0.011 (k = 2) and +0.050 +- 0.009 (k = 4) in the share of decisions. Old proposals and a drift of the states show no effect. No defect in acceptance or accounting was found.
+* **Why the reason in 4.4 for "no feedback" does not cover this.** That reason is about the step from p to f, which is a count and holds. It says nothing about the step before it: that a quantile at p gives the share p in the **next** rollout. This is true only if both samples have the same distribution. They do not.
+
+**New rule, in L and R** (R computes it and ignores it, as before). The quantile is taken at a level a, not at p. p stays the target.
+
+1. After update 1: a = p. (The first rollout had no theta.)
+2. After every later update: b = share of **all** decisions of the rollout just used, coin decisions included, whose prediction **at the time of acting** lay below the theta in force in that rollout. Then **a <- clip(a + 0.25 (p - b), p / 2, 2 p)**.
+3. theta = the quantile of 4.4 with m = round(a M), over the predictions recomputed with the parameters after the update.
+
+* The feedback runs through the coin phase too: there theta accepts nothing, but b is still defined.
+* Constants: gain 0.25, bounds p / 2 and 2 p: 0.175676 to 0.702703 (k = 2), 0.106557 to 0.426230 (k = 4). **They are fixed, and not tuned on any smoke or diagnosis result.** DIAGNOSIS.md section 5 replays this one rule on recorded rollouts; no other value was tried.
+* The code also caps a at 1, because a level is a share. For the registered p this never acts.
+* **Evaluation unchanged:** the mean of the last 10 thetas (1 in the smoke), frozen. No evaluation episode enters theta or a.
+* Code: `LEVEL_GAIN`, `LEVEL_MIN`, `LEVEL_MAX`, `CommitCheckTrainer._next_level`. Tests: `TestLevel` in `tests/test_epa_commit_check.py`. Gain 0 is the old rule; R trains bit for bit the same with gain 0 and 0.25.
+
+**What does not change:** limits, seeds, readings, the target f = 0.52, arms, parameter counts, env steps. **The 0.05 limit for `train_thr_f` is NOT widened.** P0's trainer is not touched.
+
+**New fields per seed** (R and L)
+
+| field | definition |
+|---|---|
+| `chk_level_curve` | a, 10 bins over training, like `chk_threshold_curve` |
+| `chk_level` | a after the last update |
+
+`report.py`: `load()` also skips the directory `results/SMOKE2`, where the second smoke is stored. Nothing else in it changes, so it does not require the new fields.
+
+**Second smoke:** the five arms again on seed 8091 (evaluation 8473), with all rules of section 10 and one more:
+
+| check | pass |
+|---|---|
+| last level of L (`chk_level`) | strictly inside its bounds: more than 1e-6 (rounding) away from p / 2 and from 2 p |
+
+**It is repeated once. If it fails, there is no third smoke, no further threshold rule and none of the 50 runs.** This replaces the last bullet under the smoke table in section 10.
+
+**Limits**
+
+* With feedback on the training share, the rule for `train_thr_f` mostly tests that the feedback works. It is weak evidence that theta carries over to new episodes.
+* **The evaluation f is never fed back, so it is the independent evidence.** Evaluation `commit_f` of L minus that of R, for each k, is reported beside the smoke table, **without a pass rule**. Below -0.02 it is a warning that reading 1 may end as "f not matched".
+* The rule corrects the mean share, not the scatter between rollouts. The replay is open loop, an indication and not a test; L4 on seed 8093 was still 0.026 low in it.
