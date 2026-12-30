@@ -17,6 +17,9 @@ Phase 5 pre-checks (TASK-20261228-051), both off by default and only with --arm 
 branching, oracle upper-bound control) and `--commit-k K [--commit-accept P]` (arms P2, P4). Their records and saved parameters
 carry arm_key ppo_gru_oracle_succ / ppo_gru_commit, which ARM_BUILDERS does not rebuild: eval_saved_params.py stops on them
 instead of evaluating them as plain ppo_gru.
+Phase 5 G5.2 screening (TASK-20261230-052), off by default and only with --commit-k: `--commit-check random|learned` (arms R2, R4,
+L2, L4; src/pipeline/epa_commit_check.py), with --commit-f, --commit-coin-updates and --commit-coin-share; arm_key
+ppo_gru_commit_chk (not rebuilt by ARM_BUILDERS either). Never --protocol EP-A.
 """
 import argparse
 import json
@@ -35,6 +38,7 @@ from src.pipeline.epa_harness import PPOConfig, Trainer, curve_summary, diag_sum
 from src.pipeline.epa_dyna import GATE_STATS, DynaTrainer  # noqa: E402
 from src.pipeline.epa_replay import ReplayTrainer  # noqa: E402
 from src.pipeline.epa_commit import CommitTrainer  # noqa: E402
+from src.pipeline.epa_commit_check import CommitCheckTrainer  # noqa: E402
 from src.pipeline.epa_oracle_success import OracleSuccessTrainer  # noqa: E402
 from src.pipeline.saved_params import params_path, to_numpy, write_params  # noqa: E402
 
@@ -60,8 +64,8 @@ def save_params(directory, a, arm_name, cfg, seed, params, prov, several_seeds=F
 
 
 def record_arm_key(a):
-    """arm_key of the record and the saved parameters: --arm, or the pre-registered id of a Phase 5 pre-check arm."""
-    return a.arm + ("_oracle_succ" if a.oracle_success else "_commit" if a.commit_k else "")
+    """arm_key of the record and the saved parameters: --arm, or the pre-registered id of a Phase 5 arm."""
+    return a.arm + ("_oracle_succ" if a.oracle_success else "_commit_chk" if a.commit_check else "_commit" if a.commit_k else "")
 
 
 def keep_world_model(tr):
@@ -155,6 +159,14 @@ def build_parser():
     ap.add_argument("--commit-k", type=int, default=0, help="TASK-051 arms P2/P4: propose K actions, commit them all with probability "
                     "--commit-accept (src/pipeline/epa_commit.py); 0 = off")
     ap.add_argument("--commit-accept", type=float, default=None, help="with --commit-k K: acceptance probability (default 1/(K+1))")
+    ap.add_argument("--commit-check", default="", choices=["", "random", "learned"], help="TASK-052 arms R2/R4 (random) and L2/L4 (learned): "
+                    "who accepts a proposal of --commit-k actions, and the agent is told what was executed "
+                    "(src/pipeline/epa_commit_check.py); empty = off")
+    ap.add_argument("--commit-f", type=float, default=None, help="with --commit-check: target share of committed steps (default 0.52)")
+    ap.add_argument("--commit-coin-updates", type=int, default=None, help="with --commit-check: first updates in which the learned arm uses "
+                    "the coin too (default 12)")
+    ap.add_argument("--commit-coin-share", type=float, default=None, help="with --commit-check: later share of coin decisions of the learned "
+                    "arm (default 0.1)")
     return ap
 
 
@@ -193,6 +205,20 @@ def main():
         raise SystemExit("--oracle-success uses simulator branching (P3): protocol label must contain 'oracle' and the role must be tune or diag")
     if a.commit_k and a.role == "final":
         raise SystemExit("--commit-k is refused with --role final (diagnostic arm)")
+    check_args = {k: v for k, v in (("f", a.commit_f), ("coin_updates", a.commit_coin_updates), ("coin_share", a.commit_coin_share))
+                  if v is not None}
+    if check_args and not a.commit_check:
+        raise SystemExit("--commit-f, --commit-coin-updates and --commit-coin-share need --commit-check")
+    if a.commit_check:
+        if not a.commit_k:
+            raise SystemExit("--commit-check needs --commit-k")
+        if a.commit_accept is not None:
+            raise SystemExit("--commit-accept and --commit-check are exclusive")
+        if a.protocol == "EP-A":
+            raise SystemExit("--commit-check is refused with --protocol EP-A (diagnostic arm)")
+        if not (0.0 <= check_args.get("f", 0.0) <= 1.0 and 0.0 <= check_args.get("coin_share", 0.0) <= 1.0
+                and check_args.get("coin_updates", 1) >= 1):
+            raise SystemExit("--commit-f and --commit-coin-share must be in [0, 1] and --commit-coin-updates >= 1")
     prov = run_provenance(extra_files=[os.path.relpath(__file__)])
     if a.role == "final" and prov["git_dirty"] is not False and not a.allow_dirty:
         raise SystemExit(f"final run from a tree with uncommitted changes (git_dirty={prov['git_dirty']}): commit first "
@@ -210,6 +236,8 @@ def main():
         raise SystemExit("--replay-equal-steps needs --replay-k >= 1")
     if a.oracle_success:
         tr = OracleSuccessTrainer(arm, cfg)
+    elif a.commit_check:
+        tr = CommitCheckTrainer(arm, cfg, a.commit_k, a.commit_check, **check_args)
     elif a.commit_k:
         tr = CommitTrainer(arm, cfg, a.commit_k, a.commit_accept)
     elif a.dyna:
@@ -267,6 +295,9 @@ def main():
             pc = ev["precheck"]
             row.update(commit_f=pc["f"], decisions_per_env_step=pc["decisions_per_env_step"], acting_macs_rel=pc["macs_ratio_to_control"],
                        **tr.train_fields(curve))
+        if a.commit_check:   # field names of TASK-20261230-052, section 8
+            row.update({k: ev[k] for k in ("eval_harm_rank_corr", "eval_harm_pred_mean", "eval_harm_actual_mean", "eval_harm_commits",
+                                           "eval_accept0")})
         per_seed.append(row)
         print(f"seed {s}: reward_pct={row['reward_pct']:.2f} score_pct={row['score_pct']:.2f} "
               f"len={row['eval_mean_length']:.0f} censored={row['eval_censored']} train={train_s:.0f}s wall={row['wall_seconds']:.0f}s",
@@ -281,6 +312,8 @@ def main():
             cfg_rec = dict(cfg_rec, oracle_success=True, succ_bound=tr.bound)
         if a.commit_k:
             cfg_rec = dict(cfg_rec, commit_k=tr.k, commit_accept=tr.accept_p)
+        if a.commit_check:
+            cfg_rec = dict(cfg_rec, **tr.config_fields())
         record = make_record(arm_name, record_arm_key(a), json.loads(a.arm_kwargs), cfg_rec, per_seed, a.role, a.protocol,
                              tr.env_steps_total, p_total, p_dep, a.tuning_budget, git_commit(), provenance=prov, phase=a.phase)
         record["gate_id"] = a.gate_id

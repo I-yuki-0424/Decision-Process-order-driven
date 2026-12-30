@@ -49,6 +49,10 @@ params:
   train.succ_bound:      {aliases: [succ_bound]}                   # bound B of that adjustment (TASK-051)
   train.commit_k:        {aliases: [commit_k]}                     # actions proposed per decision of the commit arms (TASK-051)
   train.commit_accept:   {aliases: [commit_accept]}                # probability that the random check accepts the whole proposal (TASK-051)
+  train.commit_check:    {aliases: [commit_check]}                  # who accepts a proposal: random (coin) | learned (harm check) (TASK-052)
+  train.commit_f_target: {aliases: [commit_f_target]}               # target share of env steps under an accepted commit (TASK-052)
+  train.commit_coin_updates: {aliases: [commit_coin_updates]}       # first updates in which the learned arm uses the coin too (TASK-052)
+  train.commit_coin_share: {aliases: [commit_coin_share]}           # later share of coin decisions of the learned arm (TASK-052)
   train.dist_coef:       {aliases: [dist_coef]}
   train.dist_max_gap:    {aliases: [dist_max_gap]}
   train.aux_coef:        {aliases: [aux_coef]}
