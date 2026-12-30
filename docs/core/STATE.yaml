@@ -1881,6 +1881,33 @@ tasks:
       that ends the episode stays invisible in all four arms.
     blockers: ["The owner sets the lines of G5.1 and G5.2 (PROPOSAL.md, section Pre-check results); no gate run before that."]
 
+  - id: "TASK-20261230-052-phase5-g52-screening"
+    created_at: "2026-12-30T12:50:00+09:00"
+    status: "in_progress"
+    description: >
+      Phase 5 G5.2 screening on tuning seeds: can a LEARNED check win back the reward lost when GRU-TP commits 2 or 4 actions? Arms P0 (GRU-TP),
+      R2 / R4 (coin accepts), L2 / L4 (learned check accepts), f held at 0.52, both told the executed actions and both training the same check.
+      Train seeds 8100-8109, evaluation 8482-8491, smoke 8091 (8473), 50 runs of 999,424 env steps on Kaggle. No gate run, no gate id, no line set.
+    spec_ref: "docs/experiments/2026-12-30_phase5_g52_screening/README.md"
+    validation_commands:
+      - "python3 scripts/pre_commit_ban_check.py"
+      - "python -m unittest tests.test_epa_commit_check tests.test_epa_commit   # in the dpod-cpu-venv container, once the code exists"
+    result: >
+      Pre-registration written 2026-12-30, before any code or run. Verdicts: P0, R2, L2, R4, L4 GO, none STOPPED. Seed search at 7fc26f2: no use of
+      the 22 seeds in names, readable files or documents (4,292 LFS pointers checked by name only).
+      Settled: (1) an action enters the ratio and the entropy if it was executed or was read by a threshold decision; (2) a commit cut by an episode
+      end stays in the PPO loss but gets no harm label, one that crosses the rollout end is left out of both, and a threshold decision counts only if
+      t + k <= T; (3) the threshold is the p-quantile of the predicted harm on the last rollout, recomputed after each update with the new
+      parameters; the evaluation uses the mean of the last 10, frozen.
+      Objections: the harm label is the disagreement of two policies of one agent, not lost reward, small where both are near uniform, and blind to
+      death; L's selection feeds back into its own label; the ratio rule gives L more noise and entropy bonus than R, which mostly works against L,
+      so TOO SMALL or OUTSIDE hold for this learner only; the recipe was tuned for P0 only.
+      Assumptions: SD of the differences about 2.23 as in the pre-check (not measured for a learned check); projected 3.6 to 5.5 Kaggle session
+      hours (not measured).
+      Changed default: the label drops commits cut by an episode end instead of summing their executed steps, because dying would look harmless.
+      Impact checks: no code changed yet.
+    blockers: []
+
 hazards:
   - "<condition to watch for>: <what breaks if it's ignored>"  # Example
   - >
