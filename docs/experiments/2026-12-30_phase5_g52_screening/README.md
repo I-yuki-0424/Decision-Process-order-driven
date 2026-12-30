@@ -461,3 +461,12 @@ Source: [DIAGNOSIS.md](DIAGNOSIS.md). This is the new threshold rule that amendm
 * With feedback on the training share, the rule for `train_thr_f` mostly tests that the feedback works. It is weak evidence that theta carries over to new episodes.
 * **The evaluation f is never fed back, so it is the independent evidence.** Evaluation `commit_f` of L minus that of R, for each k, is reported beside the smoke table, **without a pass rule**. Below -0.02 it is a warning that reading 1 may end as "f not matched".
 * The rule corrects the mean share, not the scatter between rollouts. The replay is open loop, an indication and not a test; L4 on seed 8093 was still 0.026 low in it.
+
+### 3 (2026-12-30, after the second smoke, before any of the 50 runs)
+
+Source: [SMOKE2.md](SMOKE2.md).
+
+* **The second smoke passed:** all five arms meet every rule of section 10 and the added rule of amendment 2 (commit `07763bde`, seed 8091). The 50 runs may be pushed.
+* **Seeds:** the projection is 4.94 session hours, under 9. **All 10 seeds 8100-8109 stay** for all five arms. `report.py` is unchanged.
+* **`sec`** of the 1M-step jobs: P0 450, R2 800, L2 800, R4 900, L4 600 (`make_jobs.py`; `jobs/t052-a.json`, `jobs/t052-b.json`). This replaces the values of amendment 1.
+* **Warning, no pass rule:** evaluation `commit_f` of L2 minus R2 is -0.081 (below -0.02), so reading 1 for k = 2 may end as "f not matched". For k = 4 it is -0.014.
