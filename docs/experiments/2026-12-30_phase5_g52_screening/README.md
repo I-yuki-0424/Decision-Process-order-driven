@@ -402,4 +402,11 @@ Jobs are ordered by seed, then P0, R2, L2, R4, L4. A kernel cut short leaves com
 
 ## Amendments
 
-None.
+### 1 (2026-12-30, after the smoke, before any of the 50 runs)
+
+Source: [SMOKE.md](SMOKE.md).
+
+* **Seeds:** the projection is 4.70 session hours, under the 9 hours of section 10. **All 10 seeds 8100-8109 stay** for all five arms. `report.py` is unchanged.
+* **`sec`** of the 1M-step jobs: P0 450, R2 800, L2 750, R4 850, L4 600 (`make_jobs.py`; `jobs/t052-a.json`, `jobs/t052-b.json`).
+* **The smoke failed for L4** on one rule of section 10: `train_thr_f` = 0.466, 0.054 below the target 0.52 (limit 0.05). P0, R2, L2 and R4 pass. No code defect is known.
+* By section 10, **none of the 50 runs may be pushed** until a further amendment gives a new threshold rule. This amendment does not give one, and no code was changed.
