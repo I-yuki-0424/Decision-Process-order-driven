@@ -1883,7 +1883,7 @@ tasks:
 
   - id: "TASK-20261230-052-phase5-g52-screening"
     created_at: "2026-12-30T12:50:00+09:00"
-    status: "done"
+    status: "in_progress"
     description: >
       Phase 5 G5.2 screening on tuning seeds: can a LEARNED check win back the reward lost when GRU-TP commits 2 or 4 actions? Arms P0 (GRU-TP),
       R2 / R4 (coin accepts), L2 / L4 (learned check accepts), f held at 0.52, both told the executed actions and both training the same check.
@@ -1893,6 +1893,7 @@ tasks:
       - "python3 scripts/pre_commit_ban_check.py"
       - "python -m unittest tests.test_epa_commit_check tests.test_epa_commit   # in the dpod-cpu-venv container, once the code exists"
     result: >
+      Second attempt, 2026-12-30: in progress. Diagnosis of the missed commit share: docs/experiments/2026-12-30_phase5_g52_screening/DIAGNOSIS.md.
       Closed 2026-12-30 with NO READING: 0 of the 50 runs exist (missing: seeds 8100-8109 x P0, R2, L2, R4, L4; t052-a and t052-b were never pushed).
       So for k = 2 and k = 4 there is no mean, mean -+ 2 SE, SD or label (n = 0; this is not UNRESOLVED), and nothing speaks for or against a
       learned check. Write-up: docs/experiments/2026-12-30_phase5_g52_screening/RESULTS.md; dated section in
